@@ -1,0 +1,813 @@
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, Form, Query
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from dotenv import load_dotenv
+from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+from fastapi.responses import StreamingResponse
+import os
+import logging
+from pathlib import Path
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
+import uuid
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+from jose import JWTError, jwt
+import io
+from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment, PatternFill
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.units import mm
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image as RLImage
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+import base64
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+# MongoDB connection
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+# Password hashing
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+# JWT settings
+SECRET_KEY = os.environ.get('SECRET_KEY', 'your-secret-key-change-in-production')
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 43200  # 30 days
+
+# Security
+security = HTTPBearer()
+
+# LLM Integration
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+
+# Create the main app
+app = FastAPI()
+
+# Create a router with the /api prefix
+api_router = APIRouter(prefix="/api")
+
+
+# ============= MODELS =============
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    username: str
+    email: EmailStr
+    full_name: str
+    role: str = "user"  # admin or user
+    hashed_password: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_active: bool = True
+
+
+class UserCreate(BaseModel):
+    username: str
+    email: EmailStr
+    full_name: str
+    password: str
+    role: str = "user"
+
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+
+class UserResponse(BaseModel):
+    id: str
+    username: str
+    email: str
+    full_name: str
+    role: str
+    is_active: bool
+    created_at: datetime
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: UserResponse
+
+
+class Report(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    report_number: str
+    report_date: datetime
+    license_number: str
+    report_type: str
+    status: str
+    governorate: str
+    depth_meters: float
+    diameter_mm: float
+    contractor: str
+    images: List[str] = []
+    created_by: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_deleted: bool = False
+    deleted_at: Optional[datetime] = None
+
+
+class ReportCreate(BaseModel):
+    report_number: str
+    report_date: datetime
+    license_number: str
+    report_type: str
+    status: str
+    governorate: str
+    depth_meters: float
+    diameter_mm: float
+    contractor: str
+
+
+class ReportUpdate(BaseModel):
+    report_number: Optional[str] = None
+    report_date: Optional[datetime] = None
+    license_number: Optional[str] = None
+    report_type: Optional[str] = None
+    status: Optional[str] = None
+    governorate: Optional[str] = None
+    depth_meters: Optional[float] = None
+    diameter_mm: Optional[float] = None
+    contractor: Optional[str] = None
+
+
+class ReportResponse(BaseModel):
+    id: str
+    report_number: str
+    report_date: datetime
+    license_number: str
+    report_type: str
+    status: str
+    governorate: str
+    depth_meters: float
+    diameter_mm: float
+    contractor: str
+    images: List[str]
+    created_by: str
+    created_at: datetime
+    updated_at: datetime
+    is_deleted: bool
+
+
+# ============= HELPER FUNCTIONS =============
+
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
+
+
+def get_password_hash(password):
+    return pwd_context.hash(password)
+
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> User:
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+    
+    user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if user_doc is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    
+    if isinstance(user_doc.get('created_at'), str):
+        user_doc['created_at'] = datetime.fromisoformat(user_doc['created_at'])
+    
+    user = User(**user_doc)
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    
+    return user
+
+
+async def get_current_admin_user(current_user: User = Depends(get_current_user)) -> User:
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Not enough permissions")
+    return current_user
+
+
+# ============= AUTH ROUTES =============
+
+@api_router.post("/auth/register", response_model=UserResponse)
+async def register(user_data: UserCreate):
+    existing_user = await db.users.find_one({"username": user_data.username})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username already exists")
+    
+    existing_email = await db.users.find_one({"email": user_data.email})
+    if existing_email:
+        raise HTTPException(status_code=400, detail="Email already exists")
+    
+    hashed_password = get_password_hash(user_data.password)
+    user_dict = user_data.model_dump()
+    user_dict.pop('password')
+    user_obj = User(**user_dict, hashed_password=hashed_password)
+    
+    doc = user_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.users.insert_one(doc)
+    
+    return UserResponse(**user_obj.model_dump())
+
+
+@api_router.post("/auth/login", response_model=Token)
+async def login(login_data: UserLogin):
+    user_doc = await db.users.find_one({"username": login_data.username}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Incorrect username or password")
+    
+    if isinstance(user_doc.get('created_at'), str):
+        user_doc['created_at'] = datetime.fromisoformat(user_doc['created_at'])
+    
+    user = User(**user_doc)
+    
+    if not verify_password(login_data.password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="Incorrect username or password")
+    
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    
+    access_token = create_access_token(data={"sub": user.id})
+    
+    return Token(
+        access_token=access_token,
+        token_type="bearer",
+        user=UserResponse(**user.model_dump())
+    )
+
+
+@api_router.get("/auth/me", response_model=UserResponse)
+async def get_me(current_user: User = Depends(get_current_user)):
+    return UserResponse(**current_user.model_dump())
+
+
+# ============= USER MANAGEMENT =============
+
+@api_router.get("/users", response_model=List[UserResponse])
+async def get_all_users(current_user: User = Depends(get_current_admin_user)):
+    users = await db.users.find({}, {"_id": 0}).to_list(1000)
+    
+    for user in users:
+        if isinstance(user.get('created_at'), str):
+            user['created_at'] = datetime.fromisoformat(user['created_at'])
+    
+    return [UserResponse(**user) for user in users]
+
+
+@api_router.put("/users/{user_id}/toggle-active")
+async def toggle_user_active(user_id: str, current_user: User = Depends(get_current_admin_user)):
+    user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    new_status = not user_doc['is_active']
+    await db.users.update_one({"id": user_id}, {"$set": {"is_active": new_status}})
+    
+    return {"message": "User status updated", "is_active": new_status}
+
+
+@api_router.delete("/users/{user_id}")
+async def delete_user(user_id: str, current_user: User = Depends(get_current_admin_user)):
+    if user_id == current_user.id:
+        raise HTTPException(status_code=400, detail="Cannot delete your own account")
+    
+    result = await db.users.delete_one({"id": user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return {"message": "User deleted successfully"}
+
+
+# ============= REPORTS ROUTES =============
+
+@api_router.post("/reports", response_model=ReportResponse)
+async def create_report(
+    report_number: str = Form(...),
+    report_date: str = Form(...),
+    license_number: str = Form(...),
+    report_type: str = Form(...),
+    status: str = Form(...),
+    governorate: str = Form(...),
+    depth_meters: float = Form(...),
+    diameter_mm: float = Form(...),
+    contractor: str = Form(...),
+    images: List[UploadFile] = File(default=[]),
+    current_user: User = Depends(get_current_user)
+):
+    image_data = []
+    for image in images:
+        content = await image.read()
+        encoded = base64.b64encode(content).decode('utf-8')
+        image_data.append(f"data:{image.content_type};base64,{encoded}")
+    
+    report_obj = Report(
+        report_number=report_number,
+        report_date=datetime.fromisoformat(report_date),
+        license_number=license_number,
+        report_type=report_type,
+        status=status,
+        governorate=governorate,
+        depth_meters=depth_meters,
+        diameter_mm=diameter_mm,
+        contractor=contractor,
+        images=image_data,
+        created_by=current_user.id
+    )
+    
+    doc = report_obj.model_dump()
+    doc['report_date'] = doc['report_date'].isoformat()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    if doc['deleted_at']:
+        doc['deleted_at'] = doc['deleted_at'].isoformat()
+    
+    await db.reports.insert_one(doc)
+    
+    return ReportResponse(**report_obj.model_dump())
+
+
+@api_router.get("/reports", response_model=List[ReportResponse])
+async def get_reports(
+    search: Optional[str] = Query(None),
+    governorate: Optional[str] = Query(None),
+    report_type: Optional[str] = Query(None),
+    status: Optional[str] = Query(None),
+    date_from: Optional[str] = Query(None),
+    date_to: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    query = {"is_deleted": False}
+    
+    if search:
+        query["$or"] = [
+            {"report_number": {"$regex": search, "$options": "i"}},
+            {"license_number": {"$regex": search, "$options": "i"}}
+        ]
+    
+    if governorate:
+        query["governorate"] = governorate
+    
+    if report_type:
+        query["report_type"] = report_type
+    
+    if status:
+        query["status"] = status
+    
+    if date_from or date_to:
+        date_query = {}
+        if date_from:
+            date_query["$gte"] = date_from
+        if date_to:
+            date_query["$lte"] = date_to
+        if date_query:
+            query["report_date"] = date_query
+    
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    for report in reports:
+        if isinstance(report.get('report_date'), str):
+            report['report_date'] = datetime.fromisoformat(report['report_date'])
+        if isinstance(report.get('created_at'), str):
+            report['created_at'] = datetime.fromisoformat(report['created_at'])
+        if isinstance(report.get('updated_at'), str):
+            report['updated_at'] = datetime.fromisoformat(report['updated_at'])
+        if report.get('deleted_at') and isinstance(report['deleted_at'], str):
+            report['deleted_at'] = datetime.fromisoformat(report['deleted_at'])
+    
+    return [ReportResponse(**report) for report in reports]
+
+
+@api_router.get("/reports/{report_id}", response_model=ReportResponse)
+async def get_report(report_id: str, current_user: User = Depends(get_current_user)):
+    report_doc = await db.reports.find_one({"id": report_id, "is_deleted": False}, {"_id": 0})
+    if not report_doc:
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    if isinstance(report_doc.get('report_date'), str):
+        report_doc['report_date'] = datetime.fromisoformat(report_doc['report_date'])
+    if isinstance(report_doc.get('created_at'), str):
+        report_doc['created_at'] = datetime.fromisoformat(report_doc['created_at'])
+    if isinstance(report_doc.get('updated_at'), str):
+        report_doc['updated_at'] = datetime.fromisoformat(report_doc['updated_at'])
+    
+    return ReportResponse(**report_doc)
+
+
+@api_router.put("/reports/{report_id}", response_model=ReportResponse)
+async def update_report(
+    report_id: str,
+    report_number: Optional[str] = Form(None),
+    report_date: Optional[str] = Form(None),
+    license_number: Optional[str] = Form(None),
+    report_type: Optional[str] = Form(None),
+    status: Optional[str] = Form(None),
+    governorate: Optional[str] = Form(None),
+    depth_meters: Optional[float] = Form(None),
+    diameter_mm: Optional[float] = Form(None),
+    contractor: Optional[str] = Form(None),
+    images: List[UploadFile] = File(default=[]),
+    current_user: User = Depends(get_current_user)
+):
+    report_doc = await db.reports.find_one({"id": report_id, "is_deleted": False}, {"_id": 0})
+    if not report_doc:
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    update_data = {}
+    if report_number is not None:
+        update_data["report_number"] = report_number
+    if report_date is not None:
+        update_data["report_date"] = datetime.fromisoformat(report_date).isoformat()
+    if license_number is not None:
+        update_data["license_number"] = license_number
+    if report_type is not None:
+        update_data["report_type"] = report_type
+    if status is not None:
+        update_data["status"] = status
+    if governorate is not None:
+        update_data["governorate"] = governorate
+    if depth_meters is not None:
+        update_data["depth_meters"] = depth_meters
+    if diameter_mm is not None:
+        update_data["diameter_mm"] = diameter_mm
+    if contractor is not None:
+        update_data["contractor"] = contractor
+    
+    if images and images[0].filename:
+        image_data = []
+        for image in images:
+            content = await image.read()
+            encoded = base64.b64encode(content).decode('utf-8')
+            image_data.append(f"data:{image.content_type};base64,{encoded}")
+        update_data["images"] = image_data
+    
+    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.reports.update_one({"id": report_id}, {"$set": update_data})
+    
+    updated_report = await db.reports.find_one({"id": report_id}, {"_id": 0})
+    
+    if isinstance(updated_report.get('report_date'), str):
+        updated_report['report_date'] = datetime.fromisoformat(updated_report['report_date'])
+    if isinstance(updated_report.get('created_at'), str):
+        updated_report['created_at'] = datetime.fromisoformat(updated_report['created_at'])
+    if isinstance(updated_report.get('updated_at'), str):
+        updated_report['updated_at'] = datetime.fromisoformat(updated_report['updated_at'])
+    
+    return ReportResponse(**updated_report)
+
+
+@api_router.delete("/reports/{report_id}")
+async def delete_report(report_id: str, current_user: User = Depends(get_current_user)):
+    report_doc = await db.reports.find_one({"id": report_id, "is_deleted": False}, {"_id": 0})
+    if not report_doc:
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    await db.reports.update_one(
+        {"id": report_id},
+        {"$set": {
+            "is_deleted": True,
+            "deleted_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {"message": "Report deleted successfully"}
+
+
+# ============= TRASH =============
+
+@api_router.get("/reports-trash", response_model=List[ReportResponse])
+async def get_deleted_reports(current_user: User = Depends(get_current_user)):
+    reports = await db.reports.find({"is_deleted": True}, {"_id": 0}).sort("deleted_at", -1).to_list(1000)
+    
+    for report in reports:
+        if isinstance(report.get('report_date'), str):
+            report['report_date'] = datetime.fromisoformat(report['report_date'])
+        if isinstance(report.get('created_at'), str):
+            report['created_at'] = datetime.fromisoformat(report['created_at'])
+        if isinstance(report.get('updated_at'), str):
+            report['updated_at'] = datetime.fromisoformat(report['updated_at'])
+        if report.get('deleted_at') and isinstance(report['deleted_at'], str):
+            report['deleted_at'] = datetime.fromisoformat(report['deleted_at'])
+    
+    return [ReportResponse(**report) for report in reports]
+
+
+@api_router.post("/reports-trash/{report_id}/restore")
+async def restore_report(report_id: str, current_user: User = Depends(get_current_user)):
+    report_doc = await db.reports.find_one({"id": report_id, "is_deleted": True}, {"_id": 0})
+    if not report_doc:
+        raise HTTPException(status_code=404, detail="Deleted report not found")
+    
+    await db.reports.update_one(
+        {"id": report_id},
+        {"$set": {
+            "is_deleted": False,
+            "deleted_at": None
+        }}
+    )
+    
+    return {"message": "Report restored successfully"}
+
+
+@api_router.delete("/reports-trash/{report_id}/permanent")
+async def permanently_delete_report(report_id: str, current_user: User = Depends(get_current_admin_user)):
+    result = await db.reports.delete_one({"id": report_id, "is_deleted": True})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Deleted report not found")
+    
+    return {"message": "Report permanently deleted"}
+
+
+# ============= EXPORT =============
+
+@api_router.get("/reports/export/excel")
+async def export_reports_excel(
+    search: Optional[str] = Query(None),
+    governorate: Optional[str] = Query(None),
+    report_type: Optional[str] = Query(None),
+    status: Optional[str] = Query(None),
+    date_from: Optional[str] = Query(None),
+    date_to: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    query = {"is_deleted": False}
+    
+    if search:
+        query["$or"] = [
+            {"report_number": {"$regex": search, "$options": "i"}},
+            {"license_number": {"$regex": search, "$options": "i"}}
+        ]
+    
+    if governorate:
+        query["governorate"] = governorate
+    
+    if report_type:
+        query["report_type"] = report_type
+    
+    if status:
+        query["status"] = status
+    
+    if date_from or date_to:
+        date_query = {}
+        if date_from:
+            date_query["$gte"] = date_from
+        if date_to:
+            date_query["$lte"] = date_to
+        if date_query:
+            query["report_date"] = date_query
+    
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "تقارير البلاغات"
+    
+    headers = [
+        "المحافظة", "رقم البلاغ", "رقم الرخصة", "التاريخ",
+        "الحالة", "نوع البلاغ", "العمق (متر)", "القطر (ملم)",
+        "اسم المقاول"
+    ]
+    
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=1, column=col, value=header)
+        cell.font = Font(bold=True, size=12)
+        cell.fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+    
+    for row_idx, report in enumerate(reports, 2):
+        report_date = report.get('report_date')
+        if isinstance(report_date, str):
+            report_date = datetime.fromisoformat(report_date)
+        
+        ws.cell(row=row_idx, column=1, value=report['governorate'])
+        ws.cell(row=row_idx, column=2, value=report['report_number'])
+        ws.cell(row=row_idx, column=3, value=report['license_number'])
+        ws.cell(row=row_idx, column=4, value=report_date.strftime('%Y-%m-%d') if report_date else '')
+        ws.cell(row=row_idx, column=5, value=report['status'])
+        ws.cell(row=row_idx, column=6, value=report['report_type'])
+        ws.cell(row=row_idx, column=7, value=report['depth_meters'])
+        ws.cell(row=row_idx, column=8, value=report['diameter_mm'])
+        ws.cell(row=row_idx, column=9, value=report['contractor'])
+    
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=reports.xlsx"}
+    )
+
+
+@api_router.get("/reports/export/pdf")
+async def export_reports_pdf(
+    search: Optional[str] = Query(None),
+    governorate: Optional[str] = Query(None),
+    report_type: Optional[str] = Query(None),
+    status: Optional[str] = Query(None),
+    date_from: Optional[str] = Query(None),
+    date_to: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    query = {"is_deleted": False}
+    
+    if search:
+        query["$or"] = [
+            {"report_number": {"$regex": search, "$options": "i"}},
+            {"license_number": {"$regex": search, "$options": "i"}}
+        ]
+    
+    if governorate:
+        query["governorate"] = governorate
+    
+    if report_type:
+        query["report_type"] = report_type
+    
+    if status:
+        query["status"] = status
+    
+    if date_from or date_to:
+        date_query = {}
+        if date_from:
+            date_query["$gte"] = date_from
+        if date_to:
+            date_query["$lte"] = date_to
+        if date_query:
+            query["report_date"] = date_query
+    
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    output = io.BytesIO()
+    doc = SimpleDocTemplate(output, pagesize=A4)
+    elements = []
+    
+    data = [[
+        "المحافظة", "رقم البلاغ", "رقم الرخصة", "التاريخ",
+        "الحالة", "نوع البلاغ"
+    ]]
+    
+    for report in reports:
+        report_date = report.get('report_date')
+        if isinstance(report_date, str):
+            report_date = datetime.fromisoformat(report_date)
+        
+        data.append([
+            report['governorate'],
+            report['report_number'],
+            report['license_number'],
+            report_date.strftime('%Y-%m-%d') if report_date else '',
+            report['status'],
+            report['report_type']
+        ])
+    
+    table = Table(data)
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black)
+    ]))
+    
+    elements.append(table)
+    doc.build(elements)
+    output.seek(0)
+    
+    return StreamingResponse(
+        output,
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=reports.pdf"}
+    )
+
+
+# ============= AI ANALYSIS =============
+
+@api_router.post("/reports/analyze")
+async def analyze_reports(current_user: User = Depends(get_current_user)):
+    reports = await db.reports.find({"is_deleted": False}, {"_id": 0}).to_list(1000)
+    
+    if not reports:
+        return {"analysis": "لا توجد بلاغات لتحليلها"}
+    
+    report_summary = f"عدد البلاغات: {len(reports)}\n\n"
+    
+    status_count = {}
+    for report in reports:
+        status = report['status']
+        status_count[status] = status_count.get(status, 0) + 1
+    
+    report_summary += "حسب الحالة:\n"
+    for status, count in status_count.items():
+        report_summary += f"- {status}: {count}\n"
+    
+    type_count = {}
+    for report in reports:
+        rtype = report['report_type']
+        type_count[rtype] = type_count.get(rtype, 0) + 1
+    
+    report_summary += "\nحسب النوع:\n"
+    for rtype, count in type_count.items():
+        report_summary += f"- {rtype}: {count}\n"
+    
+    gov_count = {}
+    for report in reports:
+        gov = report['governorate']
+        gov_count[gov] = gov_count.get(gov, 0) + 1
+    
+    report_summary += "\nحسب المحافظة:\n"
+    for gov, count in gov_count.items():
+        report_summary += f"- {gov}: {count}\n"
+    
+    contractor_count = {}
+    for report in reports:
+        contractor = report['contractor']
+        contractor_count[contractor] = contractor_count.get(contractor, 0) + 1
+    
+    report_summary += "\nحسب المقاول:\n"
+    for contractor, count in contractor_count.items():
+        report_summary += f"- {contractor}: {count}\n"
+    
+    try:
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message="أنت مساعد ذكي متخصص في تحليل بيانات البلاغات. قدم تحليلاً شاملاً ونصائح عملية بناءً على البيانات المقدمة."
+        )
+        chat.with_model("openai", "gpt-4o-mini")
+        
+        user_message = UserMessage(
+            text=f"قم بتحليل البيانات التالية للبلاغات وقدم رؤى وتوصيات:\n\n{report_summary}\n\nأريد تحليلاً يشمل: الأنماط، المشاكل المحتملة، التوصيات لتحسين الأداء."
+        )
+        
+        response = await chat.send_message(user_message)
+        
+        return {
+            "analysis": response,
+            "summary": report_summary
+        }
+    except Exception as e:
+        return {
+            "analysis": "حدث خطأ في التحليل الذكي",
+            "summary": report_summary,
+            "error": str(e)
+        }
+
+
+@api_router.get("/")
+async def root():
+    return {"message": "WFM Report Management System API"}
+
+
+@api_router.get("/health")
+async def health_check():
+    return {"status": "healthy"}
+
+
+# Include router
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
