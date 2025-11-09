@@ -1,0 +1,91 @@
+import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+
+function Layout({ children, user, onLogout }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  const isActive = (path) => location.pathname === path;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            <div className="flex items-center space-x-4 space-x-reverse">
+              <h1 className="text-2xl font-bold text-blue-600">نظام إدارة البلاغات WFM</h1>
+            </div>
+            <div className="flex items-center space-x-4 space-x-reverse">
+              <span className="text-gray-700 font-medium">{user.full_name}</span>
+              {user.role === 'admin' && (
+                <span className="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                  مسؤول
+                </span>
+              )}
+              <button
+                onClick={onLogout}
+                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+              >
+                تسجيل الخروج
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex">
+        {/* Sidebar */}
+        <aside className="w-64 bg-white shadow-md min-h-screen">
+          <nav className="p-4 space-y-2">
+            <Link
+              to="/"
+              className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+            >
+              <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+              لوحة التحكم
+            </Link>
+            <Link
+              to="/reports"
+              className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/reports') || location.pathname.startsWith('/reports') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+            >
+              <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              البلاغات
+            </Link>
+            <Link
+              to="/trash"
+              className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/trash') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+            >
+              <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              سلة المحذوفات
+            </Link>
+            {user.role === 'admin' && (
+              <Link
+                to="/users"
+                className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/users') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              >
+                <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                إدارة المستخدمين
+              </Link>
+            )}
+          </nav>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 p-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default Layout;
