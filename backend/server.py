@@ -900,6 +900,31 @@ async def export_reports_pdf(
     )
 
 
+# ============= DATA MIGRATION =============
+
+@api_router.post("/admin/migrate-data")
+async def migrate_old_data(current_user: User = Depends(get_current_admin_user)):
+    """تحديث البيانات القديمة لإضافة حقل المشروع"""
+    
+    # تحديث جميع البلاغات التي ليس لديها حقل project
+    result = await db.reports.update_many(
+        {"project": {"$exists": False}},
+        {"$set": {"project": "مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"}}
+    )
+    
+    # تحديث جميع المستخدمين الذين ليس لديهم حقل projects
+    user_result = await db.users.update_many(
+        {"projects": {"$exists": False}},
+        {"$set": {"projects": []}}
+    )
+    
+    return {
+        "message": "تم تحديث البيانات بنجاح",
+        "reports_updated": result.modified_count,
+        "users_updated": user_result.modified_count
+    }
+
+
 # ============= AI ANALYSIS =============
 
 @api_router.post("/reports/analyze")
