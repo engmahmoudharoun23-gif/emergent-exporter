@@ -31,6 +31,7 @@ function ReportForm({ user, onLogout }) {
         report_type: report.report_type,
         status: report.status,
         governorate: report.governorate,
+        project: report.project || '',
         depth_meters: report.depth_meters,
         diameter_mm: report.diameter_mm,
         contractor: report.contractor,
