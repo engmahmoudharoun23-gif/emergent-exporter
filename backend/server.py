@@ -118,6 +118,7 @@ class Report(BaseModel):
     created_by: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    closed_at: Optional[datetime] = None
     is_deleted: bool = False
     deleted_at: Optional[datetime] = None
 
