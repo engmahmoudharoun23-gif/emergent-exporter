@@ -206,9 +206,6 @@ function Reports({ user, onLogout }) {
                         {new Date(report.created_at).toLocaleDateString('en-GB')}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.license_number}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {new Date(report.report_date).toLocaleDateString('en-GB')}
-                      </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         {report.closed_at ? (
                           <span className="text-green-600 font-medium">
