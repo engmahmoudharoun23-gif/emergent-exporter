@@ -343,7 +343,6 @@ async def delete_user(user_id: str, current_user: User = Depends(get_current_adm
 @api_router.post("/reports", response_model=ReportResponse)
 async def create_report(
     report_number: str = Form(...),
-    report_date: str = Form(...),
     license_number: str = Form(...),
     report_type: str = Form(...),
     status: str = Form(...),
@@ -351,6 +350,7 @@ async def create_report(
     depth_meters: float = Form(...),
     diameter_mm: float = Form(...),
     contractor: str = Form(...),
+    closed_at: Optional[str] = Form(None),
     images: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user)
 ):
