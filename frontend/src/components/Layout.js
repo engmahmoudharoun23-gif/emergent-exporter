@@ -70,6 +70,45 @@ function Layout({ children, user, onLogout }) {
               </svg>
               لوحة التحكم
             </Link>
+            
+            {/* Projects Menu */}
+            <div>
+              <button
+                onClick={() => setProjectsOpen(!projectsOpen)}
+                className="w-full block px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-100 text-right"
+              >
+                <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                المشاريع
+                <svg className={`inline-block w-4 h-4 mr-2 transition-transform ${projectsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              
+              {projectsOpen && (
+                <div className="mr-4 mt-1 space-y-1">
+                  <Link
+                    to="/project/west"
+                    className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/west') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    المحافظات الغربية
+                  </Link>
+                  <Link
+                    to="/project/north"
+                    className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/north') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    المحافظات الشمالية
+                  </Link>
+                  <Link
+                    to="/project/south"
+                    className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/south') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    المحافظات الجنوبية
+                  </Link>
+                </div>
+              )}
+            </div>
             <Link
               to="/reports"
               className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/reports') || location.pathname.startsWith('/reports') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
