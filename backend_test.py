@@ -746,7 +746,7 @@ class WFMBackendTester:
     
     def run_all_tests(self):
         """Run all backend tests"""
-        print(f"🚀 Starting WFM Backend API Tests")
+        print(f"🚀 Starting WFM Backend API Tests - Three Project System")
         print(f"Backend URL: {BACKEND_URL}")
         print(f"API Base: {API_BASE}")
         
@@ -754,11 +754,22 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
+            # Original Phase 1 tests
             self.test_registration_endpoint_removed()
             self.test_report_creation_without_dates()
             self.test_report_creation_with_dates()
             self.test_large_image_upload()
             self.test_report_retrieval()
+            
+            # New Project System tests (Phase 2)
+            print("\n" + "="*60)
+            print("🏗️  TESTING THREE PROJECT SYSTEM (Phase 2)")
+            print("="*60)
+            self.test_project_system_report_creation()
+            self.test_project_filtering()
+            self.test_user_with_projects()
+            self.test_backward_compatibility()
+            self.test_dashboard_performance()
         else:
             print("❌ Authentication failed - skipping other tests")
         
