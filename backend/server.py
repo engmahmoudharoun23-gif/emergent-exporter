@@ -806,6 +806,9 @@ async def export_reports_pdf(
     if governorate:
         query["governorate"] = governorate
     
+    if project:
+        query["project"] = project
+    
     if report_type:
         query["report_type"] = report_type
     
