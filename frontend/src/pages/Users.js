@@ -59,11 +59,12 @@ function Users({ user, onLogout }) {
   const handleAddUser = async (e) => {
     e.preventDefault();
     try {
-      const userData = { ...formData, governorates: selectedGovernorates };
+      const userData = { ...formData, governorates: selectedGovernorates, projects: selectedProjects };
       await axios.post(`${API}/auth/register`, userData);
       setShowAddUser(false);
       setFormData({ username: '', email: '', full_name: '', password: '', role: 'user' });
       setSelectedGovernorates([]);
+      setSelectedProjects([]);
       fetchUsers();
     } catch (error) {
       console.error('Failed to add user:', error);
@@ -76,6 +77,14 @@ function Users({ user, onLogout }) {
       setSelectedGovernorates(selectedGovernorates.filter(g => g !== gov));
     } else {
       setSelectedGovernorates([...selectedGovernorates, gov]);
+    }
+  };
+  
+  const toggleProject = (project) => {
+    if (selectedProjects.includes(project)) {
+      setSelectedProjects(selectedProjects.filter(p => p !== project));
+    } else {
+      setSelectedProjects([...selectedProjects, project]);
     }
   };
 
