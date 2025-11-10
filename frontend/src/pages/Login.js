@@ -5,12 +5,9 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 function Login({ onLogin }) {
-  const [isLogin, setIsLogin] = useState(true);
   const [formData, setFormData] = useState({
     username: '',
-    password: '',
-    email: '',
-    full_name: ''
+    password: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -21,20 +18,11 @@ function Login({ onLogin }) {
     setLoading(true);
 
     try {
-      if (isLogin) {
-        const response = await axios.post(`${API}/auth/login`, {
-          username: formData.username,
-          password: formData.password
-        });
-        onLogin(response.data.access_token, response.data.user);
-      } else {
-        await axios.post(`${API}/auth/register`, formData);
-        const loginResponse = await axios.post(`${API}/auth/login`, {
-          username: formData.username,
-          password: formData.password
-        });
-        onLogin(loginResponse.data.access_token, loginResponse.data.user);
-      }
+      const response = await axios.post(`${API}/auth/login`, {
+        username: formData.username,
+        password: formData.password
+      });
+      onLogin(response.data.access_token, response.data.user);
     } catch (err) {
       setError(err.response?.data?.detail || 'حدث خطأ في العملية');
     } finally {
