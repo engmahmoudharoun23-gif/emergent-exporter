@@ -106,7 +106,7 @@ class Report(BaseModel):
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     report_number: str
-    report_date: datetime
+    report_date: Optional[datetime] = None
     license_number: str
     report_type: str
     status: str
@@ -125,7 +125,7 @@ class Report(BaseModel):
 
 class ReportCreate(BaseModel):
     report_number: str
-    report_date: datetime
+    report_date: Optional[datetime] = None
     license_number: str
     report_type: str
     status: str
