@@ -114,6 +114,7 @@ class Report(BaseModel):
     report_type: str
     status: str
     governorate: str
+    project: str  # المشروع المرتبط بالبلاغ
     depth_meters: float
     diameter_mm: float
     contractor: str
