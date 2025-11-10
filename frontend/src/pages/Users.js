@@ -53,13 +53,23 @@ function Users({ user, onLogout }) {
   const handleAddUser = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/auth/register`, formData);
+      const userData = { ...formData, governorates: selectedGovernorates };
+      await axios.post(`${API}/auth/register`, userData);
       setShowAddUser(false);
-      setFormData({ username: '', email: '', full_name: '', password: '', role: 'user' });
+      setFormData({ username: '', email: '', full_name: '', password: '', role: 'user', governorates: [] });
+      setSelectedGovernorates([]);
       fetchUsers();
     } catch (error) {
       console.error('Failed to add user:', error);
       alert(error.response?.data?.detail || 'حدث خطأ في إضافة المستخدم');
+    }
+  };
+  
+  const toggleGovernorate = (gov) => {
+    if (selectedGovernorates.includes(gov)) {
+      setSelectedGovernorates(selectedGovernorates.filter(g => g !== gov));
+    } else {
+      setSelectedGovernorates([...selectedGovernorates, gov]);
     }
   };
 
