@@ -96,6 +96,10 @@ function App() {
             )
           }
         />
+        <Route
+          path="/settings"
+          element={user ? <Settings user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+        />
       </Routes>
     </BrowserRouter>
   );
