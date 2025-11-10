@@ -518,6 +518,7 @@ async def update_report(
     report_type: Optional[str] = Form(None),
     status: Optional[str] = Form(None),
     governorate: Optional[str] = Form(None),
+    project: Optional[str] = Form(None),
     depth_meters: Optional[float] = Form(None),
     diameter_mm: Optional[float] = Form(None),
     contractor: Optional[str] = Form(None),
@@ -527,6 +528,11 @@ async def update_report(
     current_user: User = Depends(get_current_user)
 ):
     query = {"id": report_id, "is_deleted": False}
+    
+    # فلترة حسب صلاحيات المشاريع (إلا إذا كان admin بدون مشاريع محددة)
+    if current_user.role != "admin" or len(current_user.projects) > 0:
+        if len(current_user.projects) > 0:
+            query["project"] = {"$in": current_user.projects}
     
     # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
     if current_user.role != "admin" or len(current_user.governorates) > 0:
@@ -548,6 +554,8 @@ async def update_report(
         update_data["status"] = status
     if governorate is not None:
         update_data["governorate"] = governorate
+    if project is not None:
+        update_data["project"] = project
     if depth_meters is not None:
         update_data["depth_meters"] = depth_meters
     if diameter_mm is not None:
