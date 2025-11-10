@@ -1,0 +1,235 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import Layout from '../components/Layout';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+function Users({ user, onLogout }) {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [formData, setFormData] = useState({ username: '', email: '', full_name: '', password: '', role: 'user' });
+  const [selectedGovernorates, setSelectedGovernorates] = useState([]);
+  
+  const availableGovernorates = ['الدوادمي', 'عفيف', 'شقراء', 'مرات', 'القصب', 'المزاحمية', 'ضرماء', 'القويعية', 'الرين'];
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      const response = await axios.get(`${API}/users`);
+      setUsers(response.data);
+    } catch (error) {
+      console.error('Failed to fetch users:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleToggleActive = async (userId) => {
+    try {
+      await axios.put(`${API}/users/${userId}/toggle-active`);
+      fetchUsers();
+    } catch (error) {
+      console.error('Failed to toggle user status:', error);
+      alert('حدث خطأ في تغيير حالة المستخدم');
+    }
+  };
+
+  const handleDeleteUser = async (userId) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+    try {
+      await axios.delete(`${API}/users/${userId}`);
+      fetchUsers();
+    } catch (error) {
+      console.error('Failed to delete user:', error);
+      alert('حدث خطأ في حذف المستخدم');
+    }
+  };
+
+  const handleAddUser = async (e) => {
+    e.preventDefault();
+    try {
+      const userData = { ...formData, governorates: selectedGovernorates };
+      await axios.post(`${API}/auth/register`, userData);
+      setShowAddUser(false);
+      setFormData({ username: '', email: '', full_name: '', password: '', role: 'user' });
+      setSelectedGovernorates([]);
+      fetchUsers();
+    } catch (error) {
+      console.error('Failed to add user:', error);
+      alert(error.response?.data?.detail || 'حدث خطأ في إضافة المستخدم');
+    }
+  };
+  
+  const toggleGovernorate = (gov) => {
+    if (selectedGovernorates.includes(gov)) {
+      setSelectedGovernorates(selectedGovernorates.filter(g => g !== gov));
+    } else {
+      setSelectedGovernorates([...selectedGovernorates, gov]);
+    }
+  };
+
+  return (
+    <Layout user={user} onLogout={onLogout}>
+      <div className="space-y-6">
+        <div className="flex justify-between items-center">
+          <h2 className="text-3xl font-bold text-gray-900">إدارة المستخدمين</h2>
+          <button onClick={() => setShowAddUser(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+            + إضافة مستخدم
+          </button>
+        </div>
+        
+        {showAddUser && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">إضافة مستخدم جديد</h3>
+            <form onSubmit={handleAddUser} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input 
+                  type="text" 
+                  placeholder="اسم المستخدم" 
+                  required 
+                  value={formData.username} 
+                  onChange={(e) => setFormData({...formData, username: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                <input 
+                  type="email" 
+                  placeholder="البريد الإلكتروني" 
+                  required 
+                  value={formData.email} 
+                  onChange={(e) => setFormData({...formData, email: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                <input 
+                  type="text" 
+                  placeholder="الاسم الكامل" 
+                  required 
+                  value={formData.full_name} 
+                  onChange={(e) => setFormData({...formData, full_name: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                <input 
+                  type="password" 
+                  placeholder="كلمة المرور" 
+                  required 
+                  value={formData.password} 
+                  onChange={(e) => setFormData({...formData, password: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                <select 
+                  value={formData.role} 
+                  onChange={(e) => setFormData({...formData, role: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="user">مستخدم</option>
+                  <option value="admin">مسؤول</option>
+                </select>
+              </div>
+              
+              <div className="border-t pt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  المحافظات المصرح بها (اترك فارغاً للمسؤولين للوصول لكل المحافظات)
+                </label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {availableGovernorates.map(gov => (
+                    <label key={gov} className="flex items-center space-x-2 space-x-reverse cursor-pointer p-2 hover:bg-gray-50 rounded">
+                      <input
+                        type="checkbox"
+                        checked={selectedGovernorates.includes(gov)}
+                        onChange={() => toggleGovernorate(gov)}
+                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      />
+                      <span className="text-sm text-gray-700">{gov}</span>
+                    </label>
+                  ))}
+                </div>
+                {selectedGovernorates.length > 0 && (
+                  <div className="mt-2 text-sm text-blue-600">
+                    المحافظات المحددة: {selectedGovernorates.join(', ')}
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex gap-2">
+                <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                  حفظ
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => { setShowAddUser(false); setSelectedGovernorates([]); }} 
+                  className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+        
+        <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الاسم الكامل</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">اسم المستخدم</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">البريد الإلكتروني</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الدور</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظات</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {loading ? (
+                  <tr><td colSpan="7" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
+                ) : (
+                  users.map(u => (
+                    <tr key={u.id}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{u.full_name}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{u.username}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{u.email}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${u.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}`}>
+                          {u.role === 'admin' ? 'مسؤول' : 'مستخدم'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-900">
+                        {u.governorates && u.governorates.length > 0 ? (
+                          <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+                            {u.governorates.join(', ')}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-gray-500">كل المحافظات</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${u.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                          {u.is_active ? 'نشط' : 'موقف'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 space-x-reverse">
+                        <button onClick={() => handleToggleActive(u.id)} className="text-blue-600 hover:text-blue-900">
+                          {u.is_active ? 'تعطيل' : 'تفعيل'}
+                        </button>
+                        <button onClick={() => handleDeleteUser(u.id)} className="text-red-600 hover:text-red-900">
+                          حذف
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+}
+
+export default Users;
