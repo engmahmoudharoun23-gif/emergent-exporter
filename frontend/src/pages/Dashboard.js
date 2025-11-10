@@ -32,10 +32,36 @@ function Dashboard({ user, onLogout }) {
         byGovernorate[report.governorate] = (byGovernorate[report.governorate] || 0) + 1;
       });
       setStats({ total: reports.length, byStatus, byType, byGovernorate });
+      
+      // تحديث إحصائيات المحافظة المختارة
+      if (selectedGov) {
+        updateGovStats(reports, selectedGov);
+      }
     } catch (error) {
       console.error('Failed to fetch reports:', error);
     } finally {
       setLoading(false);
+    }
+  };
+  
+  const updateGovStats = (reports, gov) => {
+    const govReports = reports.filter(r => r.governorate === gov);
+    const fixed = govReports.filter(r => r.status === 'تم الإصلاح').length;
+    const fixedPending = govReports.filter(r => r.status === 'تم الإصلاح-ومتبقي الأسفلت').length;
+    setGovStats({ total: govReports.length, fixed, fixedPending });
+  };
+  
+  const handleGovChange = async (gov) => {
+    setSelectedGov(gov);
+    if (gov) {
+      try {
+        const response = await axios.get(`${API}/reports`);
+        updateGovStats(response.data, gov);
+      } catch (error) {
+        console.error('Failed to fetch reports:', error);
+      }
+    } else {
+      setGovStats({ total: 0, fixed: 0, fixedPending: 0 });
     }
   };
 
