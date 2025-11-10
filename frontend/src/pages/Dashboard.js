@@ -12,6 +12,7 @@ function Dashboard({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [selectedGov, setSelectedGov] = useState('');
   const [govStats, setGovStats] = useState({ total: 0, fixed: 0, fixedPending: 0 });
+  const [allReports, setAllReports] = useState([]);
   
   const governorates = ['الدوادمي', 'عفيف', 'شقراء', 'مرات', 'القصب', 'المزاحمية', 'ضرماء', 'القويعية', 'الرين'];
 
@@ -23,6 +24,8 @@ function Dashboard({ user, onLogout }) {
     try {
       const response = await axios.get(`${API}/reports`);
       const reports = response.data;
+      setAllReports(reports);
+      
       const byStatus = {};
       const byType = {};
       const byGovernorate = {};
@@ -32,11 +35,6 @@ function Dashboard({ user, onLogout }) {
         byGovernorate[report.governorate] = (byGovernorate[report.governorate] || 0) + 1;
       });
       setStats({ total: reports.length, byStatus, byType, byGovernorate });
-      
-      // تحديث إحصائيات المحافظة المختارة
-      if (selectedGov) {
-        updateGovStats(reports, selectedGov);
-      }
     } catch (error) {
       console.error('Failed to fetch reports:', error);
     } finally {
@@ -51,15 +49,10 @@ function Dashboard({ user, onLogout }) {
     setGovStats({ total: govReports.length, fixed, fixedPending });
   };
   
-  const handleGovChange = async (gov) => {
+  const handleGovChange = (gov) => {
     setSelectedGov(gov);
     if (gov) {
-      try {
-        const response = await axios.get(`${API}/reports`);
-        updateGovStats(response.data, gov);
-      } catch (error) {
-        console.error('Failed to fetch reports:', error);
-      }
+      updateGovStats(allReports, gov);
     } else {
       setGovStats({ total: 0, fixed: 0, fixedPending: 0 });
     }
