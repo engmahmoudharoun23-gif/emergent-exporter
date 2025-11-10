@@ -504,6 +504,13 @@ async def update_report(
 
 @api_router.delete("/reports/{report_id}")
 async def delete_report(report_id: str, current_user: User = Depends(get_current_user)):
+    query = {"id": report_id, "is_deleted": False}
+    
+    # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
+    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        if len(current_user.governorates) > 0:
+            query["governorate"] = {"$in": current_user.governorates}
+    
     report_doc = await db.reports.find_one({"id": report_id, "is_deleted": False}, {"_id": 0})
     if not report_doc:
         raise HTTPException(status_code=404, detail="Report not found")
