@@ -65,6 +65,7 @@ class User(BaseModel):
     full_name: str
     role: str = "user"  # admin or user
     governorates: List[str] = []  # قائمة المحافظات المسموح بها (فارغة = كل المحافظات للـ admin)
+    projects: List[str] = []  # قائمة المشاريع المخصصة (فارغة = كل المشاريع للـ admin)
     hashed_password: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     is_active: bool = True
