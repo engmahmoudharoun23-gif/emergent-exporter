@@ -9,7 +9,10 @@ function Users({ user, onLogout }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddUser, setShowAddUser] = useState(false);
-  const [formData, setFormData] = useState({ username: '', email: '', full_name: '', password: '', role: 'user' });
+  const [formData, setFormData] = useState({ username: '', email: '', full_name: '', password: '', role: 'user', governorates: [] });
+  const [selectedGovernorates, setSelectedGovernorates] = useState([]);
+  
+  const availableGovernorates = ['الدوادمي', 'عفيف', 'شقراء', 'مرات', 'القصب', 'المزاحمية', 'ضرماء', 'القويعية', 'الرين'];
 
   useEffect(() => {
     fetchUsers();
