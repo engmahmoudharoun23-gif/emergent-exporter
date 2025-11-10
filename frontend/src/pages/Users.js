@@ -218,6 +218,7 @@ function Users({ user, onLogout }) {
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">اسم المستخدم</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">البريد الإلكتروني</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الدور</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المشاريع</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظات</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th>
@@ -225,7 +226,7 @@ function Users({ user, onLogout }) {
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {loading ? (
-                  <tr><td colSpan="7" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
+                  <tr><td colSpan="8" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
                 ) : (
                   users.map(u => (
                     <tr key={u.id}>
@@ -236,6 +237,15 @@ function Users({ user, onLogout }) {
                         <span className={`px-2 py-1 text-xs font-semibold rounded-full ${u.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}`}>
                           {u.role === 'admin' ? 'مسؤول' : 'مستخدم'}
                         </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-900">
+                        {u.projects && u.projects.length > 0 ? (
+                          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                            {u.projects.length} مشروع
+                          </span>
+                        ) : (
+                          <span className="text-xs text-gray-500">كل المشاريع</span>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-900">
                         {u.governorates && u.governorates.length > 0 ? (
