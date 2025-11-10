@@ -416,6 +416,7 @@ async def create_report(
 async def get_reports(
     search: Optional[str] = Query(None),
     governorate: Optional[str] = Query(None),
+    project: Optional[str] = Query(None),
     report_type: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None),
@@ -424,11 +425,16 @@ async def get_reports(
 ):
     query = {"is_deleted": False}
     
+    # فلترة حسب صلاحيات المشاريع (إلا إذا كان admin بدون مشاريع محددة)
+    if current_user.role != "admin" or len(current_user.projects) > 0:
+        if len(current_user.projects) > 0:
+            query["project"] = {"$in": current_user.projects}
     
     # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
     if current_user.role != "admin" or len(current_user.governorates) > 0:
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
+    
     if search:
         query["$or"] = [
             {"report_number": {"$regex": search, "$options": "i"}},
