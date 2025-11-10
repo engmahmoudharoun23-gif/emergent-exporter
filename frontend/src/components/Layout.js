@@ -9,9 +9,30 @@ function Layout({ children, user, onLogout }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-blue-600 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Header with Logos */}
+      <header className="bg-blue-600 shadow-md relative">
+        {/* Watermark Logos */}
+        <div className="absolute inset-0 flex justify-between items-center px-8 pointer-events-none">
+          {/* Logo بيت الخبرة - Right Side */}
+          <div className="opacity-20 hover:opacity-40 transition-opacity duration-300">
+            <img 
+              src="/bayt-alkhibra-logo.png" 
+              alt="بيت الخبرة للإستشارات الهندسية" 
+              className="h-20 w-auto object-contain"
+            />
+          </div>
+          {/* Logo شركة المياة الوطنية - Left Side */}
+          <div className="opacity-20 hover:opacity-40 transition-opacity duration-300">
+            <img 
+              src="/nwc-logo.png" 
+              alt="شركة المياة الوطنية" 
+              className="h-20 w-auto object-contain"
+            />
+          </div>
+        </div>
+        
+        {/* Header Content */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex justify-between items-center py-4">
             <div className="flex flex-col space-y-1">
               <h1 className="text-2xl font-bold text-white">نظام إدارة البلاغات المستلمة على WFM</h1>
