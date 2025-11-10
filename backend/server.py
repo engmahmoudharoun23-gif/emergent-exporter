@@ -208,6 +208,10 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     if isinstance(user_doc.get('created_at'), str):
         user_doc['created_at'] = datetime.fromisoformat(user_doc['created_at'])
     
+    # Ensure projects field exists (for backward compatibility)
+    if 'projects' not in user_doc:
+        user_doc['projects'] = []
+    
     user = User(**user_doc)
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
