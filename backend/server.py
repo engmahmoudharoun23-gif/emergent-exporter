@@ -783,7 +783,7 @@ async def analyze_reports(current_user: User = Depends(get_current_user)):
 
 @api_router.get("/")
 async def root():
-    return {"message": "WFM Report Management System API"}
+    return {"message": "نظام إدارة البلاغات المستلمة على WFM - API"}
 
 
 @api_router.get("/health")
