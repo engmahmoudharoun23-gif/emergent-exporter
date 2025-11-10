@@ -113,27 +113,33 @@ user_problem_statement: |
 backend:
   - task: "Remove report_date requirement"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Made report_date Optional in Report, ReportCreate, and ReportResponse models. Updated create_report and update_report endpoints to handle created_at and closed_at manually."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Report creation works correctly without report_date. Field is properly optional and reports can be created and retrieved successfully. Fixed backward compatibility issue with missing closed_at field in existing database records."
 
   - task: "Add created_at and closed_at handling"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Updated create_report endpoint to accept created_at and closed_at from Form. Updated update_report to handle these fields."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Both automatic and custom created_at/closed_at handling works perfectly. Reports created without dates get automatic created_at and null closed_at. Reports created with custom dates save them correctly. Large image uploads (5MB) work without size restrictions."
 
 frontend:
   - task: "Remove registration option from Login page"
