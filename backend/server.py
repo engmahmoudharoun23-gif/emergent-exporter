@@ -350,6 +350,7 @@ async def create_report(
     depth_meters: float = Form(...),
     diameter_mm: float = Form(...),
     contractor: str = Form(...),
+    created_at: Optional[str] = Form(None),
     closed_at: Optional[str] = Form(None),
     images: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user)
@@ -360,9 +361,20 @@ async def create_report(
         encoded = base64.b64encode(content).decode('utf-8')
         image_data.append(f"data:{image.content_type};base64,{encoded}")
     
+    # تحديد تاريخ الاستلام
+    if created_at:
+        created_at_dt = datetime.fromisoformat(created_at)
+    else:
+        created_at_dt = datetime.now(timezone.utc)
+    
+    # تحديد تاريخ الإغلاق
+    closed_at_dt = None
+    if closed_at:
+        closed_at_dt = datetime.fromisoformat(closed_at)
+    
     report_obj = Report(
         report_number=report_number,
-        report_date=datetime.fromisoformat(report_date),
+        report_date=None,
         license_number=license_number,
         report_type=report_type,
         status=status,
@@ -371,20 +383,18 @@ async def create_report(
         diameter_mm=diameter_mm,
         contractor=contractor,
         images=image_data,
-        created_by=current_user.id
+        created_by=current_user.id,
+        created_at=created_at_dt,
+        closed_at=closed_at_dt
     )
     
     doc = report_obj.model_dump()
-    doc['report_date'] = doc['report_date'].isoformat()
+    if doc['report_date']:
+        doc['report_date'] = doc['report_date'].isoformat()
     doc['created_at'] = doc['created_at'].isoformat()
     doc['updated_at'] = doc['updated_at'].isoformat()
-    
-    # تسجيل تاريخ الإغلاق إذا كانت الحالة مغلقة
-    if status in ['تم الإصلاح', 'تم الإصلاح-ومتبقي الأسفلت']:
-        doc['closed_at'] = datetime.now(timezone.utc).isoformat()
-    else:
-        doc['closed_at'] = None
-    
+    if doc['closed_at']:
+        doc['closed_at'] = doc['closed_at'].isoformat()
     if doc['deleted_at']:
         doc['deleted_at'] = doc['deleted_at'].isoformat()
     
