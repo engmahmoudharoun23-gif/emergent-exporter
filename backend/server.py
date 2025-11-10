@@ -378,6 +378,13 @@ async def create_report(
     doc['report_date'] = doc['report_date'].isoformat()
     doc['created_at'] = doc['created_at'].isoformat()
     doc['updated_at'] = doc['updated_at'].isoformat()
+    
+    # تسجيل تاريخ الإغلاق إذا كانت الحالة مغلقة
+    if status in ['تم الإصلاح', 'تم الإصلاح-ومتبقي الأسفلت']:
+        doc['closed_at'] = datetime.now(timezone.utc).isoformat()
+    else:
+        doc['closed_at'] = None
+    
     if doc['deleted_at']:
         doc['deleted_at'] = doc['deleted_at'].isoformat()
     
