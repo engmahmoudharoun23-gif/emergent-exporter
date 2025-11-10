@@ -99,14 +99,48 @@ function Dashboard({ user, onLogout }) {
             </div>
           </div>
           <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">عدد البلاغات حسب المحافظة</p>
-                <p className="text-3xl font-bold text-green-600">{Object.keys(stats.byGovernorate).length}</p>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600 mb-2">عدد البلاغات حسب المحافظة</p>
+                  <select 
+                    value={selectedGov} 
+                    onChange={(e) => handleGovChange(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                  >
+                    <option value="">اختر المحافظة</option>
+                    {governorates.map(gov => (
+                      <option key={gov} value={gov}>{gov}</option>
+                    ))}
+                  </select>
+                </div>
+                <svg className="w-10 h-10 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                </svg>
               </div>
-              <svg className="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              </svg>
+              
+              {selectedGov && (
+                <div className="border-t pt-3 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-gray-600">إجمالي البلاغات:</span>
+                    <span className="text-lg font-bold text-green-600">{govStats.total}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-gray-600">تم الإصلاح:</span>
+                    <span className="text-md font-semibold text-purple-600">{govStats.fixed}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-gray-600">متبقي الأسفلت:</span>
+                    <span className="text-md font-semibold text-orange-600">{govStats.fixedPending}</span>
+                  </div>
+                </div>
+              )}
+              
+              {!selectedGov && (
+                <div className="text-center text-xs text-gray-400 pt-2">
+                  اختر محافظة لعرض الإحصائيات
+                </div>
+              )}
             </div>
           </div>
           <div className="bg-white rounded-lg shadow p-6">
