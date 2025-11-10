@@ -611,6 +611,11 @@ async def get_deleted_reports(current_user: User = Depends(get_current_user)):
             report['updated_at'] = datetime.fromisoformat(report['updated_at'])
         if report.get('deleted_at') and isinstance(report['deleted_at'], str):
             report['deleted_at'] = datetime.fromisoformat(report['deleted_at'])
+        # Ensure closed_at field exists (for backward compatibility)
+        if 'closed_at' not in report:
+            report['closed_at'] = None
+        elif report.get('closed_at') and isinstance(report['closed_at'], str):
+            report['closed_at'] = datetime.fromisoformat(report['closed_at'])
     
     return [ReportResponse(**report) for report in reports]
 
