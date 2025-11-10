@@ -11,8 +11,14 @@ function Users({ user, onLogout }) {
   const [showAddUser, setShowAddUser] = useState(false);
   const [formData, setFormData] = useState({ username: '', email: '', full_name: '', password: '', role: 'user' });
   const [selectedGovernorates, setSelectedGovernorates] = useState([]);
+  const [selectedProjects, setSelectedProjects] = useState([]);
   
   const availableGovernorates = ['الدوادمي', 'عفيف', 'شقراء', 'مرات', 'القصب', 'المزاحمية', 'ضرماء', 'القويعية', 'الرين'];
+  const availableProjects = [
+    'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
+    'مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط',
+    'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط'
+  ];
 
   useEffect(() => {
     fetchUsers();
