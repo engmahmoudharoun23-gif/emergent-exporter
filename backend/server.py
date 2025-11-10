@@ -454,7 +454,7 @@ async def update_report(
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
     
-    report_doc = await db.reports.find_one({"id": report_id, "is_deleted": False}, {"_id": 0})
+    report_doc = await db.reports.find_one(query, {"_id": 0})
     if not report_doc:
         raise HTTPException(status_code=404, detail="Report not found")
     
