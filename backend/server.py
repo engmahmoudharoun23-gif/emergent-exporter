@@ -509,6 +509,14 @@ async def update_report(
         update_data["report_type"] = report_type
     if status is not None:
         update_data["status"] = status
+        # تسجيل تاريخ الإغلاق عند تغيير الحالة
+        if status in ['تم الإصلاح', 'تم الإصلاح-ومتبقي الأسفلت']:
+            # تسجيل تاريخ الإغلاق فقط إذا لم يكن مسجلاً من قبل
+            if not report_doc.get('closed_at'):
+                update_data["closed_at"] = datetime.now(timezone.utc).isoformat()
+        else:
+            # إزالة تاريخ الإغلاق إذا تم تغيير الحالة إلى غير مغلقة
+            update_data["closed_at"] = None
     if governorate is not None:
         update_data["governorate"] = governorate
     if depth_meters is not None:
