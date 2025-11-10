@@ -10,6 +10,10 @@ function Dashboard({ user, onLogout }) {
   const [analysis, setAnalysis] = useState(null);
   const [analyzingLoading, setAnalyzingLoading] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [selectedGov, setSelectedGov] = useState('');
+  const [govStats, setGovStats] = useState({ total: 0, fixed: 0, fixedPending: 0 });
+  
+  const governorates = ['الدوادمي', 'عفيف', 'شقراء', 'مرات', 'القصب', 'المزاحمية', 'ضرماء', 'القويعية', 'الرين'];
 
   useEffect(() => {
     fetchReports();
