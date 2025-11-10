@@ -10,14 +10,14 @@ function Layout({ children, user, onLogout }) {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-md">
+      <header className="bg-blue-600 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-4 space-x-reverse">
-              <h1 className="text-2xl font-bold text-blue-600">نظام إدارة البلاغات WFM</h1>
+              <h1 className="text-2xl font-bold text-white">نظام إدارة البلاغات المستلمة على WFM</h1>
             </div>
             <div className="flex items-center space-x-4 space-x-reverse">
-              <span className="text-gray-700 font-medium">{user.full_name}</span>
+              <span className="text-white font-medium">{user.full_name}</span>
               {user.role === 'admin' && (
                 <span className="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">
                   مسؤول
