@@ -161,6 +161,7 @@ class WFMBackendTester:
             'report_type': 'حفر بئر',
             'status': 'مفتوح',
             'governorate': 'الرياض',
+            'project': 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
             'depth_meters': 150.5,
             'diameter_mm': 200.0,
             'contractor': 'شركة المقاولات الأولى'
