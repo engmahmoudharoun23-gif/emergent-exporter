@@ -737,7 +737,14 @@ async def export_reports_pdf(
 
 @api_router.post("/reports/analyze")
 async def analyze_reports(current_user: User = Depends(get_current_user)):
-    reports = await db.reports.find({"is_deleted": False}, {"_id": 0}).to_list(1000)
+    query = {"is_deleted": False}
+    
+    # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
+    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        if len(current_user.governorates) > 0:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    reports = await db.reports.find(query, {"_id": 0}).to_list(1000)
     
     if not reports:
         return {"analysis": "لا توجد بلاغات لتحليلها"}
