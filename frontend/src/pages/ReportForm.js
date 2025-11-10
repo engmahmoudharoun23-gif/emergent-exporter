@@ -56,6 +56,7 @@ function ReportForm({ user, onLogout }) {
       form.append('report_type', formData.report_type);
       form.append('status', formData.status);
       form.append('governorate', formData.governorate);
+      form.append('project', formData.project);
       form.append('depth_meters', formData.depth_meters);
       form.append('diameter_mm', formData.diameter_mm);
       form.append('contractor', formData.contractor);
