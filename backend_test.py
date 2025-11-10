@@ -420,6 +420,300 @@ class WFMBackendTester:
                 False, 
                 f"Error retrieving reports: {str(e)}"
             )
+
+    def test_project_system_report_creation(self):
+        """Test creating report with specific project as requested in Arabic review"""
+        print("\n=== Testing Project System - Report Creation ===")
+        
+        if not self.auth_token:
+            self.log_result("Project Report Creation", False, "No authentication token available")
+            return None
+        
+        # Create test image
+        image_name, image_data, content_type = self.create_test_image(50)
+        
+        # Prepare form data with specific project as requested
+        form_data = {
+            'report_number': 'TEST-001',
+            'license_number': 'LIC-TEST-001',
+            'report_type': 'حفر بئر',
+            'status': 'مفتوح',
+            'governorate': 'الدوادمي',
+            'project': 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
+            'depth_meters': 120.0,
+            'diameter_mm': 180.0,
+            'contractor': 'شركة المقاولات المتخصصة'
+        }
+        
+        files = {
+            'images': (image_name, image_data, content_type)
+        }
+        
+        try:
+            response = self.session.post(
+                f"{API_BASE}/reports", 
+                data=form_data,
+                files=files
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify project field is saved correctly
+                saved_project = data.get('project')
+                expected_project = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+                
+                success = (saved_project == expected_project and 
+                          data.get('report_number') == 'TEST-001' and
+                          data.get('governorate') == 'الدوادمي')
+                
+                self.log_result(
+                    "Project Report Creation", 
+                    success, 
+                    "Report created successfully with project field",
+                    {
+                        "report_id": data.get('id'),
+                        "report_number": data.get('report_number'),
+                        "project": saved_project,
+                        "governorate": data.get('governorate')
+                    }
+                )
+                return data.get('id') if success else None
+            else:
+                self.log_result(
+                    "Project Report Creation", 
+                    False, 
+                    f"Failed to create project report: {response.status_code}",
+                    {"response": response.text}
+                )
+                return None
+                
+        except Exception as e:
+            self.log_result(
+                "Project Report Creation", 
+                False, 
+                f"Error creating project report: {str(e)}"
+            )
+            return None
+
+    def test_project_filtering(self):
+        """Test filtering reports by project"""
+        print("\n=== Testing Project System - Filtering ===")
+        
+        if not self.auth_token:
+            self.log_result("Project Filtering", False, "No authentication token available")
+            return
+        
+        try:
+            # Test filtering by specific project
+            project_name = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+            response = self.session.get(f"{API_BASE}/reports", params={'project': project_name})
+            
+            if response.status_code == 200:
+                reports = response.json()
+                
+                if isinstance(reports, list):
+                    # Verify all returned reports have the correct project
+                    all_correct_project = True
+                    for report in reports:
+                        if report.get('project') != project_name:
+                            all_correct_project = False
+                            break
+                    
+                    self.log_result(
+                        "Project Filtering", 
+                        all_correct_project, 
+                        f"Project filtering works correctly - {len(reports)} reports found",
+                        {
+                            "project_filter": project_name,
+                            "reports_count": len(reports),
+                            "all_correct_project": all_correct_project
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Project Filtering", 
+                        False, 
+                        "Project filtering response is not a list",
+                        {"response_type": type(reports)}
+                    )
+            else:
+                self.log_result(
+                    "Project Filtering", 
+                    False, 
+                    f"Failed to filter by project: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Project Filtering", 
+                False, 
+                f"Error testing project filtering: {str(e)}"
+            )
+
+    def test_user_with_projects(self):
+        """Test creating user with projects list"""
+        print("\n=== Testing Project System - User with Projects ===")
+        
+        if not self.auth_token:
+            self.log_result("User with Projects", False, "No authentication token available")
+            return
+        
+        try:
+            # Create user with projects
+            user_data = {
+                "username": f"project_user_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
+                "email": f"projectuser_{datetime.now().strftime('%Y%m%d_%H%M%S')}@example.com",
+                "full_name": "مدير مشروع اختبار",
+                "password": "testpass123",
+                "role": "user",
+                "governorates": ["الدوادمي", "الرياض"],
+                "projects": ["مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"]
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/register", json=user_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify projects field is saved
+                saved_projects = data.get('projects', [])
+                expected_project = "مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"
+                
+                success = expected_project in saved_projects
+                
+                self.log_result(
+                    "User with Projects", 
+                    success, 
+                    "User created successfully with projects",
+                    {
+                        "user_id": data.get('id'),
+                        "username": data.get('username'),
+                        "projects": saved_projects,
+                        "governorates": data.get('governorates')
+                    }
+                )
+            else:
+                self.log_result(
+                    "User with Projects", 
+                    False, 
+                    f"Failed to create user with projects: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "User with Projects", 
+                False, 
+                f"Error creating user with projects: {str(e)}"
+            )
+
+    def test_backward_compatibility(self):
+        """Test backward compatibility for old reports and users without project fields"""
+        print("\n=== Testing Backward Compatibility ===")
+        
+        if not self.auth_token:
+            self.log_result("Backward Compatibility", False, "No authentication token available")
+            return
+        
+        try:
+            # Test retrieving all reports (should handle old reports without project field)
+            response = self.session.get(f"{API_BASE}/reports")
+            
+            if response.status_code == 200:
+                reports = response.json()
+                
+                if isinstance(reports, list):
+                    # Check if all reports have project field (should be added by backward compatibility)
+                    all_have_project = True
+                    default_project_count = 0
+                    
+                    for report in reports:
+                        if 'project' not in report:
+                            all_have_project = False
+                        elif report.get('project') == 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط':
+                            default_project_count += 1
+                    
+                    self.log_result(
+                        "Backward Compatibility", 
+                        all_have_project, 
+                        f"Backward compatibility working - all reports have project field",
+                        {
+                            "total_reports": len(reports),
+                            "all_have_project": all_have_project,
+                            "default_project_count": default_project_count
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Backward Compatibility", 
+                        False, 
+                        "Backward compatibility test failed - response not a list",
+                        {"response_type": type(reports)}
+                    )
+            else:
+                self.log_result(
+                    "Backward Compatibility", 
+                    False, 
+                    f"Failed backward compatibility test: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Backward Compatibility", 
+                False, 
+                f"Error testing backward compatibility: {str(e)}"
+            )
+
+    def test_dashboard_performance(self):
+        """Test dashboard performance - GET /api/reports should be fast"""
+        print("\n=== Testing Dashboard Performance ===")
+        
+        if not self.auth_token:
+            self.log_result("Dashboard Performance", False, "No authentication token available")
+            return
+        
+        try:
+            import time
+            start_time = time.time()
+            
+            response = self.session.get(f"{API_BASE}/reports")
+            
+            end_time = time.time()
+            response_time = end_time - start_time
+            
+            if response.status_code == 200:
+                reports = response.json()
+                
+                # Consider fast if response time is under 5 seconds
+                is_fast = response_time < 5.0
+                
+                self.log_result(
+                    "Dashboard Performance", 
+                    is_fast, 
+                    f"Dashboard loaded in {response_time:.2f} seconds",
+                    {
+                        "response_time_seconds": round(response_time, 2),
+                        "reports_count": len(reports) if isinstance(reports, list) else 0,
+                        "is_fast": is_fast
+                    }
+                )
+            else:
+                self.log_result(
+                    "Dashboard Performance", 
+                    False, 
+                    f"Dashboard failed to load: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Dashboard Performance", 
+                False, 
+                f"Error testing dashboard performance: {str(e)}"
+            )
     
     def test_health_check(self):
         """Test basic health check endpoint"""
