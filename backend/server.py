@@ -684,6 +684,7 @@ async def permanently_delete_report(report_id: str, current_user: User = Depends
 async def export_reports_excel(
     search: Optional[str] = Query(None),
     governorate: Optional[str] = Query(None),
+    project: Optional[str] = Query(None),
     report_type: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None),
