@@ -7,6 +7,7 @@ import Reports from './pages/Reports';
 import ReportForm from './pages/ReportForm';
 import Trash from './pages/Trash';
 import Users from './pages/Users';
+import Settings from './pages/Settings';
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
