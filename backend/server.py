@@ -585,7 +585,7 @@ async def permanently_delete_report(report_id: str, current_user: User = Depends
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
     
-    result = await db.reports.delete_one({"id": report_id, "is_deleted": True})
+    result = await db.reports.delete_one(query)
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Deleted report not found")
     
