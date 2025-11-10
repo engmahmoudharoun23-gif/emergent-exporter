@@ -318,6 +318,7 @@ class WFMBackendTester:
             'report_type': 'اختبار صورة كبيرة',
             'status': 'مفتوح',
             'governorate': 'الدمام',
+            'project': 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
             'depth_meters': 100.0,
             'diameter_mm': 300.0,
             'contractor': 'شركة الاختبار'
