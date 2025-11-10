@@ -76,6 +76,7 @@ class UserCreate(BaseModel):
     full_name: str
     password: str
     role: str = "user"
+    governorates: List[str] = []
 
 
 class UserLogin(BaseModel):
