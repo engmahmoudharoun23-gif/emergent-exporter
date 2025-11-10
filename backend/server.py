@@ -147,6 +147,7 @@ class ReportUpdate(BaseModel):
     report_type: Optional[str] = None
     status: Optional[str] = None
     governorate: Optional[str] = None
+    project: Optional[str] = None
     depth_meters: Optional[float] = None
     diameter_mm: Optional[float] = None
     contractor: Optional[str] = None
