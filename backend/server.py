@@ -787,6 +787,11 @@ async def export_reports_pdf(
 ):
     query = {"is_deleted": False}
     
+    # فلترة حسب صلاحيات المشاريع (إلا إذا كان admin بدون مشاريع محددة)
+    if current_user.role != "admin" or len(current_user.projects) > 0:
+        if len(current_user.projects) > 0:
+            query["project"] = {"$in": current_user.projects}
+    
     # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
     if current_user.role != "admin" or len(current_user.governorates) > 0:
         if len(current_user.governorates) > 0:
