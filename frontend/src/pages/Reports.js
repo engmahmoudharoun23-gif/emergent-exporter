@@ -184,7 +184,6 @@ function Reports({ user, onLogout }) {
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم البلاغ</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الاستلام</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم الرخصة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">التاريخ</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الإغلاق</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">نوع البلاغ</th>
