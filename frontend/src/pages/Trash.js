@@ -1,0 +1,67 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import Layout from '../components/Layout';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+function Trash({ user, onLogout }) {
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDeletedReports();
+  }, []);
+
+  const fetchDeletedReports = async () => {
+    try {
+      const response = await axios.get(`${API}/reports-trash`);
+      setReports(response.data);
+    } catch (error) {
+      console.error('Failed to fetch deleted reports:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRestore = async (id) => {
+    try {
+      await axios.post(`${API}/reports-trash/${id}/restore`);
+      fetchDeletedReports();
+    } catch (error) {
+      console.error('Failed to restore report:', error);
+      alert('حدث خطأ في استرداد البلاغ');
+    }
+  };
+
+  const handlePermanentDelete = async (id) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذا البلاغ نهائياً؟ لا يمكن استرجاعه!')) return;
+    try {
+      await axios.delete(`${API}/reports-trash/${id}/permanent`);
+      fetchDeletedReports();
+    } catch (error) {
+      console.error('Failed to permanently delete report:', error);
+      alert('حدث خطأ في حذف البلاغ نهائياً');
+    }
+  };
+
+  return (
+    <Layout user={user} onLogout={onLogout}>
+      <div className="space-y-6">
+        <h2 className="text-3xl font-bold text-gray-900">سلة المحذوفات</h2>
+        <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50"><tr><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم البلاغ</th><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم الرخصة</th><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظة</th><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الحذف</th><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th></tr></thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {loading ? <tr><td colSpan="5" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr> : reports.length === 0 ? <tr><td colSpan="5" className="px-6 py-4 text-center text-gray-500">سلة المحذوفات فارغة</td></tr> : reports.map(report => <tr key={report.id}><td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.report_number}</td><td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.license_number}</td><td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.governorate}</td><td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('ar-SA') : '-'}</td><td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 space-x-reverse"><button onClick={() => handleRestore(report.id)} className="text-green-600 hover:text-green-900">استرداد</button><button onClick={() => handlePermanentDelete(report.id)} className="text-red-600 hover:text-red-900">حذف نهائي</button></td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+}
+
+export default Trash;

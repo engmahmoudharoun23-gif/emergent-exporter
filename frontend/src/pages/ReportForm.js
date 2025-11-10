@@ -1,0 +1,101 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useNavigate, useParams } from 'react-router-dom';
+import Layout from '../components/Layout';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+function ReportForm({ user, onLogout }) {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    report_number: '', report_date: '', license_number: '', report_type: 'ترابي',
+    status: 'تم الإصلاح', governorate: '', depth_meters: '', diameter_mm: '', contractor: 'دار السمار'
+  });
+  const [images, setImages] = useState([]);
+
+  useEffect(() => {
+    if (id) fetchReport();
+  }, [id]);
+
+  const fetchReport = async () => {
+    try {
+      const response = await axios.get(`${API}/reports/${id}`);
+      const report = response.data;
+      setFormData({
+        report_number: report.report_number,
+        report_date: new Date(report.report_date).toISOString().split('T')[0],
+        license_number: report.license_number,
+        report_type: report.report_type,
+        status: report.status,
+        governorate: report.governorate,
+        depth_meters: report.depth_meters,
+        diameter_mm: report.diameter_mm,
+        contractor: report.contractor
+      });
+    } catch (error) {
+      console.error('Failed to fetch report:', error);
+      alert('حدث خطأ في تحميل البلاغ');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const form = new FormData();
+      Object.entries(formData).forEach(([key, value]) => {
+        if (key === 'report_date') {
+          form.append(key, new Date(value).toISOString());
+        } else {
+          form.append(key, value);
+        }
+      });
+      images.forEach(image => form.append('images', image));
+
+      if (id) {
+        await axios.put(`${API}/reports/${id}`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+      } else {
+        await axios.post(`${API}/reports`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+      }
+      navigate('/reports');
+    } catch (error) {
+      console.error('Failed to save report:', error);
+      alert('حدث خطأ في حفظ البلاغ');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Layout user={user} onLogout={onLogout}>
+      <div className="max-w-4xl mx-auto">
+        <div className="bg-white rounded-lg shadow p-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-6">{id ? 'تعديل بلاغ' : 'إضافة بلاغ جديد'}</h2>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">رقم البلاغ *</label><input type="text" required value={formData.report_number} onChange={(e) => setFormData({...formData, report_number: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">تاريخ البلاغ *</label><input type="date" required value={formData.report_date} onChange={(e) => setFormData({...formData, report_date: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">رقم الرخصة *</label><input type="text" required value={formData.license_number} onChange={(e) => setFormData({...formData, license_number: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">نوع البلاغ *</label><select required value={formData.report_type} onChange={(e) => setFormData({...formData, report_type: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="ترابي">ترابي</option><option value="بلاط">بلاط</option><option value="إسفلت">إسفلت</option></select></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">حالة البلاغ *</label><select required value={formData.status} onChange={(e) => setFormData({...formData, status: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="تم الإصلاح">تم الإصلاح</option><option value="تم الإصلاح-ومتبقي الأسفلت">تم الإصلاح-ومتبقي الأسفلت</option></select></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">المحافظة *</label><input type="text" required value={formData.governorate} onChange={(e) => setFormData({...formData, governorate: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">العمق بالمتر *</label><input type="number" step="0.01" required value={formData.depth_meters} onChange={(e) => setFormData({...formData, depth_meters: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">القطر بالملي *</label><input type="number" step="0.01" required value={formData.diameter_mm} onChange={(e) => setFormData({...formData, diameter_mm: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-2">اسم المقاول *</label><select required value={formData.contractor} onChange={(e) => setFormData({...formData, contractor: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="دار السمار">دار السمار</option><option value="جيتكو">جيتكو</option><option value="شركة الموسي">شركة الموسي</option></select></div>
+              <div className="md:col-span-2"><label className="block text-sm font-medium text-gray-700 mb-2">رفع صور البلاغ (PDF, JPG)</label><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setImages(Array.from(e.target.files))} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+            </div>
+            <div className="flex gap-4">
+              <button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50">{loading ? 'جاري الحفظ...' : id ? 'تحديث البلاغ' : 'حفظ البلاغ'}</button>
+              <button type="button" onClick={() => navigate('/reports')} className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">إلغاء</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Layout>
+  );
+}
+
+export default ReportForm;
