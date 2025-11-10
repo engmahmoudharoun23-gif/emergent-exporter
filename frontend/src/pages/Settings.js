@@ -1,0 +1,204 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+import Layout from '../components/Layout';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+function Settings({ user, onLogout }) {
+  const [formData, setFormData] = useState({
+    full_name: user.full_name,
+    current_password: '',
+    new_password: '',
+    confirm_password: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMessage({ type: '', text: '' });
+    setLoading(true);
+
+    // التحقق من تطابق كلمة المرور الجديدة
+    if (formData.new_password && formData.new_password !== formData.confirm_password) {
+      setMessage({ type: 'error', text: 'كلمة المرور الجديدة غير متطابقة' });
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const updateData = {};
+      
+      // إضافة الاسم إذا تم تغييره
+      if (formData.full_name !== user.full_name) {
+        updateData.full_name = formData.full_name;
+      }
+      
+      // إضافة كلمة المرور إذا تم إدخالها
+      if (formData.current_password && formData.new_password) {
+        updateData.current_password = formData.current_password;
+        updateData.new_password = formData.new_password;
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        setMessage({ type: 'error', text: 'لم يتم إجراء أي تغييرات' });
+        setLoading(false);
+        return;
+      }
+
+      await axios.put(`${API}/auth/update-profile`, updateData);
+      
+      setMessage({ type: 'success', text: 'تم تحديث الملف الشخصي بنجاح!' });
+      
+      // مسح حقول كلمة المرور
+      setFormData({
+        ...formData,
+        current_password: '',
+        new_password: '',
+        confirm_password: ''
+      });
+
+      // إعادة تحميل الصفحة بعد 2 ثانية لتحديث بيانات المستخدم
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
+
+    } catch (error) {
+      console.error('Failed to update profile:', error);
+      setMessage({ 
+        type: 'error', 
+        text: error.response?.data?.detail || 'حدث خطأ في تحديث الملف الشخصي' 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Layout user={user} onLogout={onLogout}>
+      <div className="max-w-2xl mx-auto space-y-6">
+        <h2 className="text-3xl font-bold text-gray-900">الإعدادات</h2>
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <h3 className="text-xl font-bold text-gray-900 mb-4">معلومات الحساب</h3>
+          
+          {message.text && (
+            <div className={`mb-4 p-4 rounded-lg ${message.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+              {message.text}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* معلومات المستخدم الثابتة */}
+            <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">اسم المستخدم:</span>
+                <span className="text-sm font-medium text-gray-900">{user.username}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">البريد الإلكتروني:</span>
+                <span className="text-sm font-medium text-gray-900">{user.email}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">الدور:</span>
+                <span className={`text-sm font-medium px-2 py-1 rounded ${user.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}`}>
+                  {user.role === 'admin' ? 'مسؤول' : 'مستخدم'}
+                </span>
+              </div>
+              {user.governorates && user.governorates.length > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">المحافظات:</span>
+                  <span className="text-sm font-medium text-gray-900">{user.governorates.join(', ')}</span>
+                </div>
+              )}
+            </div>
+
+            {/* تعديل الاسم الكامل */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                الاسم الكامل
+              </label>
+              <input
+                type="text"
+                value={formData.full_name}
+                onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="أدخل الاسم الكامل"
+              />
+            </div>
+
+            {/* تغيير كلمة المرور */}
+            <div className="border-t pt-6">
+              <h4 className="text-lg font-bold text-gray-900 mb-4">تغيير كلمة المرور</h4>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    كلمة المرور الحالية
+                  </label>
+                  <input
+                    type="password"
+                    value={formData.current_password}
+                    onChange={(e) => setFormData({ ...formData, current_password: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="أدخل كلمة المرور الحالية"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    كلمة المرور الجديدة
+                  </label>
+                  <input
+                    type="password"
+                    value={formData.new_password}
+                    onChange={(e) => setFormData({ ...formData, new_password: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="أدخل كلمة المرور الجديدة"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    تأكيد كلمة المرور الجديدة
+                  </label>
+                  <input
+                    type="password"
+                    value={formData.confirm_password}
+                    onChange={(e) => setFormData({ ...formData, confirm_password: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="أعد إدخال كلمة المرور الجديدة"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-4 pt-4">
+              <button
+                type="submit"
+                disabled={loading}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* نصائح الأمان */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <h4 className="text-sm font-bold text-blue-900 mb-2">💡 نصائح الأمان:</h4>
+          <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+            <li>استخدم كلمة مرور قوية تحتوي على أحرف وأرقام</li>
+            <li>لا تشارك كلمة المرور مع أي شخص</li>
+            <li>قم بتغيير كلمة المرور بشكل دوري</li>
+            <li>سيتم تسجيل خروجك تلقائياً بعد تغيير كلمة المرور (سجل دخول مرة أخرى)</li>
+          </ul>
+        </div>
+      </div>
+    </Layout>
+  );
+}
+
+export default Settings;
