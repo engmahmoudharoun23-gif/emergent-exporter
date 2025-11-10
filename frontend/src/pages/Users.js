@@ -147,6 +147,30 @@ function Users({ user, onLogout }) {
               
               <div className="border-t pt-4">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
+                  المشاريع المخصصة (اترك فارغاً للمسؤولين للوصول لكل المشاريع)
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {availableProjects.map(project => (
+                    <label key={project} className="flex items-center space-x-2 space-x-reverse cursor-pointer p-2 hover:bg-gray-50 rounded">
+                      <input
+                        type="checkbox"
+                        checked={selectedProjects.includes(project)}
+                        onChange={() => toggleProject(project)}
+                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      />
+                      <span className="text-sm text-gray-700">{project}</span>
+                    </label>
+                  ))}
+                </div>
+                {selectedProjects.length > 0 && (
+                  <div className="mt-2 text-sm text-blue-600">
+                    المشاريع المحددة: {selectedProjects.length}
+                  </div>
+                )}
+              </div>
+              
+              <div className="border-t pt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   المحافظات المصرح بها (اترك فارغاً للمسؤولين للوصول لكل المحافظات)
                 </label>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
