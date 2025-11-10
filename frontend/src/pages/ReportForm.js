@@ -12,7 +12,7 @@ function ReportForm({ user, onLogout }) {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     report_number: '', report_date: '', license_number: '', report_type: 'ترابي',
-    status: 'تم الإصلاح', governorate: '', depth_meters: '', diameter_mm: '', contractor: 'دار السمار'
+    status: 'تم الإصلاح', governorate: '', depth_meters: '', diameter_mm: '', contractor: 'شركة الشرهان'
   });
   const [images, setImages] = useState([]);
 
