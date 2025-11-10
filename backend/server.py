@@ -90,6 +90,7 @@ class UserResponse(BaseModel):
     email: str
     full_name: str
     role: str
+    governorates: List[str]
     is_active: bool
     created_at: datetime
 
