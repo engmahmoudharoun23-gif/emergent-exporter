@@ -101,3 +101,93 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  تطوير نظام إدارة البلاغات المستلمة على WFM مع الميزات التالية:
+  1. إزالة خيار التسجيل من صفحة الدخول (login)
+  2. حل مشكلة عدم حفظ البلاغ (جعل report_date اختياري)
+  3. إلغاء قيود حجم الصور (2 MB)
+  4. إضافة لوجوهات مائية للشركتين في جميع الصفحات
+  5. إضافة نظام المشاريع الثلاثة مع صلاحيات مديري المشاريع
+
+backend:
+  - task: "Remove report_date requirement"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Made report_date Optional in Report, ReportCreate, and ReportResponse models. Updated create_report and update_report endpoints to handle created_at and closed_at manually."
+
+  - task: "Add created_at and closed_at handling"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Updated create_report endpoint to accept created_at and closed_at from Form. Updated update_report to handle these fields."
+
+frontend:
+  - task: "Remove registration option from Login page"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Login.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Removed 'ليس لديك حساب؟ سجل الآن' button and related registration functionality. Login page now only shows username and password fields."
+
+  - task: "Remove 2MB image size limitation warning"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/ReportForm.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Updated image upload label to 'بدون حد للحجم' and changed helper text to 'يمكنك رفع أي عدد من الصور بأي حجم'"
+
+  - task: "Add watermark logos to all pages"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/Layout.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added watermark logos (bayt-alkhibra-logo.png on right, nwc-logo.png on left) in header with opacity 20% and hover effect. Logos are absolute positioned and appear on all pages."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Login page - verify no registration option"
+    - "Report creation - test with/without dates"
+    - "Report creation - test large image uploads"
+    - "Verify logos appear on all pages"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Completed Phase 1 implementation: Removed registration from login, made report_date optional, removed 2MB image limit, and added watermark logos. Ready for backend testing."
