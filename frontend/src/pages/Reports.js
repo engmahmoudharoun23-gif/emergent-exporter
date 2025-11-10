@@ -194,17 +194,29 @@ function Reports({ user, onLogout }) {
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {loading ? (
-                  <tr><td colSpan="8" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
+                  <tr><td colSpan="10" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
                 ) : reports.length === 0 ? (
-                  <tr><td colSpan="8" className="px-6 py-4 text-center text-gray-500">لا توجد بلاغات</td></tr>
+                  <tr><td colSpan="10" className="px-6 py-4 text-center text-gray-500">لا توجد بلاغات</td></tr>
                 ) : (
                   reports.map(report => (
                     <tr key={report.id}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.governorate}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.report_number}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-blue-600 font-medium">
+                        {new Date(report.created_at).toLocaleDateString('en-GB')}
+                      </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.license_number}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {new Date(report.report_date).toLocaleDateString('en-GB')}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        {report.closed_at ? (
+                          <span className="text-green-600 font-medium">
+                            {new Date(report.closed_at).toLocaleDateString('en-GB')}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400 text-xs">-</span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
