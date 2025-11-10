@@ -161,6 +161,7 @@ class ReportResponse(BaseModel):
     report_type: str
     status: str
     governorate: str
+    project: str
     depth_meters: float
     diameter_mm: float
     contractor: str
