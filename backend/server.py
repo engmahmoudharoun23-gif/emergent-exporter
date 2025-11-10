@@ -444,6 +444,9 @@ async def get_reports(
     if governorate:
         query["governorate"] = governorate
     
+    if project:
+        query["project"] = project
+    
     if report_type:
         query["report_type"] = report_type
     
