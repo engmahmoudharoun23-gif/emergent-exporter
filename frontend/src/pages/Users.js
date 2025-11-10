@@ -199,7 +199,7 @@ function Users({ user, onLogout }) {
                 </button>
                 <button 
                   type="button" 
-                  onClick={() => { setShowAddUser(false); setSelectedGovernorates([]); }} 
+                  onClick={() => { setShowAddUser(false); setSelectedGovernorates([]); setSelectedProjects([]); }} 
                   className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg font-medium transition-colors"
                 >
                   إلغاء
