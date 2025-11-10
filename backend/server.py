@@ -259,6 +259,10 @@ async def login(login_data: UserLogin):
     if isinstance(user_doc.get('created_at'), str):
         user_doc['created_at'] = datetime.fromisoformat(user_doc['created_at'])
     
+    # Ensure projects field exists (for backward compatibility)
+    if 'projects' not in user_doc:
+        user_doc['projects'] = []
+    
     user = User(**user_doc)
     
     if not verify_password(login_data.password, user.hashed_password):
