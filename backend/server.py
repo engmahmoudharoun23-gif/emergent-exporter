@@ -150,7 +150,7 @@ class ReportUpdate(BaseModel):
 class ReportResponse(BaseModel):
     id: str
     report_number: str
-    report_date: datetime
+    report_date: Optional[datetime]
     license_number: str
     report_type: str
     status: str
