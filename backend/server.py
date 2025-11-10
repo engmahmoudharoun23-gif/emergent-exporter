@@ -509,6 +509,9 @@ async def get_report(report_id: str, current_user: User = Depends(get_current_us
         report_doc['closed_at'] = None
     elif report_doc.get('closed_at') and isinstance(report_doc['closed_at'], str):
         report_doc['closed_at'] = datetime.fromisoformat(report_doc['closed_at'])
+    # Ensure project field exists (for backward compatibility)
+    if 'project' not in report_doc:
+        report_doc['project'] = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
     
     return ReportResponse(**report_doc)
 
