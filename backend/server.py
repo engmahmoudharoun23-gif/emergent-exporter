@@ -509,7 +509,14 @@ async def delete_report(report_id: str, current_user: User = Depends(get_current
 
 @api_router.get("/reports-trash", response_model=List[ReportResponse])
 async def get_deleted_reports(current_user: User = Depends(get_current_user)):
-    reports = await db.reports.find({"is_deleted": True}, {"_id": 0}).sort("deleted_at", -1).to_list(1000)
+    query = {"is_deleted": True}
+    
+    # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
+    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        if len(current_user.governorates) > 0:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    reports = await db.reports.find(query, {"_id": 0}).sort("deleted_at", -1).to_list(1000)
     
     for report in reports:
         if isinstance(report.get('report_date'), str):
