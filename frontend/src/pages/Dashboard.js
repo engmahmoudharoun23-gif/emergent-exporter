@@ -58,20 +58,48 @@ function Dashboard({ user, onLogout }) {
         <h2 className="text-3xl font-bold text-gray-900">لوحة التحكم</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-sm text-gray-600">إجمالي البلاغات</p>
-            <p className="text-3xl font-bold text-blue-600">{stats.total}</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">إجمالي عدد البلاغات الكلي</p>
+                <p className="text-3xl font-bold text-blue-600">{stats.total}</p>
+              </div>
+              <svg className="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
           </div>
           <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-sm text-gray-600">عدد الأنواع</p>
-            <p className="text-3xl font-bold text-green-600">{Object.keys(stats.byType).length}</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">عدد البلاغات حسب المحافظة</p>
+                <p className="text-3xl font-bold text-green-600">{Object.keys(stats.byGovernorate).length}</p>
+              </div>
+              <svg className="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              </svg>
+            </div>
           </div>
           <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-sm text-gray-600">عدد المحافظات</p>
-            <p className="text-3xl font-bold text-purple-600">{Object.keys(stats.byGovernorate).length}</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">البلاغات المغلقة وتم الإصلاح</p>
+                <p className="text-3xl font-bold text-purple-600">{stats.byStatus['تم الإصلاح'] || 0}</p>
+              </div>
+              <svg className="w-12 h-12 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
           </div>
           <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-sm text-gray-600">عدد الحالات</p>
-            <p className="text-3xl font-bold text-orange-600">{Object.keys(stats.byStatus).length}</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">تم الإصلاح ومتبقي الأسفلت</p>
+                <p className="text-3xl font-bold text-orange-600">{stats.byStatus['تم الإصلاح-ومتبقي الأسفلت'] || 0}</p>
+              </div>
+              <svg className="w-12 h-12 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
           </div>
         </div>
         <div className="bg-white rounded-lg shadow p-6">
