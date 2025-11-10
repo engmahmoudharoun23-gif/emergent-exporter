@@ -478,6 +478,9 @@ async def get_reports(
             report['closed_at'] = None
         elif report.get('closed_at') and isinstance(report['closed_at'], str):
             report['closed_at'] = datetime.fromisoformat(report['closed_at'])
+        # Ensure project field exists (for backward compatibility)
+        if 'project' not in report:
+            report['project'] = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
     
     return [ReportResponse(**report) for report in reports]
 
@@ -642,6 +645,9 @@ async def get_deleted_reports(current_user: User = Depends(get_current_user)):
             report['closed_at'] = None
         elif report.get('closed_at') and isinstance(report['closed_at'], str):
             report['closed_at'] = datetime.fromisoformat(report['closed_at'])
+        # Ensure project field exists (for backward compatibility)
+        if 'project' not in report:
+            report['project'] = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
     
     return [ReportResponse(**report) for report in reports]
 
