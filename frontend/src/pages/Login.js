@@ -50,7 +50,7 @@ function Login({ onLogin }) {
             {isLogin ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            نظام إدارة البلاغات WFM
+            نظام إدارة البلاغات المستلمة على WFM
           </p>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
