@@ -238,6 +238,7 @@ class WFMBackendTester:
             'report_type': 'صيانة بئر',
             'status': 'مغلق',
             'governorate': 'جدة',
+            'project': 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
             'depth_meters': 200.0,
             'diameter_mm': 150.0,
             'contractor': 'شركة الصيانة المتقدمة',
