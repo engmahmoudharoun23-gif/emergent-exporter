@@ -317,6 +317,9 @@ async def get_all_users(current_user: User = Depends(get_current_admin_user)):
     for user in users:
         if isinstance(user.get('created_at'), str):
             user['created_at'] = datetime.fromisoformat(user['created_at'])
+        # Ensure projects field exists (for backward compatibility)
+        if 'projects' not in user:
+            user['projects'] = []
     
     return [UserResponse(**user) for user in users]
 
