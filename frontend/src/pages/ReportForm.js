@@ -59,6 +59,14 @@ function ReportForm({ user, onLogout }) {
       form.append('diameter_mm', formData.diameter_mm);
       form.append('contractor', formData.contractor);
       
+      // إضافة تاريخ الاستلام (إذا تم إدخاله أو استخدام الآن)
+      if (formData.created_at) {
+        form.append('created_at', new Date(formData.created_at).toISOString());
+      } else if (!id) {
+        // للبلاغات الجديدة فقط - استخدام الآن
+        form.append('created_at', new Date().toISOString());
+      }
+      
       // إضافة تاريخ الإغلاق إذا تم إدخاله
       if (formData.closed_at) {
         form.append('closed_at', new Date(formData.closed_at).toISOString());
