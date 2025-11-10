@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://notification-hub-13.preview.emergentagent.com/
+**الموقع المنشور:** https://incident-hub-14.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
