@@ -486,7 +486,6 @@ async def get_report(report_id: str, current_user: User = Depends(get_current_us
 async def update_report(
     report_id: str,
     report_number: Optional[str] = Form(None),
-    report_date: Optional[str] = Form(None),
     license_number: Optional[str] = Form(None),
     report_type: Optional[str] = Form(None),
     status: Optional[str] = Form(None),
@@ -494,6 +493,8 @@ async def update_report(
     depth_meters: Optional[float] = Form(None),
     diameter_mm: Optional[float] = Form(None),
     contractor: Optional[str] = Form(None),
+    created_at: Optional[str] = Form(None),
+    closed_at: Optional[str] = Form(None),
     images: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user)
 ):
@@ -511,22 +512,12 @@ async def update_report(
     update_data = {}
     if report_number is not None:
         update_data["report_number"] = report_number
-    if report_date is not None:
-        update_data["report_date"] = datetime.fromisoformat(report_date).isoformat()
     if license_number is not None:
         update_data["license_number"] = license_number
     if report_type is not None:
         update_data["report_type"] = report_type
     if status is not None:
         update_data["status"] = status
-        # تسجيل تاريخ الإغلاق عند تغيير الحالة
-        if status in ['تم الإصلاح', 'تم الإصلاح-ومتبقي الأسفلت']:
-            # تسجيل تاريخ الإغلاق فقط إذا لم يكن مسجلاً من قبل
-            if not report_doc.get('closed_at'):
-                update_data["closed_at"] = datetime.now(timezone.utc).isoformat()
-        else:
-            # إزالة تاريخ الإغلاق إذا تم تغيير الحالة إلى غير مغلقة
-            update_data["closed_at"] = None
     if governorate is not None:
         update_data["governorate"] = governorate
     if depth_meters is not None:
@@ -535,6 +526,10 @@ async def update_report(
         update_data["diameter_mm"] = diameter_mm
     if contractor is not None:
         update_data["contractor"] = contractor
+    if created_at is not None:
+        update_data["created_at"] = datetime.fromisoformat(created_at).isoformat()
+    if closed_at is not None:
+        update_data["closed_at"] = datetime.fromisoformat(closed_at).isoformat()
     
     if images and images[0].filename:
         image_data = []
