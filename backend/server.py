@@ -162,6 +162,7 @@ class ReportResponse(BaseModel):
     created_by: str
     created_at: datetime
     updated_at: datetime
+    closed_at: Optional[datetime]
     is_deleted: bool
 
 
