@@ -13,8 +13,9 @@ function Layout({ children, user, onLogout }) {
       <header className="bg-blue-600 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-4 space-x-reverse">
+            <div className="flex flex-col space-y-1">
               <h1 className="text-2xl font-bold text-white">نظام إدارة البلاغات المستلمة على WFM</h1>
+              <p className="text-sm text-white/90">الإستشاري - مكتب بيت الخبر للإستشارات الهندسية</p>
             </div>
             <div className="flex items-center space-x-4 space-x-reverse">
               <span className="text-white font-medium">{user.full_name}</span>
