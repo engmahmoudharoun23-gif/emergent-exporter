@@ -483,6 +483,11 @@ async def get_report(report_id: str, current_user: User = Depends(get_current_us
         report_doc['created_at'] = datetime.fromisoformat(report_doc['created_at'])
     if isinstance(report_doc.get('updated_at'), str):
         report_doc['updated_at'] = datetime.fromisoformat(report_doc['updated_at'])
+    # Ensure closed_at field exists (for backward compatibility)
+    if 'closed_at' not in report_doc:
+        report_doc['closed_at'] = None
+    elif report_doc.get('closed_at') and isinstance(report_doc['closed_at'], str):
+        report_doc['closed_at'] = datetime.fromisoformat(report_doc['closed_at'])
     
     return ReportResponse(**report_doc)
 
