@@ -365,6 +365,11 @@ async def get_reports(
 ):
     query = {"is_deleted": False}
     
+    
+    # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
+    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        if len(current_user.governorates) > 0:
+            query["governorate"] = {"$in": current_user.governorates}
     if search:
         query["$or"] = [
             {"report_number": {"$regex": search, "$options": "i"}},
