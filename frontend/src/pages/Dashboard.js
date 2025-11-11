@@ -23,20 +23,23 @@ function Dashboard({ user, onLogout }) {
   const fetchReports = async () => {
     try {
       const response = await axios.get(`${API}/reports`);
-      const reports = response.data;
+      const reports = response.data || [];
       setAllReports(reports);
       
       const byStatus = {};
       const byType = {};
       const byGovernorate = {};
+      
       reports.forEach(report => {
         byStatus[report.status] = (byStatus[report.status] || 0) + 1;
         byType[report.report_type] = (byType[report.report_type] || 0) + 1;
         byGovernorate[report.governorate] = (byGovernorate[report.governorate] || 0) + 1;
       });
+      
       setStats({ total: reports.length, byStatus, byType, byGovernorate });
     } catch (error) {
       console.error('Failed to fetch reports:', error);
+      setStats({ total: 0, byStatus: {}, byType: {}, byGovernorate: {} });
     } finally {
       setLoading(false);
     }
