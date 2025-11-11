@@ -72,7 +72,13 @@ function Dashboard({ user, onLogout }) {
   };
 
   if (loading) {
-    return <Layout user={user} onLogout={onLogout}><div className="text-center py-12"><div className="text-xl text-gray-600">جاري التحميل...</div></div></Layout>;
+    return (
+      <Layout user={user} onLogout={onLogout}>
+        <div className="text-center py-12">
+          <div className="text-xl text-gray-600">جاري التحميل...</div>
+        </div>
+      </Layout>
+    );
   }
 
   return (
