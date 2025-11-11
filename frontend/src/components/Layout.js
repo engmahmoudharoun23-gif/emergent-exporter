@@ -88,24 +88,30 @@ function Layout({ children, user, onLogout }) {
               
               {projectsOpen && (
                 <div className="mr-4 mt-1 space-y-1">
-                  <Link
-                    to="/project/west"
-                    className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/west') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
-                  >
-                    المحافظات الغربية
-                  </Link>
-                  <Link
-                    to="/project/north"
-                    className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/north') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
-                  >
-                    المحافظات الشمالية
-                  </Link>
-                  <Link
-                    to="/project/south"
-                    className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/south') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
-                  >
-                    المحافظات الجنوبية
-                  </Link>
+                  {(user.projects.length === 0 || user.projects.includes('مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط')) && (
+                    <Link
+                      to="/project/west"
+                      className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/west') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                    >
+                      المحافظات الغربية
+                    </Link>
+                  )}
+                  {(user.projects.length === 0 || user.projects.includes('مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط')) && (
+                    <Link
+                      to="/project/north"
+                      className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/north') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                    >
+                      المحافظات الشمالية
+                    </Link>
+                  )}
+                  {(user.projects.length === 0 || user.projects.includes('مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط')) && (
+                    <Link
+                      to="/project/south"
+                      className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname.startsWith('/project/south') ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                    >
+                      المحافظات الجنوبية
+                    </Link>
+                  )}
                 </div>
               )}
             </div>
