@@ -40,7 +40,10 @@ function Layout({ children, user, onLogout }) {
               <p className="text-sm text-white/90">الإستشاري - مكتب بيت الخبرة للإستشارات الهندسية</p>
             </div>
             <div className="flex items-center space-x-4 space-x-reverse">
-              <span className="text-white font-medium">{user.full_name}</span>
+              <span className="text-white font-medium">
+                {user.title && <span className="ml-1">{user.title}</span>}
+                {user.full_name}
+              </span>
               {user.role === 'admin' && (
                 <span className="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">
                   مسؤول
