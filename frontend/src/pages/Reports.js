@@ -102,20 +102,68 @@ function Reports({ user, onLogout }) {
             </svg>
             البحث والفلترة
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="relative md:col-span-2">
-              <input 
-                type="text" 
-                placeholder="رقم البلاغ أو رقم الرخصة" 
-                value={filters.search} 
-                onChange={(e) => setFilters({...filters, search: e.target.value})}
-                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
-              />
-              <svg className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
+          
+          {/* Search Bar */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <input 
+              type="text" 
+              placeholder="رقم البلاغ" 
+              value={filters.search} 
+              onChange={(e) => setFilters({...filters, search: e.target.value})}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+            />
+            
+            <input 
+              type="text" 
+              placeholder="رقم الرخصة" 
+              value={filters.license_number} 
+              onChange={(e) => setFilters({...filters, license_number: e.target.value})}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+            />
+            
+            <select 
+              value={filters.project} 
+              onChange={(e) => setFilters({...filters, project: e.target.value, governorate: ''})} 
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">جميع المشاريع</option>
+              <option value="مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط">المشروع الغربي</option>
+              <option value="مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط">المشروع الشمالي</option>
+              <option value="مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط">المشروع الجنوبي</option>
+            </select>
+            
+            <select 
+              value={filters.governorate} 
+              onChange={(e) => setFilters({...filters, governorate: e.target.value})} 
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={!filters.project}
+            >
+              <option value="">جميع المحافظات</option>
+              {filters.project && PROJECT_GOVERNORATES[filters.project]?.map(gov => (
+                <option key={gov} value={gov}>{gov}</option>
+              ))}
+            </select>
+          </div>
+          
+          {/* Filter and Search Button */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <select value={filters.report_type} onChange={(e) => setFilters({...filters, report_type: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">جميع الأنواع</option>
+              <option value="ترابي">ترابي</option>
+              <option value="بلاط">بلاط</option>
+              <option value="أسفلت">أسفلت</option>
+            </select>
+            
+            <select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">جميع الحالات</option>
+              <option value="تم الإصلاح">تم الإصلاح</option>
+              <option value="تم الإصلاح-ومتبقي الأسفلت">تم الإصلاح-ومتبقي الأسفلت</option>
+            </select>
+            
+            <div className="md:col-span-1"></div>
+            
             <button 
               onClick={handleSearch}
               className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center justify-center"
@@ -125,7 +173,9 @@ function Reports({ user, onLogout }) {
               </svg>
               بحث
             </button>
-            
+          </div>
+          
+          <div className="hidden grid-cols-1 md:grid-cols-3 gap-4">
             <select value={filters.governorate} onChange={(e) => setFilters({...filters, governorate: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="">اختر المحافظة</option>
               <option value="الدوادمي">الدوادمي</option>
