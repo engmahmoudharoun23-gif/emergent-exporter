@@ -315,25 +315,23 @@ async def get_me(current_user: User = Depends(get_current_user)):
 
 @api_router.put("/auth/update-profile")
 async def update_profile(
-    full_name: Optional[str] = None,
-    current_password: Optional[str] = None,
-    new_password: Optional[str] = None,
+    profile_data: ProfileUpdate,
     current_user: User = Depends(get_current_user)
 ):
     update_data = {}
     
     # تحديث الاسم
-    if full_name:
-        update_data["full_name"] = full_name
+    if profile_data.full_name:
+        update_data["full_name"] = profile_data.full_name
     
     # تحديث كلمة المرور
-    if current_password and new_password:
+    if profile_data.current_password and profile_data.new_password:
         # التحقق من كلمة المرور الحالية
-        if not verify_password(current_password, current_user.hashed_password):
+        if not verify_password(profile_data.current_password, current_user.hashed_password):
             raise HTTPException(status_code=400, detail="كلمة المرور الحالية غير صحيحة")
         
         # تحديث كلمة المرور
-        update_data["hashed_password"] = get_password_hash(new_password)
+        update_data["hashed_password"] = get_password_hash(profile_data.new_password)
     
     if not update_data:
         raise HTTPException(status_code=400, detail="لا توجد بيانات للتحديث")
