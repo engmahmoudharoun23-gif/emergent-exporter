@@ -9,7 +9,16 @@ const API = `${BACKEND_URL}/api`;
 function Reports({ user, onLogout }) {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({ search: '', governorate: '', report_type: '', status: '', date_from: '', date_to: '' });
+  const [filters, setFilters] = useState({ 
+    search: '', 
+    license_number: '', 
+    project: '', 
+    governorate: '', 
+    report_type: '', 
+    status: '', 
+    date_from: '', 
+    date_to: '' 
+  });
   const [showImagesModal, setShowImagesModal] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
   const navigate = useNavigate();
