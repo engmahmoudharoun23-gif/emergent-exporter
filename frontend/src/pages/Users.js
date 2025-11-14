@@ -67,7 +67,7 @@ function Users({ user, onLogout }) {
       const userData = { ...formData, governorates: selectedGovernorates, projects: selectedProjects };
       await axios.post(`${API}/auth/register`, userData);
       setShowAddUser(false);
-      setFormData({ username: '', full_name: '', password: '', role: 'user' });
+      setFormData({ username: '', full_name: '', title: '', password: '', role: 'user' });
       setSelectedGovernorates([]);
       setSelectedProjects([]);
       fetchUsers();
@@ -75,6 +75,36 @@ function Users({ user, onLogout }) {
       console.error('Failed to add user:', error);
       alert(error.response?.data?.detail || 'حدث خطأ في إضافة المستخدم');
     }
+  };
+  
+  const handleEditUser = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`${API}/users/${editingUser.id}`, {
+        username: formData.username,
+        full_name: formData.full_name,
+        title: formData.title
+      });
+      setShowEditUser(false);
+      setEditingUser(null);
+      setFormData({ username: '', full_name: '', title: '', password: '', role: 'user' });
+      fetchUsers();
+    } catch (error) {
+      console.error('Failed to update user:', error);
+      alert(error.response?.data?.detail || 'حدث خطأ في تحديث المستخدم');
+    }
+  };
+  
+  const openEditModal = (user) => {
+    setEditingUser(user);
+    setFormData({
+      username: user.username,
+      full_name: user.full_name,
+      title: user.title || '',
+      password: '',
+      role: user.role
+    });
+    setShowEditUser(true);
   };
   
   const toggleGovernorate = (gov) => {
