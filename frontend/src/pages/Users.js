@@ -243,6 +243,57 @@ function Users({ user, onLogout }) {
           </div>
         )}
         
+        {/* Edit User Modal */}
+        {showEditUser && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">تعديل معلومات المستخدم</h3>
+            <form onSubmit={handleEditUser} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input 
+                  type="text" 
+                  placeholder="اسم المستخدم" 
+                  required 
+                  value={formData.username} 
+                  onChange={(e) => setFormData({...formData, username: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                <input 
+                  type="text" 
+                  placeholder="الاسم الكامل" 
+                  required 
+                  value={formData.full_name} 
+                  onChange={(e) => setFormData({...formData, full_name: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                <input 
+                  type="text" 
+                  placeholder="اللقب (مثال: المهندس /)" 
+                  value={formData.title} 
+                  onChange={(e) => setFormData({...formData, title: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+              </div>
+              
+              <div className="flex gap-2">
+                <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                  حفظ التعديلات
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => { 
+                    setShowEditUser(false); 
+                    setEditingUser(null);
+                    setFormData({ username: '', full_name: '', title: '', password: '', role: 'user' });
+                  }} 
+                  className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+        
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
