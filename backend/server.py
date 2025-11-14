@@ -629,12 +629,15 @@ async def update_report(
         update_data["closed_at"] = datetime.fromisoformat(closed_at).isoformat()
     
     if images and images[0].filename:
+        # إضافة الصور الجديدة على القديمة
+        existing_images = report_doc.get('images', [])
         image_data = []
         for image in images:
             content = await image.read()
             encoded = base64.b64encode(content).decode('utf-8')
             image_data.append(f"data:{image.content_type};base64,{encoded}")
-        update_data["images"] = image_data
+        # دمج الصور القديمة مع الجديدة
+        update_data["images"] = existing_images + image_data
     
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
     
