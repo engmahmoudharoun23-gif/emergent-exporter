@@ -61,7 +61,7 @@ class User(BaseModel):
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     username: str
-    email: EmailStr
+    email: Optional[EmailStr] = None
     full_name: str
     role: str = "user"  # admin or user
     governorates: List[str] = []  # قائمة المحافظات المسموح بها (فارغة = كل المحافظات للـ admin)
