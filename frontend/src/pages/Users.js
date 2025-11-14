@@ -338,7 +338,18 @@ function Users({ user, onLogout }) {
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{u.username}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{u.full_name}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                        {u.title || '-'}
+                        {u.title ? (
+                          <span className="flex items-center gap-2">
+                            <span className="text-xl">
+                              {u.title.includes('مهندس') || u.title.includes('المهندس') ? '👨‍💼' : 
+                               u.title.includes('دكتور') || u.title.includes('الدكتور') ? '👨‍⚕️' :
+                               u.title.includes('أستاذ') || u.title.includes('الأستاذ') ? '👨‍🏫' :
+                               u.title.includes('مدير') || u.title.includes('المدير') ? '👔' :
+                               '👤'}
+                            </span>
+                            <span>{u.title}</span>
+                          </span>
+                        ) : '-'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         <span className={`px-2 py-1 text-xs font-semibold rounded-full ${u.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}`}>
