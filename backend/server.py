@@ -224,6 +224,9 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     # Ensure projects field exists (for backward compatibility)
     if 'projects' not in user_doc:
         user_doc['projects'] = []
+    # Ensure governorates field exists (for backward compatibility)
+    if 'governorates' not in user_doc:
+        user_doc['governorates'] = []
     
     user = User(**user_doc)
     if not user.is_active:
