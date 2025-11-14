@@ -61,6 +61,19 @@ function Users({ user, onLogout }) {
     }
   };
 
+  const handleDeleteAllUsers = async () => {
+    if (!window.confirm('⚠️ تحذير: هل أنت متأكد من حذف جميع المستخدمين؟ هذا الإجراء لا يمكن التراجع عنه!')) return;
+    try {
+      const response = await axios.delete(`${API}/users/bulk/delete-all`);
+      alert(response.data.message);
+      fetchUsers();
+    } catch (error) {
+      console.error('Failed to delete all users:', error);
+      alert(error.response?.data?.detail || 'حدث خطأ في حذف المستخدمين');
+    }
+  };
+
+
   const handleAddUser = async (e) => {
     e.preventDefault();
     try {
