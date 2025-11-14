@@ -14,12 +14,14 @@ function Users({ user, onLogout }) {
   const [selectedGovernorates, setSelectedGovernorates] = useState([]);
   const [selectedProjects, setSelectedProjects] = useState([]);
   
-  const availableGovernorates = ['الدوادمي', 'عفيف', 'شقراء', 'مرات', 'القصب', 'المزاحمية', 'ضرماء', 'القويعية', 'الرين'];
   const availableProjects = [
     'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
     'مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط',
     'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط'
   ];
+  
+  // المحافظات المتاحة حسب المشاريع المحددة
+  const availableGovernorates = getGovernoratesByProjects(selectedProjects);
 
   useEffect(() => {
     fetchUsers();
