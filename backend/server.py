@@ -570,6 +570,18 @@ async def get_reports(
             report['longitude'] = None
         if 'asphalt_license_issued' not in report:
             report['asphalt_license_issued'] = False
+        
+        # إضافة اسم المستخدم الذي أضاف البلاغ
+        if report.get('created_by'):
+            user = await db.users.find_one({"id": report['created_by']}, {"_id": 0, "full_name": 1, "title": 1})
+            if user:
+                title = user.get('title', '')
+                name = user.get('full_name', 'غير معروف')
+                report['created_by_name'] = f"{title} {name}".strip() if title else name
+            else:
+                report['created_by_name'] = 'غير معروف'
+        else:
+            report['created_by_name'] = 'غير معروف'
     
     return [ReportResponse(**report) for report in reports]
 
