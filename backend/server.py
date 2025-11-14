@@ -436,6 +436,18 @@ async def delete_user(user_id: str, current_user: User = Depends(get_current_adm
     return {"message": "User deleted successfully"}
 
 
+
+@api_router.delete("/users/bulk/delete-all")
+async def delete_all_users(current_user: User = Depends(get_current_admin_user)):
+    """حذف جميع المستخدمين ما عدا المسؤول الحالي"""
+    result = await db.users.delete_many({"id": {"$ne": current_user.id}})
+    
+    return {
+        "message": f"تم حذف {result.deleted_count} مستخدم بنجاح",
+        "deleted_count": result.deleted_count
+    }
+
+
 # ============= REPORTS ROUTES =============
 
 @api_router.post("/reports", response_model=ReportResponse)
