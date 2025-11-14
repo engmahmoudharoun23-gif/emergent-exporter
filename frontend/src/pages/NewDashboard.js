@@ -381,21 +381,27 @@ function NewDashboard({ user, onLogout }) {
 
         {/* Projects Statistics */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <ProjectCard 
-            title="مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"
-            stats={projectsStats.west}
-            projectKey="west"
-          />
-          <ProjectCard 
-            title="مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط"
-            stats={projectsStats.north}
-            projectKey="north"
-          />
-          <ProjectCard 
-            title="مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط"
-            stats={projectsStats.south}
-            projectKey="south"
-          />
+          {(user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.west)) && (
+            <ProjectCard 
+              title="مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"
+              stats={projectsStats.west}
+              projectKey="west"
+            />
+          )}
+          {(user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.north)) && (
+            <ProjectCard 
+              title="مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط"
+              stats={projectsStats.north}
+              projectKey="north"
+            />
+          )}
+          {(user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.south)) && (
+            <ProjectCard 
+              title="مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط"
+              stats={projectsStats.south}
+              projectKey="south"
+            />
+          )}
         </div>
       </div>
     </Layout>
