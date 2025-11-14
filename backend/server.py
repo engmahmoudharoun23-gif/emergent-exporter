@@ -77,6 +77,7 @@ class UserCreate(BaseModel):
     username: str
     email: Optional[EmailStr] = None
     full_name: str
+    title: Optional[str] = None  # اللقب مثل "المهندس /"
     password: str
     role: str = "user"
     governorates: List[str] = []
