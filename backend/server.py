@@ -352,6 +352,9 @@ async def get_all_users(current_user: User = Depends(get_current_admin_user)):
         # Ensure governorates field exists (for backward compatibility)
         if 'governorates' not in user:
             user['governorates'] = []
+        # Ensure title field exists (for backward compatibility)
+        if 'title' not in user:
+            user['title'] = None
     
     return [UserResponse(**user) for user in users]
 
