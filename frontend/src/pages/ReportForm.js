@@ -20,6 +20,24 @@ function ReportForm({ user, onLogout }) {
   });
   const [images, setImages] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
+  
+  const deleteExistingImage = async (index) => {
+    if (!id) {
+      // إذا كان إنشاء جديد، حذف من الـ state فقط
+      setExistingImages(existingImages.filter((_, i) => i !== index));
+      return;
+    }
+    
+    if (window.confirm('هل أنت متأكد من حذف هذه الصورة؟')) {
+      try {
+        await axios.delete(`${API}/reports/${id}/images/${index}`);
+        setExistingImages(existingImages.filter((_, i) => i !== index));
+      } catch (error) {
+        console.error('Failed to delete image:', error);
+        alert('حدث خطأ في حذف الصورة');
+      }
+    }
+  };
 
   useEffect(() => {
     if (id) fetchReport();
