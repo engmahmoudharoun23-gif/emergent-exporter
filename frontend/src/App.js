@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import axios from 'axios';
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
+import Dashboard from './pages/NewDashboard';
 import Reports from './pages/Reports';
 import ReportForm from './pages/ReportForm';
 import Trash from './pages/Trash';
