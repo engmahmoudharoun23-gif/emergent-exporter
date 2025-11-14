@@ -31,16 +31,24 @@ function Login({ onLogin }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-2xl">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            تسجيل الدخول
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            نظام إدارة البلاغات المستلمة على WFM
-          </p>
-        </div>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800 py-12 px-4 sm:px-6 lg:px-8">
+      {/* Background Logos Watermark */}
+      <div className="absolute inset-0 flex items-center justify-between px-20 pointer-events-none opacity-10">
+        <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-64 w-auto" />
+        <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-64 w-auto" />
+      </div>
+      
+      <div className="max-w-4xl w-full flex bg-white rounded-2xl shadow-2xl overflow-hidden relative z-10">
+        {/* Right Side - Form */}
+        <div className="w-full md:w-1/2 p-10">
+          <div className="mb-8">
+            <h2 className="text-3xl font-extrabold text-gray-900 mb-2">
+              تسجيل الدخول
+            </h2>
+            <p className="text-sm text-gray-600">
+              نظام إدارة البلاغات المستلمة على WFM
+            </p>
+          </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
