@@ -92,6 +92,7 @@ class UserResponse(BaseModel):
     username: str
     email: Optional[str] = None
     full_name: str
+    title: Optional[str] = None
     role: str
     governorates: List[str]
     projects: List[str]
