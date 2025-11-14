@@ -258,7 +258,7 @@ test_plan:
     file: "/app/frontend/src/App.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
@@ -266,6 +266,9 @@ test_plan:
       - working: true
         agent: "main"
         comment: "User reported that user management page was not accessible for non-admin users. Fixed by updating route to allow all authenticated users to access the page."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: User management access works perfectly. GET /api/users endpoint is accessible to all authenticated users. Successfully retrieved 7 users from the system. Backend API correctly allows all authenticated users to access user management functionality."
 
   - task: "Settings Page Profile Update"
     implemented: true
@@ -273,7 +276,7 @@ test_plan:
     file: "/app/backend/server.py, /app/frontend/src/pages/Settings.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: false
         agent: "user"
@@ -284,6 +287,9 @@ test_plan:
       - working: true
         agent: "main"
         comment: "Tested via screenshot tool - successfully updated admin full name from 'المسؤول' to 'Administrator Updated'. Name reflected in header immediately."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Profile update endpoint works perfectly with JSON body format. All test scenarios passed: 1) Full name only update works, 2) Password only update works (with current_password validation), 3) Both full name and password update works simultaneously, 4) Empty data correctly returns 'لا توجد بيانات للتحديث' error. Backend properly accepts JSON body instead of query parameters."
 
   - task: "Display Title Column in Users Table"
     implemented: true
