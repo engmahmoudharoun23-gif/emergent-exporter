@@ -37,6 +37,9 @@ function ReportForm({ user, onLogout }) {
         depth_meters: report.depth_meters,
         diameter_mm: report.diameter_mm,
         contractor: report.contractor,
+        latitude: report.latitude || '',
+        longitude: report.longitude || '',
+        asphalt_license_issued: report.asphalt_license_issued || false,
         created_at: report.created_at ? new Date(report.created_at).toISOString().split('T')[0] : '',
         closed_at: report.closed_at ? new Date(report.closed_at).toISOString().split('T')[0] : ''
       });
