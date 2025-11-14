@@ -52,8 +52,11 @@ function NewDashboard({ user, onLogout }) {
         const total = filtered.length;
         const fixed = filtered.filter(r => r.status === 'تم الإصلاح').length;
         const asphaltRemaining = filtered.filter(r => r.status === 'تم الإصلاح-ومتبقي الأسفلت').length;
-        const licensed = 0; // سيتم إضافة هذا الحقل لاحقاً
-        const unlicensed = 0; // سيتم إضافة هذا الحقل لاحقاً
+        
+        // حساب الرخص الصادرة وغير الصادرة للأسفلت
+        const asphaltReports = filtered.filter(r => r.status === 'تم الإصلاح-ومتبقي الأسفلت');
+        const licensed = asphaltReports.filter(r => r.asphalt_license_issued).length;
+        const unlicensed = asphaltReports.filter(r => !r.asphalt_license_issued).length;
 
         const terrestrial = filtered.filter(r => r.report_type === 'ترابي').length;
         const tile = filtered.filter(r => r.report_type === 'بلاط').length;
