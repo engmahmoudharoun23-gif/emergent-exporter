@@ -155,6 +155,13 @@ function Users({ user, onLogout }) {
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
                 />
                 <input 
+                  type="text" 
+                  placeholder="اللقب (مثال: المهندس /)" 
+                  value={formData.title} 
+                  onChange={(e) => setFormData({...formData, title: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                <input 
                   type="password" 
                   placeholder="كلمة المرور" 
                   required 
