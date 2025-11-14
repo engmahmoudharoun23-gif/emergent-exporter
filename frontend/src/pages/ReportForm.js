@@ -221,10 +221,54 @@ function ReportForm({ user, onLogout }) {
                 </label>
               </div>
               
+              {/* Existing Images */}
+              {id && existingImages.length > 0 && (
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">الصور الحالية</label>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {existingImages.map((img, index) => (
+                      <div key={index} className="relative group">
+                        <img 
+                          src={img} 
+                          alt={`Image ${index + 1}`} 
+                          className="w-full h-32 object-cover rounded-lg border border-gray-300"
+                        />
+                        <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const link = document.createElement('a');
+                              link.href = img;
+                              link.download = `image_${index + 1}.jpg`;
+                              link.click();
+                            }}
+                            className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded"
+                          >
+                            ⬇️
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExistingImages(existingImages.filter((_, i) => i !== index))}
+                            className="bg-red-600 hover:bg-red-700 text-white p-2 rounded"
+                          >
+                            🗑️
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">رفع صور البلاغ (PDF, JPG, PNG) - بدون حد للحجم</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {id ? 'إضافة صور جديدة (سيتم الإضافة على الصور الحالية)' : 'رفع صور البلاغ'} (PDF, JPG, PNG) - بدون حد للحجم
+                </label>
                 <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setImages(Array.from(e.target.files))} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 <p className="text-xs text-gray-500 mt-1">يمكنك رفع أي عدد من الصور بأي حجم</p>
+                {images.length > 0 && (
+                  <p className="text-xs text-green-600 mt-1">✓ {images.length} صورة جديدة محددة</p>
+                )}
               </div>
             </div>
             
