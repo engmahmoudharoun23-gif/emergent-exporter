@@ -255,7 +255,7 @@ async def get_current_admin_user(current_user: User = Depends(get_current_user))
 # ============= AUTH ROUTES =============
 
 @api_router.post("/auth/register", response_model=UserResponse)
-async def register(user_data: UserCreate):
+async def register(user_data: UserCreate, current_user: User = Depends(get_current_user)):
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
         raise HTTPException(status_code=400, detail="Username already exists")
@@ -267,7 +267,7 @@ async def register(user_data: UserCreate):
     hashed_password = get_password_hash(user_data.password)
     user_dict = user_data.model_dump()
     user_dict.pop('password')
-    user_obj = User(**user_dict, hashed_password=hashed_password)
+    user_obj = User(**user_dict, hashed_password=hashed_password, created_by=current_user.id)
     
     doc = user_obj.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
