@@ -278,6 +278,9 @@ async def login(login_data: UserLogin):
     # Ensure projects field exists (for backward compatibility)
     if 'projects' not in user_doc:
         user_doc['projects'] = []
+    # Ensure governorates field exists (for backward compatibility)
+    if 'governorates' not in user_doc:
+        user_doc['governorates'] = []
     
     user = User(**user_doc)
     
