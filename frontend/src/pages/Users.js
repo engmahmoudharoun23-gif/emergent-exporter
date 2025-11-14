@@ -9,7 +9,7 @@ function Users({ user, onLogout }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddUser, setShowAddUser] = useState(false);
-  const [formData, setFormData] = useState({ username: '', email: '', full_name: '', password: '', role: 'user' });
+  const [formData, setFormData] = useState({ username: '', full_name: '', password: '', role: 'user' });
   const [selectedGovernorates, setSelectedGovernorates] = useState([]);
   const [selectedProjects, setSelectedProjects] = useState([]);
   
