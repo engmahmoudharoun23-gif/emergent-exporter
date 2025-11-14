@@ -341,6 +341,9 @@ async def get_all_users(current_user: User = Depends(get_current_admin_user)):
         # Ensure projects field exists (for backward compatibility)
         if 'projects' not in user:
             user['projects'] = []
+        # Ensure governorates field exists (for backward compatibility)
+        if 'governorates' not in user:
+            user['governorates'] = []
     
     return [UserResponse(**user) for user in users]
 
