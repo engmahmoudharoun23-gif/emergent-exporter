@@ -89,9 +89,9 @@ function NewDashboard({ user, onLogout }) {
         return { total, fixed, asphaltRemaining, licensed, unlicensed, terrestrial, tile, asphalt };
       };
 
-      const westStats = calculateStats(westRes.data);
-      const northStats = calculateStats(northRes.data);
-      const southStats = calculateStats(southRes.data);
+      const westStats = calculateStats(westRes.data || westRes || []);
+      const northStats = calculateStats(northRes.data || northRes || []);
+      const southStats = calculateStats(southRes.data || southRes || []);
 
       setProjectsStats({
         west: westStats,
