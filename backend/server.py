@@ -511,6 +511,13 @@ async def get_reports(
         # Ensure project field exists (for backward compatibility)
         if 'project' not in report:
             report['project'] = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+        # Ensure new fields exist (for backward compatibility)
+        if 'latitude' not in report:
+            report['latitude'] = None
+        if 'longitude' not in report:
+            report['longitude'] = None
+        if 'asphalt_license_issued' not in report:
+            report['asphalt_license_issued'] = False
     
     return [ReportResponse(**report) for report in reports]
 
@@ -681,6 +688,13 @@ async def get_deleted_reports(current_user: User = Depends(get_current_user)):
         # Ensure project field exists (for backward compatibility)
         if 'project' not in report:
             report['project'] = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+        # Ensure new fields exist (for backward compatibility)
+        if 'latitude' not in report:
+            report['latitude'] = None
+        if 'longitude' not in report:
+            report['longitude'] = None
+        if 'asphalt_license_issued' not in report:
+            report['asphalt_license_issued'] = False
     
     return [ReportResponse(**report) for report in reports]
 
