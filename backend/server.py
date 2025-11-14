@@ -739,16 +739,33 @@ async def restore_report(report_id: str, current_user: User = Depends(get_curren
 async def permanently_delete_report(report_id: str, current_user: User = Depends(get_current_admin_user)):
     query = {"id": report_id, "is_deleted": True}
     
-    # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
+    # فلترة حسب صلاحيات المشاريع والمحافظات
+    if current_user.role != "admin" or len(current_user.projects) > 0:
+        if len(current_user.projects) > 0:
+            query["project"] = {"$in": current_user.projects}
+    
     if current_user.role != "admin" or len(current_user.governorates) > 0:
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
     
-    result = await db.reports.delete_one(query)
-    if result.deleted_count == 0:
+    report_doc = await db.reports.find_one(query, {"_id": 0})
+    if not report_doc:
         raise HTTPException(status_code=404, detail="Deleted report not found")
     
-    return {"message": "Report permanently deleted"}
+    # نقل البلاغ إلى مجموعة الحذف النهائي
+    permanently_deleted_report = {
+        **report_doc,
+        "permanently_deleted": True,
+        "permanently_deleted_at": datetime.now(timezone.utc).isoformat(),
+        "permanently_deleted_by": current_user.id
+    }
+    
+    await db.permanently_deleted_reports.insert_one(permanently_deleted_report)
+    
+    # حذف البلاغ من المجموعة الأساسية
+    await db.reports.delete_one({"id": report_id})
+    
+    return {"message": "تم الحذف النهائي بنجاح"}
 
 
 # ============= EXPORT =============
