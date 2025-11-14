@@ -13,7 +13,9 @@ function ReportForm({ user, onLogout }) {
   const [formData, setFormData] = useState({
     report_number: '', license_number: '', report_type: 'ترابي',
     status: 'تم الإصلاح', governorate: '', project: 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط', 
-    depth_meters: '', diameter_mm: '', contractor: 'شركة الشرهان', created_at: '', closed_at: ''
+    depth_meters: '', diameter_mm: '', contractor: 'شركة الشرهان', 
+    latitude: '', longitude: '', asphalt_license_issued: false,
+    created_at: '', closed_at: ''
   });
   const [images, setImages] = useState([]);
 
