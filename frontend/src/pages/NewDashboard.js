@@ -64,7 +64,7 @@ function NewDashboard({ user, onLogout }) {
       const northRes = results.north || { data: [] };
       const southRes = results.south || { data: [] };
       
-      const calculateStats = (reports) => {
+      const calculateStats = (reports = []) => {
         let filtered = reports;
         if (selectedMonth) {
           filtered = reports.filter(r => {
