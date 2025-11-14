@@ -106,6 +106,12 @@ class Token(BaseModel):
     user: UserResponse
 
 
+class ProfileUpdate(BaseModel):
+    full_name: Optional[str] = None
+    current_password: Optional[str] = None
+    new_password: Optional[str] = None
+
+
 class Report(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
