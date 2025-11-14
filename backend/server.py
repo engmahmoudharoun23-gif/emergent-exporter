@@ -480,7 +480,6 @@ async def get_reports(
     
     if license_number:
         query["license_number"] = {"$regex": license_number, "$options": "i"}
-        ]
     
     if governorate:
         query["governorate"] = governorate
