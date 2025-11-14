@@ -247,15 +247,16 @@ function Reports({ user, onLogout }) {
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الإغلاق</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">نوع البلاغ</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">أضيف بواسطة</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الصور</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {loading ? (
-                  <tr><td colSpan="9" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
+                  <tr><td colSpan="10" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
                 ) : reports.length === 0 ? (
-                  <tr><td colSpan="9" className="px-6 py-4 text-center text-gray-500">لا توجد بلاغات</td></tr>
+                  <tr><td colSpan="10" className="px-6 py-4 text-center text-gray-500">لا توجد بلاغات</td></tr>
                 ) : (
                   reports.map(report => (
                     <tr key={report.id}>
