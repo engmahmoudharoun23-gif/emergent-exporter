@@ -112,14 +112,6 @@ function Users({ user, onLogout }) {
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
                 />
                 <input 
-                  type="email" 
-                  placeholder="البريد الإلكتروني" 
-                  required 
-                  value={formData.email} 
-                  onChange={(e) => setFormData({...formData, email: e.target.value})} 
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
-                />
-                <input 
                   type="text" 
                   placeholder="الاسم الكامل" 
                   required 
