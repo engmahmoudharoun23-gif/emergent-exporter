@@ -35,13 +35,34 @@ function NewDashboard({ user, onLogout }) {
   const fetchProjectsData = async () => {
     setLoading(true);
     try {
-      const promises = [
-        axios.get(`${API}/reports?project=${encodeURIComponent(PROJECT_NAMES.west)}`),
-        axios.get(`${API}/reports?project=${encodeURIComponent(PROJECT_NAMES.north)}`),
-        axios.get(`${API}/reports?project=${encodeURIComponent(PROJECT_NAMES.south)}`)
-      ];
+      // تحديد المشاريع حسب صلاحيات المستخدم
+      let projectsToFetch = [];
+      
+      if (user.projects && user.projects.length > 0) {
+        // المستخدم لديه مشاريع محددة
+        projectsToFetch = user.projects;
+      } else {
+        // Admin بدون مشاريع محددة - يرى كل شيء
+        projectsToFetch = Object.values(PROJECT_NAMES);
+      }
+      
+      const promises = projectsToFetch.map(project => 
+        axios.get(`${API}/reports?project=${encodeURIComponent(project)}`)
+      );
 
-      const [westRes, northRes, southRes] = await Promise.all(promises);
+      const responses = await Promise.all(promises);
+      
+      // ربط النتائج بالمشاريع
+      const results = {};
+      projectsToFetch.forEach((project, index) => {
+        if (project === PROJECT_NAMES.west) results.west = responses[index].data;
+        else if (project === PROJECT_NAMES.north) results.north = responses[index].data;
+        else if (project === PROJECT_NAMES.south) results.south = responses[index].data;
+      });
+      
+      const westRes = results.west || { data: [] };
+      const northRes = results.north || { data: [] };
+      const southRes = results.south || { data: [] };
       
       const calculateStats = (reports) => {
         let filtered = reports;
