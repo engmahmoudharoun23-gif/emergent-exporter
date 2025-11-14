@@ -1011,7 +1011,25 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
+            # Profile Update Tests (Current Focus)
+            print("\n" + "="*60)
+            print("🔧 TESTING PROFILE UPDATE ENDPOINT (JSON Body)")
+            print("="*60)
+            self.test_profile_update_full_name_only()
+            self.test_profile_update_password_only()
+            self.test_profile_update_both_fields()
+            self.test_profile_update_no_data()
+            
+            # User Management Access Test
+            print("\n" + "="*60)
+            print("👥 TESTING USER MANAGEMENT ACCESS")
+            print("="*60)
+            self.test_user_management_access()
+            
             # Original Phase 1 tests
+            print("\n" + "="*60)
+            print("📋 TESTING REPORT MANAGEMENT (Phase 1)")
+            print("="*60)
             self.test_registration_endpoint_removed()
             self.test_report_creation_without_dates()
             self.test_report_creation_with_dates()
