@@ -266,7 +266,7 @@ function ReportForm({ user, onLogout }) {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setExistingImages(existingImages.filter((_, i) => i !== index))}
+                            onClick={() => deleteExistingImage(index)}
                             className="bg-red-600 hover:bg-red-700 text-white p-2 rounded"
                           >
                             🗑️
