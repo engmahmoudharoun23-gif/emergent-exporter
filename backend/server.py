@@ -89,7 +89,7 @@ class UserLogin(BaseModel):
 class UserResponse(BaseModel):
     id: str
     username: str
-    email: str
+    email: Optional[str] = None
     full_name: str
     role: str
     governorates: List[str]
