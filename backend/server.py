@@ -73,7 +73,7 @@ class User(BaseModel):
 
 class UserCreate(BaseModel):
     username: str
-    email: EmailStr
+    email: Optional[EmailStr] = None
     full_name: str
     password: str
     role: str = "user"
