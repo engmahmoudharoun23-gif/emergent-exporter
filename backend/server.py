@@ -118,6 +118,9 @@ class Report(BaseModel):
     depth_meters: float
     diameter_mm: float
     contractor: str
+    latitude: Optional[str] = None  # خط العرض
+    longitude: Optional[str] = None  # خط الطول
+    asphalt_license_issued: bool = False  # هل تم إصدار رخصة الأسفلت
     images: List[str] = []
     created_by: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -125,6 +128,10 @@ class Report(BaseModel):
     closed_at: Optional[datetime] = None
     is_deleted: bool = False
     deleted_at: Optional[datetime] = None
+    deleted_by: Optional[str] = None  # من قام بالحذف
+    permanently_deleted: bool = False
+    permanently_deleted_at: Optional[datetime] = None
+    permanently_deleted_by: Optional[str] = None
 
 
 class ReportCreate(BaseModel):
