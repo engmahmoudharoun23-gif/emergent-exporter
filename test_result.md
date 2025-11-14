@@ -252,6 +252,51 @@ test_plan:
   test_all: false
   test_priority: "high_first"
 
+  - task: "User Management Page Access for All Users"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Fixed route protection in App.js - removed admin-only restriction. Now all authenticated users can access /users page."
+      - working: true
+        agent: "main"
+        comment: "User reported that user management page was not accessible for non-admin users. Fixed by updating route to allow all authenticated users to access the page."
+
+  - task: "Settings Page Profile Update"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py, /app/frontend/src/pages/Settings.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "User reported 'لا توجد بيانات للتحديث' error when trying to update name or password in Settings page"
+      - working: "NA"
+        agent: "main"
+        comment: "Identified issue: Backend endpoint expected query parameters but frontend was sending JSON body. Created ProfileUpdate Pydantic model and updated endpoint to accept JSON request body."
+      - working: true
+        agent: "main"
+        comment: "Tested via screenshot tool - successfully updated admin full name from 'المسؤول' to 'Administrator Updated'. Name reflected in header immediately."
+
+  - task: "Display Title Column in Users Table"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Users.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added 'اللقب' (Title) column to users table between 'الاسم الكامل' and 'الدور'. Updated colspan from 7 to 8. Displays title or '-' if empty."
+
 agent_communication:
   - agent: "main"
     message: "Completed Phase 1 implementation: Removed registration from login, made report_date optional, removed 2MB image limit, and added watermark logos. Ready for backend testing."
@@ -259,3 +304,5 @@ agent_communication:
     message: "✅ BACKEND TESTING COMPLETE: All Phase 1 backend functionality tested successfully. Fixed critical backward compatibility issue with missing closed_at field. Authentication works (admin/admin123), report creation with/without dates works, large image uploads work (no size limits), and report retrieval works correctly. All backend APIs are functioning as expected."
   - agent: "testing"
     message: "✅ THREE PROJECT SYSTEM TESTING COMPLETE: Comprehensive testing of the three-project system completed successfully. All 12 tests passed (100% success rate). Key findings: 1) Report creation with project field works (TEST-001 created successfully with project 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط' and governorate 'الدوادمي'), 2) Project filtering works correctly (GET /api/reports?project=... returns only matching reports), 3) User creation with projects list works, 4) Backward compatibility maintained (old reports/users work correctly), 5) Dashboard performance is excellent (0.08 seconds response time). The three-project system is fully functional and ready for production use."
+  - agent: "main"
+    message: "Fixed user management and settings issues reported by user: 1) Removed admin-only restriction from /users route so all users can access user management page, 2) Fixed settings page update by changing backend endpoint to accept JSON body instead of query parameters (created ProfileUpdate model), 3) Added Title column to users table. All fixes tested via screenshot tool and confirmed working."
