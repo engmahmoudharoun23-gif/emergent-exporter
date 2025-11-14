@@ -42,10 +42,16 @@ function Layout({ children, user, onLogout }) {
             <div className="flex items-center space-x-4 space-x-reverse">
               <span className="text-white font-medium flex items-center gap-2">
                 <span className="text-red-500 text-xl">❤️</span>
-                <span>
-                  {user.title && <span className="ml-1">{user.title}</span>}
-                  {user.full_name}
-                </span>
+                {user.title && (
+                  <span className="text-2xl" title={user.title}>
+                    {user.title.includes('مهندس') || user.title.includes('المهندس') ? '👨‍💼' : 
+                     user.title.includes('دكتور') || user.title.includes('الدكتور') ? '👨‍⚕️' :
+                     user.title.includes('أستاذ') || user.title.includes('الأستاذ') ? '👨‍🏫' :
+                     user.title.includes('مدير') || user.title.includes('المدير') ? '👔' :
+                     '👤'}
+                  </span>
+                )}
+                <span>{user.full_name}</span>
               </span>
               {user.role === 'admin' && (
                 <span className="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">
