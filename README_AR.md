@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://incident-hub-14.preview.emergentagent.com/
+https://waterdash-1.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 

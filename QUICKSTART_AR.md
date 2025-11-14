@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://incident-hub-14.preview.emergentagent.com/
+**الموقع المنشور:** https://waterdash-1.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
