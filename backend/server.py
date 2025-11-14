@@ -145,6 +145,9 @@ class ReportCreate(BaseModel):
     depth_meters: float
     diameter_mm: float
     contractor: str
+    latitude: Optional[str] = None
+    longitude: Optional[str] = None
+    asphalt_license_issued: bool = False
 
 
 class ReportUpdate(BaseModel):
