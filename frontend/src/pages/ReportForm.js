@@ -65,6 +65,9 @@ function ReportForm({ user, onLogout }) {
       form.append('depth_meters', formData.depth_meters);
       form.append('diameter_mm', formData.diameter_mm);
       form.append('contractor', formData.contractor);
+      form.append('latitude', formData.latitude || '');
+      form.append('longitude', formData.longitude || '');
+      form.append('asphalt_license_issued', formData.asphalt_license_issued.toString());
       
       // إضافة تاريخ الاستلام (إذا تم إدخاله أو استخدام الآن)
       if (formData.created_at) {
