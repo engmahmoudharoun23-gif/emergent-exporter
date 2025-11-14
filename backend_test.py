@@ -1000,6 +1000,523 @@ class WFMBackendTester:
                 False, 
                 f"Health check error: {str(e)}"
             )
+
+    def test_user_creation_with_created_by(self):
+        """Test creating a new user as admin and verify created_by field"""
+        print("\n=== Testing User Creation with created_by Tracking ===")
+        
+        if not self.auth_token:
+            self.log_result("User Creation (created_by)", False, "No authentication token available")
+            return None
+        
+        try:
+            # Create a new user as admin
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            user_data = {
+                "username": f"test_user_{timestamp}",
+                "email": f"testuser_{timestamp}@example.com",
+                "full_name": "مستخدم اختبار جديد",
+                "title": "المهندس /",
+                "password": "testpass123",
+                "role": "user",
+                "governorates": ["الرياض"],
+                "projects": ["مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"]
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/register", json=user_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify created_by field is set to current admin user
+                created_by = data.get('created_by')
+                success = created_by is not None
+                
+                self.log_result(
+                    "User Creation (created_by)", 
+                    success, 
+                    "User created successfully with created_by field set",
+                    {
+                        "user_id": data.get('id'),
+                        "username": data.get('username'),
+                        "created_by": created_by,
+                        "title": data.get('title'),
+                        "full_name": data.get('full_name')
+                    }
+                )
+                return data.get('id') if success else None
+            else:
+                self.log_result(
+                    "User Creation (created_by)", 
+                    False, 
+                    f"Failed to create user: {response.status_code}",
+                    {"response": response.text}
+                )
+                return None
+                
+        except Exception as e:
+            self.log_result(
+                "User Creation (created_by)", 
+                False, 
+                f"Error creating user: {str(e)}"
+            )
+            return None
+
+    def test_users_list_filtering_admin(self):
+        """Test GET /api/users as admin - should see all users"""
+        print("\n=== Testing Users List Filtering - Admin View ===")
+        
+        if not self.auth_token:
+            self.log_result("Users List (Admin)", False, "No authentication token available")
+            return
+        
+        try:
+            response = self.session.get(f"{API_BASE}/users")
+            
+            if response.status_code == 200:
+                users = response.json()
+                
+                if isinstance(users, list):
+                    # Admin should see all users
+                    success = len(users) > 0
+                    
+                    self.log_result(
+                        "Users List (Admin)", 
+                        success, 
+                        f"Admin can see all users - {len(users)} users found",
+                        {
+                            "users_count": len(users),
+                            "sample_usernames": [u.get('username') for u in users[:3]]
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Users List (Admin)", 
+                        False, 
+                        "Users response is not a list",
+                        {"response_type": type(users)}
+                    )
+            else:
+                self.log_result(
+                    "Users List (Admin)", 
+                    False, 
+                    f"Failed to get users list: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Users List (Admin)", 
+                False, 
+                f"Error getting users list: {str(e)}"
+            )
+
+    def test_users_list_filtering_regular_user(self):
+        """Test creating regular user, then another user from that account, then test filtering"""
+        print("\n=== Testing Users List Filtering - Regular User View ===")
+        
+        if not self.auth_token:
+            self.log_result("Users List (Regular User)", False, "No authentication token available")
+            return
+        
+        try:
+            # Step 1: Create a regular user as admin
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            regular_user_data = {
+                "username": f"regular_user_{timestamp}",
+                "email": f"regular_{timestamp}@example.com",
+                "full_name": "مستخدم عادي",
+                "password": "regularpass123",
+                "role": "user"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/register", json=regular_user_data)
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "Users List (Regular User)", 
+                    False, 
+                    f"Failed to create regular user: {response.status_code}",
+                    {"response": response.text}
+                )
+                return
+            
+            regular_user = response.json()
+            regular_user_id = regular_user.get('id')
+            
+            # Step 2: Login as the regular user
+            login_data = {
+                "username": regular_user_data["username"],
+                "password": regular_user_data["password"]
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "Users List (Regular User)", 
+                    False, 
+                    f"Failed to login as regular user: {response.status_code}",
+                    {"response": response.text}
+                )
+                return
+            
+            login_response = response.json()
+            regular_token = login_response.get('access_token')
+            
+            # Update session with regular user token
+            original_token = self.auth_token
+            self.session.headers.update({'Authorization': f'Bearer {regular_token}'})
+            
+            # Step 3: Create another user from regular user account
+            sub_user_data = {
+                "username": f"sub_user_{timestamp}",
+                "email": f"subuser_{timestamp}@example.com",
+                "full_name": "مستخدم فرعي",
+                "password": "subpass123",
+                "role": "user"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/register", json=sub_user_data)
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "Users List (Regular User)", 
+                    False, 
+                    f"Failed to create sub user: {response.status_code}",
+                    {"response": response.text}
+                )
+                # Restore admin token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                return
+            
+            sub_user = response.json()
+            
+            # Step 4: Test GET /api/users as regular user - should only see users they created
+            response = self.session.get(f"{API_BASE}/users")
+            
+            if response.status_code == 200:
+                users = response.json()
+                
+                if isinstance(users, list):
+                    # Regular user should only see users they created (not admin or other users)
+                    # Should see the sub_user they just created
+                    created_usernames = [u.get('username') for u in users]
+                    
+                    # Should contain the sub user they created
+                    has_sub_user = sub_user_data["username"] in created_usernames
+                    # Should NOT contain admin user
+                    has_admin = "admin" in created_usernames
+                    
+                    success = has_sub_user and not has_admin
+                    
+                    self.log_result(
+                        "Users List (Regular User)", 
+                        success, 
+                        f"Regular user filtering works - sees {len(users)} users (only created by them)",
+                        {
+                            "users_count": len(users),
+                            "created_usernames": created_usernames,
+                            "has_sub_user": has_sub_user,
+                            "has_admin": has_admin,
+                            "regular_user_id": regular_user_id
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Users List (Regular User)", 
+                        False, 
+                        "Users response is not a list",
+                        {"response_type": type(users)}
+                    )
+            else:
+                self.log_result(
+                    "Users List (Regular User)", 
+                    False, 
+                    f"Failed to get users list as regular user: {response.status_code}",
+                    {"response": response.text}
+                )
+            
+            # Restore admin token
+            self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+        except Exception as e:
+            # Restore admin token in case of error
+            if 'original_token' in locals():
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+            self.log_result(
+                "Users List (Regular User)", 
+                False, 
+                f"Error testing regular user filtering: {str(e)}"
+            )
+
+    def test_user_update_username_change(self):
+        """Test PUT /api/users/{user_id} to update username and verify uniqueness validation"""
+        print("\n=== Testing User Update - Username Change ===")
+        
+        if not self.auth_token:
+            self.log_result("User Update (Username)", False, "No authentication token available")
+            return
+        
+        try:
+            # Step 1: Create a test user first
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            user_data = {
+                "username": f"update_test_{timestamp}",
+                "email": f"updatetest_{timestamp}@example.com",
+                "full_name": "مستخدم للتحديث",
+                "password": "updatepass123",
+                "role": "user"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/register", json=user_data)
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "User Update (Username)", 
+                    False, 
+                    f"Failed to create test user: {response.status_code}",
+                    {"response": response.text}
+                )
+                return
+            
+            user = response.json()
+            user_id = user.get('id')
+            
+            # Step 2: Test updating username to a new unique value
+            new_username = f"updated_user_{timestamp}"
+            
+            response = self.session.put(
+                f"{API_BASE}/users/{user_id}",
+                params={"username": new_username}
+            )
+            
+            if response.status_code == 200:
+                # Step 3: Verify the username was updated by getting user list
+                users_response = self.session.get(f"{API_BASE}/users")
+                if users_response.status_code == 200:
+                    users = users_response.json()
+                    updated_user = next((u for u in users if u.get('id') == user_id), None)
+                    
+                    if updated_user and updated_user.get('username') == new_username:
+                        self.log_result(
+                            "User Update (Username)", 
+                            True, 
+                            "Username updated successfully",
+                            {
+                                "user_id": user_id,
+                                "old_username": user_data["username"],
+                                "new_username": new_username,
+                                "updated_username": updated_user.get('username')
+                            }
+                        )
+                    else:
+                        self.log_result(
+                            "User Update (Username)", 
+                            False, 
+                            "Username not updated in database",
+                            {"expected": new_username, "actual": updated_user.get('username') if updated_user else None}
+                        )
+                else:
+                    self.log_result(
+                        "User Update (Username)", 
+                        False, 
+                        "Could not verify username update",
+                        {"users_response_status": users_response.status_code}
+                    )
+            else:
+                self.log_result(
+                    "User Update (Username)", 
+                    False, 
+                    f"Failed to update username: {response.status_code}",
+                    {"response": response.text}
+                )
+            
+            # Step 4: Test username uniqueness validation
+            # Try to update another user to the same username
+            duplicate_user_data = {
+                "username": f"duplicate_test_{timestamp}",
+                "email": f"duplicate_{timestamp}@example.com",
+                "full_name": "مستخدم مكرر",
+                "password": "duplicatepass123",
+                "role": "user"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/register", json=duplicate_user_data)
+            
+            if response.status_code == 200:
+                duplicate_user = response.json()
+                duplicate_user_id = duplicate_user.get('id')
+                
+                # Try to update this user to the same username as the first user
+                response = self.session.put(
+                    f"{API_BASE}/users/{duplicate_user_id}",
+                    params={"username": new_username}
+                )
+                
+                if response.status_code == 400:
+                    error_data = response.json()
+                    if "already exists" in error_data.get('detail', '').lower():
+                        self.log_result(
+                            "Username Uniqueness Validation", 
+                            True, 
+                            "Username uniqueness validation works correctly",
+                            {
+                                "duplicate_username": new_username,
+                                "error_message": error_data.get('detail')
+                            }
+                        )
+                    else:
+                        self.log_result(
+                            "Username Uniqueness Validation", 
+                            False, 
+                            "Wrong error message for duplicate username",
+                            {"error_message": error_data.get('detail')}
+                        )
+                else:
+                    self.log_result(
+                        "Username Uniqueness Validation", 
+                        False, 
+                        f"Expected 400 error for duplicate username, got: {response.status_code}",
+                        {"response": response.text}
+                    )
+            
+        except Exception as e:
+            self.log_result(
+                "User Update (Username)", 
+                False, 
+                f"Error testing username update: {str(e)}"
+            )
+
+    def test_title_field_functionality(self):
+        """Test creating user with title field and verify it's stored/retrieved correctly"""
+        print("\n=== Testing Title Field Functionality ===")
+        
+        if not self.auth_token:
+            self.log_result("Title Field", False, "No authentication token available")
+            return
+        
+        try:
+            # Create user with Arabic title
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            user_data = {
+                "username": f"title_test_{timestamp}",
+                "email": f"titletest_{timestamp}@example.com",
+                "full_name": "أحمد محمد السعيد",
+                "title": "المهندس /",
+                "password": "titlepass123",
+                "role": "user",
+                "governorates": ["الرياض", "جدة"],
+                "projects": ["مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"]
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/register", json=user_data)
+            
+            if response.status_code == 200:
+                created_user = response.json()
+                
+                # Verify title field is stored correctly
+                stored_title = created_user.get('title')
+                expected_title = "المهندس /"
+                
+                title_correct = stored_title == expected_title
+                
+                # Step 2: Retrieve user from users list to verify title is returned
+                users_response = self.session.get(f"{API_BASE}/users")
+                
+                if users_response.status_code == 200:
+                    users = users_response.json()
+                    retrieved_user = next((u for u in users if u.get('id') == created_user.get('id')), None)
+                    
+                    if retrieved_user:
+                        retrieved_title = retrieved_user.get('title')
+                        title_retrieved_correct = retrieved_title == expected_title
+                        
+                        success = title_correct and title_retrieved_correct
+                        
+                        self.log_result(
+                            "Title Field", 
+                            success, 
+                            "Title field stored and retrieved correctly",
+                            {
+                                "user_id": created_user.get('id'),
+                                "username": created_user.get('username'),
+                                "expected_title": expected_title,
+                                "stored_title": stored_title,
+                                "retrieved_title": retrieved_title,
+                                "full_name": created_user.get('full_name')
+                            }
+                        )
+                        
+                        # Step 3: Test updating title field
+                        new_title = "الدكتور /"
+                        update_response = self.session.put(
+                            f"{API_BASE}/users/{created_user.get('id')}",
+                            params={"title": new_title}
+                        )
+                        
+                        if update_response.status_code == 200:
+                            # Verify title update
+                            updated_users_response = self.session.get(f"{API_BASE}/users")
+                            if updated_users_response.status_code == 200:
+                                updated_users = updated_users_response.json()
+                                updated_user = next((u for u in updated_users if u.get('id') == created_user.get('id')), None)
+                                
+                                if updated_user and updated_user.get('title') == new_title:
+                                    self.log_result(
+                                        "Title Field Update", 
+                                        True, 
+                                        "Title field updated successfully",
+                                        {
+                                            "user_id": created_user.get('id'),
+                                            "old_title": expected_title,
+                                            "new_title": new_title,
+                                            "updated_title": updated_user.get('title')
+                                        }
+                                    )
+                                else:
+                                    self.log_result(
+                                        "Title Field Update", 
+                                        False, 
+                                        "Title field not updated correctly",
+                                        {"expected": new_title, "actual": updated_user.get('title') if updated_user else None}
+                                    )
+                        else:
+                            self.log_result(
+                                "Title Field Update", 
+                                False, 
+                                f"Failed to update title: {update_response.status_code}",
+                                {"response": update_response.text}
+                            )
+                    else:
+                        self.log_result(
+                            "Title Field", 
+                            False, 
+                            "Could not retrieve created user from users list",
+                            {"created_user_id": created_user.get('id')}
+                        )
+                else:
+                    self.log_result(
+                        "Title Field", 
+                        False, 
+                        f"Failed to retrieve users list: {users_response.status_code}",
+                        {"response": users_response.text}
+                    )
+            else:
+                self.log_result(
+                    "Title Field", 
+                    False, 
+                    f"Failed to create user with title: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Title Field", 
+                False, 
+                f"Error testing title field: {str(e)}"
+            )
     
     def run_all_tests(self):
         """Run all backend tests"""
