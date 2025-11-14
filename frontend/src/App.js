@@ -90,13 +90,7 @@ function App() {
         />
         <Route
           path="/users"
-          element={
-            user && user.role === 'admin' ? (
-              <Users user={user} onLogout={handleLogout} />
-            ) : (
-              <Navigate to="/" />
-            )
-          }
+          element={user ? <Users user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
         />
         <Route
           path="/settings"
