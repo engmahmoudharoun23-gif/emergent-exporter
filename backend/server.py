@@ -655,6 +655,43 @@ async def update_report(
     return ReportResponse(**updated_report)
 
 
+@api_router.delete("/reports/{report_id}/images/{image_index}")
+async def delete_report_image(
+    report_id: str, 
+    image_index: int,
+    current_user: User = Depends(get_current_user)
+):
+    """حذف صورة معينة من البلاغ"""
+    query = {"id": report_id, "is_deleted": False}
+    
+    # فلترة حسب صلاحيات المشاريع والمحافظات
+    if current_user.role != "admin" or len(current_user.projects) > 0:
+        if len(current_user.projects) > 0:
+            query["project"] = {"$in": current_user.projects}
+    
+    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        if len(current_user.governorates) > 0:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    report_doc = await db.reports.find_one(query, {"_id": 0})
+    if not report_doc:
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    images = report_doc.get('images', [])
+    if image_index < 0 or image_index >= len(images):
+        raise HTTPException(status_code=400, detail="Invalid image index")
+    
+    # حذف الصورة
+    images.pop(image_index)
+    
+    await db.reports.update_one(
+        {"id": report_id},
+        {"$set": {"images": images, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"message": "تم حذف الصورة بنجاح"}
+
+
 @api_router.delete("/reports/{report_id}")
 async def delete_report(report_id: str, current_user: User = Depends(get_current_user)):
     query = {"id": report_id, "is_deleted": False}
