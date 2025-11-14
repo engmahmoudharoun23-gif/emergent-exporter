@@ -356,6 +356,43 @@ async def get_all_users(current_user: User = Depends(get_current_admin_user)):
     return [UserResponse(**user) for user in users]
 
 
+@api_router.put("/users/{user_id}")
+async def update_user(
+    user_id: str, 
+    username: Optional[str] = None,
+    full_name: Optional[str] = None,
+    title: Optional[str] = None,
+    current_user: User = Depends(get_current_user)
+):
+    """تحديث معلومات المستخدم"""
+    # السماح للمسؤول أو المستخدم نفسه بالتحديث
+    if current_user.role != "admin" and current_user.id != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    update_data = {}
+    if username is not None:
+        # التحقق من عدم وجود اسم مستخدم مكرر
+        existing = await db.users.find_one({"username": username, "id": {"$ne": user_id}})
+        if existing:
+            raise HTTPException(status_code=400, detail="Username already exists")
+        update_data["username"] = username
+    
+    if full_name is not None:
+        update_data["full_name"] = full_name
+    
+    if title is not None:
+        update_data["title"] = title
+    
+    if update_data:
+        await db.users.update_one({"id": user_id}, {"$set": update_data})
+    
+    return {"message": "تم تحديث المستخدم بنجاح"}
+
+
 @api_router.put("/users/{user_id}/toggle-active")
 async def toggle_user_active(user_id: str, current_user: User = Depends(get_current_admin_user)):
     user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
