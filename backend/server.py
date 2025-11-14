@@ -341,7 +341,7 @@ async def update_profile(
 # ============= USER MANAGEMENT =============
 
 @api_router.get("/users", response_model=List[UserResponse])
-async def get_all_users(current_user: User = Depends(get_current_admin_user)):
+async def get_all_users(current_user: User = Depends(get_current_user)):
     users = await db.users.find({}, {"_id": 0}).to_list(1000)
     
     for user in users:
