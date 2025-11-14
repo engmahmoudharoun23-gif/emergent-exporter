@@ -148,29 +148,26 @@ function ReportForm({ user, onLogout }) {
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">المحافظة *</label>
-                <select required value={formData.governorate} onChange={(e) => setFormData({...formData, governorate: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <option value="">اختر المحافظة</option>
-                  <option value="الدوادمي">الدوادمي</option>
-                  <option value="عفيف">عفيف</option>
-                  <option value="شقراء">شقراء</option>
-                  <option value="مرات">مرات</option>
-                  <option value="القصب">القصب</option>
-                  <option value="المزاحمية">المزاحمية</option>
-                  <option value="ضرماء">ضرماء</option>
-                  <option value="القويعية">القويعية</option>
-                  <option value="الرين">الرين</option>
-                </select>
-              </div>
-              
-              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">المشروع *</label>
-                <select required value={formData.project} onChange={(e) => setFormData({...formData, project: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select required value={formData.project} onChange={(e) => {
+                  setFormData({...formData, project: e.target.value, governorate: ''});
+                }} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="">اختر المشروع</option>
                   <option value="مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط">مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط</option>
                   <option value="مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط">مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط</option>
                   <option value="مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط">مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط</option>
                 </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">المحافظة *</label>
+                <select required value={formData.governorate} onChange={(e) => setFormData({...formData, governorate: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" disabled={!formData.project}>
+                  <option value="">اختر المحافظة</option>
+                  {formData.project && PROJECT_GOVERNORATES[formData.project]?.map(gov => (
+                    <option key={gov} value={gov}>{gov}</option>
+                  ))}
+                </select>
+                {!formData.project && <p className="text-xs text-red-500 mt-1">يرجى اختيار المشروع أولاً</p>}
               </div>
               
               <div>
