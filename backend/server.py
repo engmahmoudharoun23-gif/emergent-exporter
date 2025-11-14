@@ -97,6 +97,7 @@ class UserResponse(BaseModel):
     role: str
     governorates: List[str]
     projects: List[str]
+    created_by: Optional[str] = None
     is_active: bool
     created_at: datetime
 
