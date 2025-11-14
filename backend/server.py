@@ -454,6 +454,7 @@ async def create_report(
 @api_router.get("/reports", response_model=List[ReportResponse])
 async def get_reports(
     search: Optional[str] = Query(None),
+    license_number: Optional[str] = Query(None),
     governorate: Optional[str] = Query(None),
     project: Optional[str] = Query(None),
     report_type: Optional[str] = Query(None),
@@ -475,9 +476,10 @@ async def get_reports(
             query["governorate"] = {"$in": current_user.governorates}
     
     if search:
-        query["$or"] = [
-            {"report_number": {"$regex": search, "$options": "i"}},
-            {"license_number": {"$regex": search, "$options": "i"}}
+        query["report_number"] = {"$regex": search, "$options": "i"}
+    
+    if license_number:
+        query["license_number"] = {"$regex": license_number, "$options": "i"}
         ]
     
     if governorate:
