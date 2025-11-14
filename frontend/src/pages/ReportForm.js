@@ -19,6 +19,7 @@ function ReportForm({ user, onLogout }) {
     created_at: '', closed_at: ''
   });
   const [images, setImages] = useState([]);
+  const [existingImages, setExistingImages] = useState([]);
 
   useEffect(() => {
     if (id) fetchReport();
@@ -44,6 +45,7 @@ function ReportForm({ user, onLogout }) {
         created_at: report.created_at ? new Date(report.created_at).toISOString().split('T')[0] : '',
         closed_at: report.closed_at ? new Date(report.closed_at).toISOString().split('T')[0] : ''
       });
+      setExistingImages(report.images || []);
     } catch (error) {
       console.error('Failed to fetch report:', error);
       alert('حدث خطأ في تحميل البلاغ');
