@@ -182,6 +182,7 @@ class ReportResponse(BaseModel):
     asphalt_license_issued: bool
     images: List[str]
     created_by: str
+    created_by_name: Optional[str] = None
     created_at: datetime
     updated_at: datetime
     closed_at: Optional[datetime]
