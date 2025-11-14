@@ -549,6 +549,13 @@ async def get_report(report_id: str, current_user: User = Depends(get_current_us
     # Ensure project field exists (for backward compatibility)
     if 'project' not in report_doc:
         report_doc['project'] = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+    # Ensure new fields exist (for backward compatibility)
+    if 'latitude' not in report_doc:
+        report_doc['latitude'] = None
+    if 'longitude' not in report_doc:
+        report_doc['longitude'] = None
+    if 'asphalt_license_issued' not in report_doc:
+        report_doc['asphalt_license_issued'] = False
     
     return ReportResponse(**report_doc)
 
