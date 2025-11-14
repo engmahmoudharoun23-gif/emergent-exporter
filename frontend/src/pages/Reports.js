@@ -281,6 +281,9 @@ function Reports({ user, onLogout }) {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.report_type}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                        <span className="font-medium text-green-700">{report.created_by_name || 'غير معروف'}</span>
+                      </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         {report.images && report.images.length > 0 ? (
                           <button 
