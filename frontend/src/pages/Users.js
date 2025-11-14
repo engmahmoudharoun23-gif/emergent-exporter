@@ -209,9 +209,8 @@ function Users({ user, onLogout }) {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الاسم الكامل</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">اسم المستخدم</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">البريد الإلكتروني</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الاسم الكامل</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الدور</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المشاريع</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظات</th>
@@ -221,13 +220,12 @@ function Users({ user, onLogout }) {
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {loading ? (
-                  <tr><td colSpan="8" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
+                  <tr><td colSpan="7" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
                 ) : (
                   users.map(u => (
                     <tr key={u.id}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{u.username}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{u.full_name}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{u.username}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{u.email}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         <span className={`px-2 py-1 text-xs font-semibold rounded-full ${u.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}`}>
                           {u.role === 'admin' ? 'مسؤول' : 'مستخدم'}
