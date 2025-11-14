@@ -62,7 +62,7 @@ function Users({ user, onLogout }) {
       const userData = { ...formData, governorates: selectedGovernorates, projects: selectedProjects };
       await axios.post(`${API}/auth/register`, userData);
       setShowAddUser(false);
-      setFormData({ username: '', email: '', full_name: '', password: '', role: 'user' });
+      setFormData({ username: '', full_name: '', password: '', role: 'user' });
       setSelectedGovernorates([]);
       setSelectedProjects([]);
       fetchUsers();
