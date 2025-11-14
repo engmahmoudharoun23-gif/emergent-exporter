@@ -303,6 +303,57 @@ test_plan:
         agent: "main"
         comment: "Added 'اللقب' (Title) column to users table between 'الاسم الكامل' and 'الدور'. Updated colspan from 7 to 8. Displays title or '-' if empty."
 
+  - task: "User Creation with created_by Tracking"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: User creation with created_by tracking works perfectly. When admin creates a new user, the created_by field is correctly set to the admin's user ID. Fixed UserCreate model to include title field. All user creation functionality working as expected."
+
+  - task: "Users List Filtering by created_by"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Users list filtering works correctly. Admin users see all users (18 users found), while regular users only see users they created (filtering by created_by field). Created test scenario: regular user created sub-user, then verified regular user only sees their created user and not admin or other users. Filtering logic is working perfectly."
+
+  - task: "User Update with Username Change"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: User update with username change works perfectly. PUT /api/users/{user_id} successfully updates username and validates uniqueness. Username uniqueness validation correctly returns 400 error with 'already exists' message when attempting to use duplicate username. Both update functionality and validation working as expected."
+
+  - task: "Title Field Support"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "Initial test failed - title field was not being stored during user creation."
+      - working: true
+        agent: "testing"
+        comment: "✅ FIXED & TESTED: Added title field to UserCreate model. Title field now works perfectly - can create users with Arabic titles like 'المهندس /', field is stored and retrieved correctly, and can be updated via PUT /api/users/{user_id}. All title functionality working as expected."
+
 agent_communication:
   - agent: "main"
     message: "Completed Phase 1 implementation: Removed registration from login, made report_date optional, removed 2MB image limit, and added watermark logos. Ready for backend testing."
