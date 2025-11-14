@@ -175,6 +175,9 @@ class ReportResponse(BaseModel):
     depth_meters: float
     diameter_mm: float
     contractor: str
+    latitude: Optional[str]
+    longitude: Optional[str]
+    asphalt_license_issued: bool
     images: List[str]
     created_by: str
     created_at: datetime
