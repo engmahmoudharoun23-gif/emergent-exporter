@@ -132,7 +132,7 @@ function Settings({ user, onLogout }) {
 
             {/* تغيير كلمة المرور */}
             <div className="border-t pt-6">
-              <h4 className="text-lg font-bold text-gray-900 mb-4">تغيير كلمة المرور</h4>
+              <h4 className="text-lg font-bold text-gray-900 mb-4">🔒 تغيير كلمة المرور</h4>
               
               <div className="space-y-4">
                 <div>
@@ -143,8 +143,8 @@ function Settings({ user, onLogout }) {
                     type="password"
                     value={formData.current_password}
                     onChange={(e) => setFormData({ ...formData, current_password: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="أدخل كلمة المرور الحالية"
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg"
+                    placeholder="••••••••"
                   />
                 </div>
 
@@ -156,8 +156,8 @@ function Settings({ user, onLogout }) {
                     type="password"
                     value={formData.new_password}
                     onChange={(e) => setFormData({ ...formData, new_password: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="أدخل كلمة المرور الجديدة"
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg"
+                    placeholder="••••••••"
                   />
                 </div>
 
@@ -169,10 +169,11 @@ function Settings({ user, onLogout }) {
                     type="password"
                     value={formData.confirm_password}
                     onChange={(e) => setFormData({ ...formData, confirm_password: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="أعد إدخال كلمة المرور الجديدة"
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg"
+                    placeholder="••••••••"
                   />
                 </div>
+                <p className="text-xs text-gray-500">💡 اترك هذه الحقول فارغة إذا كنت لا تريد تغيير كلمة المرور</p>
               </div>
             </div>
 
