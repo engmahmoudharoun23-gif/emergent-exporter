@@ -1520,7 +1520,7 @@ class WFMBackendTester:
     
     def run_all_tests(self):
         """Run all backend tests"""
-        print(f"🚀 Starting WFM Backend API Tests - Three Project System")
+        print(f"🚀 Starting WFM Backend API Tests - New User Management Features")
         print(f"Backend URL: {BACKEND_URL}")
         print(f"API Base: {API_BASE}")
         
@@ -1528,7 +1528,17 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
-            # Profile Update Tests (Current Focus)
+            # NEW FEATURES TESTING (Current Focus)
+            print("\n" + "="*60)
+            print("🆕 TESTING NEW USER MANAGEMENT FEATURES")
+            print("="*60)
+            self.test_user_creation_with_created_by()
+            self.test_users_list_filtering_admin()
+            self.test_users_list_filtering_regular_user()
+            self.test_user_update_username_change()
+            self.test_title_field_functionality()
+            
+            # Profile Update Tests (Previous Focus)
             print("\n" + "="*60)
             print("🔧 TESTING PROFILE UPDATE ENDPOINT (JSON Body)")
             print("="*60)
