@@ -187,7 +187,7 @@ function ReportForm({ user, onLogout }) {
                   setFormData({...formData, governorate: selectedGov, project: autoProject});
                 }} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="">اختر المحافظة</option>
-                  {Object.values(PROJECT_GOVERNORATES).flat().map(gov => (
+                  {availableGovernorates.map(gov => (
                     <option key={gov} value={gov}>{gov}</option>
                   ))}
                 </select>
