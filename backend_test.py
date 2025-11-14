@@ -718,6 +718,260 @@ class WFMBackendTester:
                 f"Error testing dashboard performance: {str(e)}"
             )
     
+    def test_profile_update_full_name_only(self):
+        """Test updating full_name only via JSON body"""
+        print("\n=== Testing Profile Update - Full Name Only ===")
+        
+        if not self.auth_token:
+            self.log_result("Profile Update (Full Name)", False, "No authentication token available")
+            return
+        
+        try:
+            # Test updating full_name only
+            update_data = {
+                "full_name": "Updated Admin Name"
+            }
+            
+            response = self.session.put(f"{API_BASE}/auth/update-profile", json=update_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify the response
+                success = "تم تحديث الملف الشخصي بنجاح" in data.get('message', '')
+                
+                self.log_result(
+                    "Profile Update (Full Name)", 
+                    success, 
+                    "Full name updated successfully via JSON body",
+                    {
+                        "response_message": data.get('message'),
+                        "update_data": update_data
+                    }
+                )
+            else:
+                self.log_result(
+                    "Profile Update (Full Name)", 
+                    False, 
+                    f"Failed to update full name: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Profile Update (Full Name)", 
+                False, 
+                f"Error updating full name: {str(e)}"
+            )
+
+    def test_profile_update_password_only(self):
+        """Test updating password only via JSON body"""
+        print("\n=== Testing Profile Update - Password Only ===")
+        
+        if not self.auth_token:
+            self.log_result("Profile Update (Password)", False, "No authentication token available")
+            return
+        
+        try:
+            # Test updating password only
+            update_data = {
+                "current_password": "admin123",
+                "new_password": "newpass123"
+            }
+            
+            response = self.session.put(f"{API_BASE}/auth/update-profile", json=update_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify the response
+                success = "تم تحديث الملف الشخصي بنجاح" in data.get('message', '')
+                
+                self.log_result(
+                    "Profile Update (Password)", 
+                    success, 
+                    "Password updated successfully via JSON body",
+                    {
+                        "response_message": data.get('message'),
+                        "password_changed": True
+                    }
+                )
+                
+                # Change password back for other tests
+                if success:
+                    revert_data = {
+                        "current_password": "newpass123",
+                        "new_password": "admin123"
+                    }
+                    self.session.put(f"{API_BASE}/auth/update-profile", json=revert_data)
+                    
+            else:
+                self.log_result(
+                    "Profile Update (Password)", 
+                    False, 
+                    f"Failed to update password: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Profile Update (Password)", 
+                False, 
+                f"Error updating password: {str(e)}"
+            )
+
+    def test_profile_update_both_fields(self):
+        """Test updating both full_name and password via JSON body"""
+        print("\n=== Testing Profile Update - Both Fields ===")
+        
+        if not self.auth_token:
+            self.log_result("Profile Update (Both)", False, "No authentication token available")
+            return
+        
+        try:
+            # Test updating both fields
+            update_data = {
+                "full_name": "Admin Full Update",
+                "current_password": "admin123",
+                "new_password": "temppass123"
+            }
+            
+            response = self.session.put(f"{API_BASE}/auth/update-profile", json=update_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify the response
+                success = "تم تحديث الملف الشخصي بنجاح" in data.get('message', '')
+                
+                self.log_result(
+                    "Profile Update (Both)", 
+                    success, 
+                    "Both full name and password updated successfully via JSON body",
+                    {
+                        "response_message": data.get('message'),
+                        "updated_fields": ["full_name", "password"]
+                    }
+                )
+                
+                # Change password back for other tests
+                if success:
+                    revert_data = {
+                        "current_password": "temppass123",
+                        "new_password": "admin123"
+                    }
+                    self.session.put(f"{API_BASE}/auth/update-profile", json=revert_data)
+                    
+            else:
+                self.log_result(
+                    "Profile Update (Both)", 
+                    False, 
+                    f"Failed to update both fields: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Profile Update (Both)", 
+                False, 
+                f"Error updating both fields: {str(e)}"
+            )
+
+    def test_profile_update_no_data(self):
+        """Test profile update with no data (should return error)"""
+        print("\n=== Testing Profile Update - No Data ===")
+        
+        if not self.auth_token:
+            self.log_result("Profile Update (No Data)", False, "No authentication token available")
+            return
+        
+        try:
+            # Test with empty data
+            update_data = {}
+            
+            response = self.session.put(f"{API_BASE}/auth/update-profile", json=update_data)
+            
+            if response.status_code == 400:
+                data = response.json()
+                
+                # Should get error message about no data to update
+                success = "لا توجد بيانات للتحديث" in data.get('detail', '')
+                
+                self.log_result(
+                    "Profile Update (No Data)", 
+                    success, 
+                    "Correctly returned error for empty update data",
+                    {
+                        "status_code": response.status_code,
+                        "error_message": data.get('detail')
+                    }
+                )
+            else:
+                self.log_result(
+                    "Profile Update (No Data)", 
+                    False, 
+                    f"Expected 400 error but got: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Profile Update (No Data)", 
+                False, 
+                f"Error testing empty update: {str(e)}"
+            )
+
+    def test_user_management_access(self):
+        """Test that authenticated users can access user management (GET /api/users)"""
+        print("\n=== Testing User Management Access ===")
+        
+        if not self.auth_token:
+            self.log_result("User Management Access", False, "No authentication token available")
+            return
+        
+        try:
+            # Test accessing user management endpoint
+            response = self.session.get(f"{API_BASE}/users")
+            
+            if response.status_code == 200:
+                users = response.json()
+                
+                if isinstance(users, list):
+                    # Verify we can access user management and get user list
+                    success = len(users) >= 0  # Should at least return empty list or users
+                    
+                    self.log_result(
+                        "User Management Access", 
+                        success, 
+                        f"User management accessible - found {len(users)} users",
+                        {
+                            "users_count": len(users),
+                            "response_type": "list",
+                            "sample_user_fields": list(users[0].keys()) if users else []
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "User Management Access", 
+                        False, 
+                        "User management response is not a list",
+                        {"response_type": type(users)}
+                    )
+            else:
+                self.log_result(
+                    "User Management Access", 
+                    False, 
+                    f"Cannot access user management: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "User Management Access", 
+                False, 
+                f"Error accessing user management: {str(e)}"
+            )
+
     def test_health_check(self):
         """Test basic health check endpoint"""
         print("\n=== Testing Health Check ===")
