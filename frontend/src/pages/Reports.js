@@ -180,35 +180,48 @@ function Reports({ user, onLogout }) {
                   <option key={gov} value={gov}>{gov}</option>
               ))}
             </select>
-          </div>
+              
+              {/* الفلاتر الإضافية للمسؤول */}
+              <select value={filters.report_type} onChange={(e) => setFilters({...filters, report_type: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">جميع الأنواع</option>
+                <option value="ترابي">ترابي</option>
+                <option value="بلاط">بلاط</option>
+                <option value="أسفلت">أسفلت</option>
+              </select>
+              
+              <select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">جميع الحالات</option>
+                <option value="تم الإصلاح">تم الإصلاح</option>
+                <option value="بانتظار الأسفلت">بانتظار الأسفلت</option>
+                <option value="لم يتم الإصلاح">لم يتم الإصلاح</option>
+              </select>
+              
+              <button 
+                onClick={handleSearch}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center justify-center"
+              >
+                <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                بحث
+              </button>
+            </div>
+          )}
           
-          {/* Filter and Search Button */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <select value={filters.report_type} onChange={(e) => setFilters({...filters, report_type: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">جميع الأنواع</option>
-              <option value="ترابي">ترابي</option>
-              <option value="بلاط">بلاط</option>
-              <option value="أسفلت">أسفلت</option>
-            </select>
-            
-            <select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">جميع الحالات</option>
-              <option value="تم الإصلاح">تم الإصلاح</option>
-              <option value="تم الإصلاح-ومتبقي الأسفلت">تم الإصلاح-ومتبقي الأسفلت</option>
-            </select>
-            
-            <div className="md:col-span-1"></div>
-            
-            <button 
-              onClick={handleSearch}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              بحث
-            </button>
-          </div>
+          {/* زر البحث للمستخدمين */}
+          {user.role !== 'admin' && user.projects && user.projects.length > 0 && (
+            <div className="mt-4">
+              <button 
+                onClick={handleSearch}
+                className="w-full md:w-auto bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-3 rounded-lg font-bold text-lg transition-all shadow-lg hover:shadow-xl flex items-center justify-center"
+              >
+                <svg className="w-6 h-6 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                🔍 بحث
+              </button>
+            </div>
+          )}
           
           <div className="hidden grid-cols-1 md:grid-cols-3 gap-4">
             <select value={filters.governorate} onChange={(e) => setFilters({...filters, governorate: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
