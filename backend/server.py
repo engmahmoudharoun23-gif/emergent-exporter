@@ -100,6 +100,7 @@ class UserResponse(BaseModel):
     governorates: List[str]
     projects: List[str]
     created_by: Optional[str] = None
+    can_create_subusers: bool = True
     is_active: bool
     created_at: datetime
 
