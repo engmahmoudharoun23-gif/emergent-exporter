@@ -377,6 +377,9 @@ async def get_all_users(current_user: User = Depends(get_current_user)):
         # Ensure created_by field exists (for backward compatibility)
         if 'created_by' not in user:
             user['created_by'] = None
+        # Ensure can_create_subusers field exists (for backward compatibility)
+        if 'can_create_subusers' not in user:
+            user['can_create_subusers'] = user.get('role') == 'admin'  # admin يمكنه دائماً
     
     return [UserResponse(**user) for user in users]
 
