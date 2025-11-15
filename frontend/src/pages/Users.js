@@ -142,12 +142,7 @@ function Users({ user, onLogout }) {
         <div className="flex justify-between items-center">
           <h2 className="text-3xl font-bold text-gray-900">إدارة المستخدمين</h2>
           <div className="flex gap-3">
-            {/* إظهار زر الإضافة فقط إذا كان المستخدم يمتلك صلاحية إنشاء مستخدمين فرعيين */}
-            {user.can_create_subusers && (
-              <button onClick={() => setShowAddUser(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
-                + إضافة مستخدم
-              </button>
-            )}
+            {/* تم إلغاء زر إضافة مستخدم */}
             {user.role === 'admin' && users.length > 1 && (
               <button onClick={handleDeleteAllUsers} className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
                 🗑️ حذف جميع المستخدمين
