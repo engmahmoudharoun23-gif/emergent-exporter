@@ -69,6 +69,7 @@ class User(BaseModel):
     projects: List[str] = []  # قائمة المشاريع المخصصة (فارغة = كل المشاريع للـ admin)
     hashed_password: str
     created_by: Optional[str] = None  # ID المستخدم الذي أنشأ هذا الحساب
+    can_create_subusers: bool = True  # هل يمكن للمستخدم إنشاء مستخدمين فرعيين
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     is_active: bool = True
 
