@@ -382,8 +382,8 @@ function Users({ user, onLogout }) {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 space-x-reverse">
-                        <button onClick={() => openEditModal(u)} className="text-green-600 hover:text-green-900 ml-2">
-                          تعديل
+                        <button onClick={() => openEditModal(u)} className="text-green-600 hover:text-green-900 ml-2 font-semibold">
+                          ✏️ تعديل
                         </button>
                         <button onClick={() => handleToggleActive(u.id)} className="text-blue-600 hover:text-blue-900 ml-2">
                           {u.is_active ? 'تعطيل' : 'تفعيل'}
