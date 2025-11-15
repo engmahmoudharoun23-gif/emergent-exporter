@@ -995,9 +995,10 @@ async def export_reports_excel(
     ws.title = "تقارير البلاغات"
     
     headers = [
-        "المحافظة", "رقم البلاغ", "رقم الرخصة", "التاريخ",
+        "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة", "التاريخ",
         "الحالة", "نوع البلاغ", "العمق (متر)", "القطر (ملم)",
-        "اسم المقاول"
+        "اسم المقاول", "خط العرض", "خط الطول", "رخصة أسفلت صادرة",
+        "تاريخ الإنشاء", "تاريخ الإغلاق", "أنشأ بواسطة"
     ]
     
     for col, header in enumerate(headers, 1):
@@ -1011,15 +1012,30 @@ async def export_reports_excel(
         if isinstance(report_date, str):
             report_date = datetime.fromisoformat(report_date)
         
-        ws.cell(row=row_idx, column=1, value=report['governorate'])
-        ws.cell(row=row_idx, column=2, value=report['report_number'])
-        ws.cell(row=row_idx, column=3, value=report['license_number'])
-        ws.cell(row=row_idx, column=4, value=report_date.strftime('%Y-%m-%d') if report_date else '')
-        ws.cell(row=row_idx, column=5, value=report['status'])
-        ws.cell(row=row_idx, column=6, value=report['report_type'])
-        ws.cell(row=row_idx, column=7, value=report['depth_meters'])
-        ws.cell(row=row_idx, column=8, value=report['diameter_mm'])
-        ws.cell(row=row_idx, column=9, value=report['contractor'])
+        created_at = report.get('created_at')
+        if isinstance(created_at, str):
+            created_at = datetime.fromisoformat(created_at)
+        
+        closed_at = report.get('closed_at')
+        if isinstance(closed_at, str):
+            closed_at = datetime.fromisoformat(closed_at)
+        
+        ws.cell(row=row_idx, column=1, value=report.get('governorate', ''))
+        ws.cell(row=row_idx, column=2, value=report.get('project', ''))
+        ws.cell(row=row_idx, column=3, value=report.get('report_number', ''))
+        ws.cell(row=row_idx, column=4, value=report.get('license_number', ''))
+        ws.cell(row=row_idx, column=5, value=report_date.strftime('%Y-%m-%d') if report_date else '')
+        ws.cell(row=row_idx, column=6, value=report.get('status', ''))
+        ws.cell(row=row_idx, column=7, value=report.get('report_type', ''))
+        ws.cell(row=row_idx, column=8, value=report.get('depth_meters', ''))
+        ws.cell(row=row_idx, column=9, value=report.get('diameter_mm', ''))
+        ws.cell(row=row_idx, column=10, value=report.get('contractor', ''))
+        ws.cell(row=row_idx, column=11, value=report.get('latitude', ''))
+        ws.cell(row=row_idx, column=12, value=report.get('longitude', ''))
+        ws.cell(row=row_idx, column=13, value='نعم' if report.get('asphalt_license_issued') else 'لا')
+        ws.cell(row=row_idx, column=14, value=created_at.strftime('%Y-%m-%d %H:%M') if created_at else '')
+        ws.cell(row=row_idx, column=15, value=closed_at.strftime('%Y-%m-%d %H:%M') if closed_at else '')
+        ws.cell(row=row_idx, column=16, value=report.get('created_by_name', ''))
     
     output = io.BytesIO()
     wb.save(output)
