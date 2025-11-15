@@ -163,6 +163,7 @@ function Reports({ user, onLogout }) {
             </>
           ) : (
             /* للمسؤول: بحث كامل كما كان */
+            <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <input 
                 type="text" 
