@@ -252,6 +252,7 @@ function Reports({ user, onLogout }) {
                 بحث
               </button>
             </div>
+          </div>
           )}
           
           {/* زر البحث للمستخدمين */}
