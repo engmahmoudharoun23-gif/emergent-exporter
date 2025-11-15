@@ -110,7 +110,7 @@ function Reports({ user, onLogout }) {
                 type="text" 
                 placeholder="🔍 ابحث برقم البلاغ أو رقم الرخصة" 
                 value={filters.search} 
-                onChange={(e) => setFilters({...filters, search: e.target.value, license_number: e.target.value})}
+                onChange={(e) => setFilters({...filters, search: e.target.value})}
                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                 className="px-4 py-3 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium" 
               />
