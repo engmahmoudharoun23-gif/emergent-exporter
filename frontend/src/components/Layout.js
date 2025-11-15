@@ -41,7 +41,6 @@ function Layout({ children, user, onLogout }) {
             </div>
             <div className="flex items-center space-x-4 space-x-reverse">
               <span className="text-white font-medium flex items-center gap-2">
-                <span className="text-red-500 text-xl">❤️</span>
                 {user.title && (
                   <span className="text-2xl" title={user.title}>
                     {user.title.includes('مهندس') || user.title.includes('المهندس') ? '👨‍💼' : 
