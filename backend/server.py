@@ -351,12 +351,8 @@ async def update_profile(
 
 @api_router.get("/users", response_model=List[UserResponse])
 async def get_all_users(current_user: User = Depends(get_current_user)):
-    # إذا كان المستخدم admin، يرى جميع المستخدمين
-    # إذا كان user عادي، يرى فقط المستخدمين الذين أضافهم
-    if current_user.role == "admin":
-        users = await db.users.find({}, {"_id": 0}).to_list(1000)
-    else:
-        users = await db.users.find({"created_by": current_user.id}, {"_id": 0}).to_list(1000)
+    # كل مستخدم (بما فيهم المسؤول) يرى فقط المستخدمين الذين أضافهم
+    users = await db.users.find({"created_by": current_user.id}, {"_id": 0}).to_list(1000)
     
     for user in users:
         if isinstance(user.get('created_at'), str):
