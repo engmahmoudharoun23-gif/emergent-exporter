@@ -158,26 +158,24 @@ function NewDashboard({ user, onLogout }) {
           </div>
         </div>
 
-        {/* البلاغات حسب النوع للشهر */}
-        {selectedMonth && (
-          <div className="bg-gray-50 rounded-lg p-4 mt-4">
-            <p className="text-sm font-medium text-gray-700 mb-3">البلاغات حسب النوع للشهر المحدد:</p>
-            <div className="grid grid-cols-3 gap-2">
-              <div className="text-center">
-                <div className="text-xs text-gray-600">ترابي</div>
-                <div className="text-lg font-bold text-gray-900">{monthlyStats[projectKey].terrestrial}</div>
-              </div>
-              <div className="text-center">
-                <div className="text-xs text-gray-600">بلاط</div>
-                <div className="text-lg font-bold text-gray-900">{monthlyStats[projectKey].tile}</div>
-              </div>
-              <div className="text-center">
-                <div className="text-xs text-gray-600">أسفلت</div>
-                <div className="text-lg font-bold text-gray-900">{monthlyStats[projectKey].asphalt}</div>
-              </div>
+        {/* البلاغات المصلحة حسب النوع - دائماً */}
+        <div className="col-span-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mt-4 border-2 border-blue-200">
+          <p className="text-lg font-bold text-gray-800 mb-4 text-center">📊 عدد البلاغات التي تم إصلاحها حسب النوع</p>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-white rounded-lg p-4 shadow-md text-center">
+              <div className="text-sm font-medium text-gray-600 mb-2">ترابي</div>
+              <div className="text-3xl font-bold text-amber-600">{stats.terrestrial}</div>
+            </div>
+            <div className="bg-white rounded-lg p-4 shadow-md text-center">
+              <div className="text-sm font-medium text-gray-600 mb-2">بلاط</div>
+              <div className="text-3xl font-bold text-blue-600">{stats.tile}</div>
+            </div>
+            <div className="bg-white rounded-lg p-4 shadow-md text-center">
+              <div className="text-sm font-medium text-gray-600 mb-2">أسفلت</div>
+              <div className="text-3xl font-bold text-gray-800">{stats.asphalt}</div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
