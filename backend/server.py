@@ -261,9 +261,11 @@ async def register(user_data: UserCreate, current_user: User = Depends(get_curre
     if existing_user:
         raise HTTPException(status_code=400, detail="Username already exists")
     
-    existing_email = await db.users.find_one({"email": user_data.email})
-    if existing_email:
-        raise HTTPException(status_code=400, detail="Email already exists")
+    # التحقق من البريد الإلكتروني فقط إذا تم إدخاله
+    if user_data.email:
+        existing_email = await db.users.find_one({"email": user_data.email})
+        if existing_email:
+            raise HTTPException(status_code=400, detail="Email already exists")
     
     hashed_password = get_password_hash(user_data.password)
     user_dict = user_data.model_dump()
