@@ -1107,7 +1107,25 @@ async def export_reports_pdf(
             report['report_type']
         ])
     
-    table = Table(data)
+    # عكس النصوص العربية لجعلها تظهر بشكل صحيح في PDF
+    from arabic_reshaper import reshape
+    from bidi.algorithm import get_display
+    
+    # إعادة تشكيل البيانات للعربية
+    reshaped_data = []
+    for row in data:
+        reshaped_row = []
+        for cell in row:
+            if isinstance(cell, str):
+                # إعادة تشكيل النص العربي
+                reshaped_text = reshape(cell)
+                bidi_text = get_display(reshaped_text)
+                reshaped_row.append(bidi_text)
+            else:
+                reshaped_row.append(cell)
+        reshaped_data.append(reshaped_row)
+    
+    table = Table(reshaped_data)
     table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
@@ -1116,7 +1134,9 @@ async def export_reports_pdf(
         ('FONTSIZE', (0, 0), (-1, 0), 10),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+        ('LEFTPADDING', (0, 0), (-1, -1), 8),
     ]))
     
     elements.append(table)
