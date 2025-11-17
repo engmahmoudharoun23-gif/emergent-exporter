@@ -32,13 +32,7 @@ function Login({ onLogin }) {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800 py-12 px-4 sm:px-6 lg:px-8">
-      {/* Background Logos Watermark */}
-      <div className="absolute inset-0 flex items-center justify-between px-20 pointer-events-none opacity-10">
-        <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-64 w-auto" />
-        <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-64 w-auto" />
-      </div>
-      
-      <div className="max-w-4xl w-full flex bg-white rounded-2xl shadow-2xl overflow-hidden relative z-10">
+      <div className="max-w-4xl w-full flex bg-white rounded-2xl shadow-2xl overflow-hidden">
         {/* Right Side - Form */}
         <div className="w-full md:w-1/2 p-10">
           <div className="mb-8">
