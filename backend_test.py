@@ -1976,7 +1976,7 @@ class WFMBackendTester:
             self.test_reports_access_mohamed_shawki()
         
         # Print summary
-        self.print_summary()
+        self.print_test_summary()
     
     def run_all_tests(self):
         """Run all backend tests"""
