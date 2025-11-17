@@ -1959,6 +1959,34 @@ class WFMBackendTester:
                 f"Error accessing reports as mohamed_shawki: {str(e)}"
             )
 
+    def print_test_summary(self):
+        """Print test results summary"""
+        print("\n" + "="*60)
+        print("📊 ARABIC REVIEW TEST SUMMARY")
+        print("="*60)
+        
+        passed = sum(1 for r in self.test_results if r['success'])
+        total = len(self.test_results)
+        
+        print(f"Total Tests: {total}")
+        print(f"Passed: {passed}")
+        print(f"Failed: {total - passed}")
+        print(f"Success Rate: {(passed/total*100):.1f}%" if total > 0 else "0%")
+        
+        # Failed tests details
+        failed_tests = [r for r in self.test_results if not r['success']]
+        if failed_tests:
+            print(f"\n❌ FAILED TESTS:")
+            for test in failed_tests:
+                print(f"  - {test['test']}: {test['message']}")
+        
+        # Successful tests
+        successful_tests = [r for r in self.test_results if r['success']]
+        if successful_tests:
+            print(f"\n✅ SUCCESSFUL TESTS:")
+            for test in successful_tests:
+                print(f"  - {test['test']}: {test['message']}")
+
     def run_arabic_review_tests(self):
         """Run specific tests requested in Arabic review"""
         print("🚀 Starting Arabic Review Request Tests...")
