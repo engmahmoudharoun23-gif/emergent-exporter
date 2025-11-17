@@ -1814,6 +1814,15 @@ class WFMBackendTester:
             self.test_user_with_projects()
             self.test_backward_compatibility()
             self.test_dashboard_performance()
+            
+            # Bulk Delete Tests (Current Focus)
+            print("\n" + "="*60)
+            print("🗑️  TESTING BULK DELETE REPORTS FEATURE")
+            print("="*60)
+            self.test_bulk_delete_single_report()
+            self.test_bulk_delete_multiple_reports()
+            self.test_bulk_delete_empty_array()
+            self.test_bulk_delete_no_authentication()
         else:
             print("❌ Authentication failed - skipping other tests")
         
