@@ -164,23 +164,14 @@ function Reports({ user, onLogout }) {
           ) : (
             /* للمسؤول: بحث كامل كما كان */
             <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <input 
                 type="text" 
-                placeholder="رقم البلاغ" 
+                placeholder="🔍 ابحث برقم البلاغ أو رقم الرخصة" 
                 value={filters.search} 
                 onChange={(e) => setFilters({...filters, search: e.target.value})}
                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
-              />
-              
-              <input 
-                type="text" 
-                placeholder="رقم الرخصة" 
-                value={filters.license_number} 
-                onChange={(e) => setFilters({...filters, license_number: e.target.value})}
-                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                className="px-4 py-3 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium" 
               />
               
               <select 
