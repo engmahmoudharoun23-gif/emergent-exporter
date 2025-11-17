@@ -376,6 +376,31 @@ async def update_profile(
     return {"message": "تم تحديث الملف الشخصي بنجاح"}
 
 
+@api_router.post("/auth/upload-profile-picture")
+async def upload_profile_picture(
+    picture: str = Form(...),
+    current_user: User = Depends(get_current_user)
+):
+    """رفع الصورة الشخصية للمستخدم (base64)"""
+    try:
+        # التحقق من صحة base64
+        if not picture.startswith('data:image'):
+            raise HTTPException(status_code=400, detail="تنسيق الصورة غير صحيح")
+        
+        # تحديث الصورة في قاعدة البيانات
+        await db.users.update_one(
+            {"id": current_user.id},
+            {"$set": {"profile_picture": picture}}
+        )
+        
+        return {
+            "message": "تم رفع الصورة الشخصية بنجاح",
+            "profile_picture": picture
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في رفع الصورة: {str(e)}")
+
+
 # ============= USER MANAGEMENT =============
 
 @api_router.get("/users", response_model=List[UserResponse])
