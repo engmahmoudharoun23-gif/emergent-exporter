@@ -1823,6 +1823,12 @@ class WFMBackendTester:
             self.test_bulk_delete_multiple_reports()
             self.test_bulk_delete_empty_array()
             self.test_bulk_delete_no_authentication()
+            
+            # Profile Picture Upload Test (Arabic Review Request)
+            print("\n" + "="*60)
+            print("🖼️  TESTING PROFILE PICTURE UPLOAD (JSON FORMAT)")
+            print("="*60)
+            self.test_profile_picture_upload_json()
         else:
             print("❌ Authentication failed - skipping other tests")
         
