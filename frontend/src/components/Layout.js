@@ -15,7 +15,7 @@ function Layout({ children, user, onLogout }) {
         {/* Watermark Logos */}
         <div className="absolute inset-0 flex justify-between items-center px-8 pointer-events-none">
           {/* Logo بيت الخبرة - Right Side */}
-          <div className="opacity-20 hover:opacity-40 transition-opacity duration-300">
+          <div className="transition-opacity duration-300">
             <img 
               src="/bayt-alkhibra-logo.png" 
               alt="بيت الخبرة للإستشارات الهندسية" 
@@ -23,7 +23,7 @@ function Layout({ children, user, onLogout }) {
             />
           </div>
           {/* Logo شركة المياة الوطنية - Left Side */}
-          <div className="opacity-20 hover:opacity-40 transition-opacity duration-300">
+          <div className="transition-opacity duration-300">
             <img 
               src="/nwc-logo.png" 
               alt="شركة المياة الوطنية" 
