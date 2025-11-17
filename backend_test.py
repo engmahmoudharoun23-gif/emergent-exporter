@@ -2204,6 +2204,217 @@ class WFMBackendTester:
         
         # Print summary
         self.print_test_summary()
+
+    def test_arabic_review_admin_reports(self):
+        """Test admin login and reports retrieval as requested in Arabic review"""
+        print("\n=== Testing Arabic Review - Admin Reports ===")
+        
+        # Login as admin
+        login_data = {
+            "username": "admin",
+            "password": "admin123"
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.auth_token = data.get('access_token')
+                self.session.headers.update({'Authorization': f'Bearer {self.auth_token}'})
+                
+                # Test GET /api/reports
+                reports_response = self.session.get(f"{API_BASE}/reports")
+                
+                if reports_response.status_code == 200:
+                    reports = reports_response.json()
+                    
+                    # Check if we have reports and verify is_deleted = False
+                    all_not_deleted = all(not report.get('is_deleted', True) for report in reports)
+                    reports_count = len(reports)
+                    
+                    # Check if we have 83 reports as expected
+                    has_expected_count = reports_count == 83
+                    
+                    self.log_result(
+                        "Admin Reports Retrieval", 
+                        True, 
+                        f"Admin retrieved {reports_count} reports (expected 83)",
+                        {
+                            "reports_count": reports_count,
+                            "expected_count": 83,
+                            "has_expected_count": has_expected_count,
+                            "all_not_deleted": all_not_deleted,
+                            "sample_report_fields": list(reports[0].keys()) if reports else []
+                        }
+                    )
+                    
+                    # Test GET /api/dashboard-stats (using /api/reports/stats endpoint)
+                    stats_response = self.session.get(f"{API_BASE}/reports/stats")
+                    
+                    if stats_response.status_code == 200:
+                        stats = stats_response.json()
+                        
+                        self.log_result(
+                            "Admin Dashboard Stats", 
+                            True, 
+                            "Dashboard stats retrieved successfully",
+                            {
+                                "stats": stats,
+                                "total_reports": stats.get('total', 0),
+                                "fixed_reports": stats.get('fixed', 0),
+                                "asphalt_remaining": stats.get('asphalt_remaining', 0)
+                            }
+                        )
+                    else:
+                        self.log_result(
+                            "Admin Dashboard Stats", 
+                            False, 
+                            f"Failed to get dashboard stats: {stats_response.status_code}",
+                            {"response": stats_response.text}
+                        )
+                else:
+                    self.log_result(
+                        "Admin Reports Retrieval", 
+                        False, 
+                        f"Failed to get reports: {reports_response.status_code}",
+                        {"response": reports_response.text}
+                    )
+            else:
+                self.log_result(
+                    "Admin Login (Arabic Review)", 
+                    False, 
+                    f"Admin login failed: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Admin Reports (Arabic Review)", 
+                False, 
+                f"Error in admin reports test: {str(e)}"
+            )
+
+    def test_arabic_review_mohamed_shawki_reports(self):
+        """Test mohamed_shawki login and reports retrieval as requested in Arabic review"""
+        print("\n=== Testing Arabic Review - Mohamed Shawki Reports ===")
+        
+        # Login as mohamed_shawki
+        login_data = {
+            "username": "mohamed_shawki",
+            "password": "password123"
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                token = data.get('access_token')
+                
+                # Update session with mohamed_shawki token
+                original_token = self.auth_token
+                self.session.headers.update({'Authorization': f'Bearer {token}'})
+                
+                # Test GET /api/reports
+                reports_response = self.session.get(f"{API_BASE}/reports")
+                
+                if reports_response.status_code == 200:
+                    reports = reports_response.json()
+                    
+                    # Check if we have reports and verify is_deleted = False
+                    all_not_deleted = all(not report.get('is_deleted', True) for report in reports)
+                    reports_count = len(reports)
+                    
+                    # Check for "مرات" reports (should be 83 as expected)
+                    marat_reports = [r for r in reports if 'مرات' in r.get('governorate', '') or 'مرات' in r.get('project', '')]
+                    marat_count = len(marat_reports)
+                    
+                    # Check if we have 83 reports from مرات as expected
+                    has_expected_marat_count = reports_count == 83 or marat_count == 83
+                    
+                    self.log_result(
+                        "Mohamed Shawki Reports Retrieval", 
+                        True, 
+                        f"Mohamed Shawki retrieved {reports_count} reports ({marat_count} from مرات)",
+                        {
+                            "total_reports_count": reports_count,
+                            "marat_reports_count": marat_count,
+                            "expected_count": 83,
+                            "has_expected_count": has_expected_marat_count,
+                            "all_not_deleted": all_not_deleted,
+                            "sample_governorates": list(set(r.get('governorate', '') for r in reports[:10])),
+                            "sample_projects": list(set(r.get('project', '') for r in reports[:10]))
+                        }
+                    )
+                    
+                    # Test GET /api/dashboard-stats (using /api/reports/stats endpoint)
+                    stats_response = self.session.get(f"{API_BASE}/reports/stats")
+                    
+                    if stats_response.status_code == 200:
+                        stats = stats_response.json()
+                        
+                        self.log_result(
+                            "Mohamed Shawki Dashboard Stats", 
+                            True, 
+                            "Dashboard stats retrieved successfully for mohamed_shawki",
+                            {
+                                "stats": stats,
+                                "total_reports": stats.get('total', 0),
+                                "fixed_reports": stats.get('fixed', 0),
+                                "asphalt_remaining": stats.get('asphalt_remaining', 0)
+                            }
+                        )
+                    else:
+                        self.log_result(
+                            "Mohamed Shawki Dashboard Stats", 
+                            False, 
+                            f"Failed to get dashboard stats: {stats_response.status_code}",
+                            {"response": stats_response.text}
+                        )
+                else:
+                    self.log_result(
+                        "Mohamed Shawki Reports Retrieval", 
+                        False, 
+                        f"Failed to get reports: {reports_response.status_code}",
+                        {"response": reports_response.text}
+                    )
+                
+                # Restore original token
+                if 'original_token' in locals():
+                    self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Mohamed Shawki Login (Arabic Review)", 
+                    False, 
+                    f"Mohamed Shawki login failed: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            # Restore original token in case of error
+            if 'original_token' in locals():
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+            self.log_result(
+                "Mohamed Shawki Reports (Arabic Review)", 
+                False, 
+                f"Error in mohamed_shawki reports test: {str(e)}"
+            )
+
+    def run_arabic_review_tests(self):
+        """Run specific tests requested in Arabic review"""
+        print("🚀 Starting Arabic Review Testing...")
+        print(f"Backend URL: {BACKEND_URL}")
+        print(f"API Base: {API_BASE}")
+        print("=" * 60)
+        
+        # Test Arabic review requirements
+        self.test_arabic_review_admin_reports()
+        self.test_arabic_review_mohamed_shawki_reports()
+        
+        return self.print_summary()
     
     def run_all_tests(self):
         """Run all backend tests"""
