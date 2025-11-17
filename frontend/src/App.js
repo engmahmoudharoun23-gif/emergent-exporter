@@ -9,6 +9,7 @@ import Trash from './pages/Trash';
 import Users from './pages/Users';
 import Settings from './pages/Settings';
 import ProjectView from './pages/ProjectView';
+import TeamManagement from './pages/TeamManagement';
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
