@@ -403,15 +403,18 @@ test_plan:
 
   - task: "Excel Export Enhancement"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/backend/server.py"
-    stuck_count: 0
+    stuck_count: 1
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Enhanced Excel export with: 1) Added sequential numbering column, 2) Added image count column, 3) Improved styling with proper borders, alternating row colors, 4) Set optimal column widths, 5) Fixed header styling with white text on blue background, 6) Better data alignment and formatting."
+      - working: false
+        agent: "testing"
+        comment: "❌ TESTED: Excel export fails with 500 error. Issue: Missing import for Border class in openpyxl. Error: 'UnboundLocalError: cannot access local variable Border where it is not associated with a value' at line 1219. Need to add 'from openpyxl.styles import Border, Side' import statement."
 
   - task: "Team Management Page Completion"
     implemented: true
