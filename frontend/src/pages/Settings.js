@@ -179,7 +179,7 @@ function Settings({ user, onLogout }) {
                   className="hidden"
                 />
                 <p className="text-xs text-gray-500 mt-2">
-                  💡 يُفضل استخدام صورة بحجم أقل من 2 ميجابايت بتنسيق JPG أو PNG
+                  💡 يمكنك رفع صورة بأي حجم بتنسيق JPG أو PNG
                 </p>
               </div>
             </div>
