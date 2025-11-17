@@ -1762,7 +1762,7 @@ class WFMBackendTester:
     
     def run_all_tests(self):
         """Run all backend tests"""
-        print(f"🚀 Starting WFM Backend API Tests - New User Management Features")
+        print(f"🚀 Starting WFM Backend API Tests - Bulk Delete Reports Feature")
         print(f"Backend URL: {BACKEND_URL}")
         print(f"API Base: {API_BASE}")
         
