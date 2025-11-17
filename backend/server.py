@@ -64,6 +64,7 @@ class User(BaseModel):
     email: Optional[EmailStr] = None
     full_name: str
     title: Optional[str] = None  # اللقب مثل "المهندس /"
+    profile_picture: Optional[str] = None  # الصورة الشخصية (base64 أو URL)
     role: str = "user"  # admin or user
     governorates: List[str] = []  # قائمة المحافظات المسموح بها (فارغة = كل المحافظات للـ admin)
     projects: List[str] = []  # قائمة المشاريع المخصصة (فارغة = كل المشاريع للـ admin)
