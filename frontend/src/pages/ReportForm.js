@@ -118,6 +118,20 @@ function ReportForm({ user, onLogout }) {
           maxBodyLength: Infinity
         });
       } else {
+        // فحص البلاغات المتكررة قبل الإضافة
+        try {
+          const checkResponse = await axios.get(`${API}/reports/check-duplicate?report_number=${formData.report_number}&project=${formData.project}`);
+          if (checkResponse.data.exists) {
+            if (!window.confirm(`⚠️ تنبيه: يوجد بلاغ بالرقم "${formData.report_number}" في نفس المشروع.\n\nهل تريد المتابعة بإضافة البلاغ؟`)) {
+              setLoading(false);
+              return;
+            }
+          }
+        } catch (error) {
+          // إذا فشل الفحص، نتابع الإضافة
+          console.warn('Duplicate check failed:', error);
+        }
+        
         await axios.post(`${API}/reports`, form, { 
           headers: { 'Content-Type': 'multipart/form-data' },
           maxContentLength: Infinity,
