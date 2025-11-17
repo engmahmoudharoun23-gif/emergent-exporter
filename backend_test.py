@@ -1760,6 +1760,224 @@ class WFMBackendTester:
             print(f"Error creating test report {report_number}: {str(e)}")
             return None
     
+    def test_login_admin(self):
+        """Test login for admin user as requested in Arabic review"""
+        print("\n=== Testing Admin Login (Arabic Review Request) ===")
+        
+        login_data = {
+            "username": "admin",
+            "password": "admin123"
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                access_token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                success = access_token is not None and user_info.get('role') == 'admin'
+                
+                self.log_result(
+                    "Admin Login (Arabic Review)", 
+                    success, 
+                    "Admin login successful with access_token returned",
+                    {
+                        "username": "admin",
+                        "access_token_received": access_token is not None,
+                        "user_role": user_info.get('role'),
+                        "user_id": user_info.get('id')
+                    }
+                )
+                
+                if success:
+                    self.auth_token = access_token
+                    self.session.headers.update({'Authorization': f'Bearer {self.auth_token}'})
+                
+                return success
+            else:
+                self.log_result(
+                    "Admin Login (Arabic Review)", 
+                    False, 
+                    f"Admin login failed with status {response.status_code}",
+                    {"response": response.text}
+                )
+                return False
+                
+        except Exception as e:
+            self.log_result(
+                "Admin Login (Arabic Review)", 
+                False, 
+                f"Admin login request failed: {str(e)}"
+            )
+            return False
+
+    def test_login_mohamed_shawki(self):
+        """Test login for mohamed_shawki user as requested in Arabic review"""
+        print("\n=== Testing mohamed_shawki Login (Arabic Review Request) ===")
+        
+        login_data = {
+            "username": "mohamed_shawki",
+            "password": "password123"
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                access_token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                success = access_token is not None
+                
+                self.log_result(
+                    "mohamed_shawki Login (Arabic Review)", 
+                    success, 
+                    "mohamed_shawki login successful with access_token returned",
+                    {
+                        "username": "mohamed_shawki",
+                        "access_token_received": access_token is not None,
+                        "user_role": user_info.get('role'),
+                        "user_id": user_info.get('id'),
+                        "governorates": user_info.get('governorates', [])
+                    }
+                )
+                
+                if success:
+                    # Store the token for mohamed_shawki for reports testing
+                    self.mohamed_shawki_token = access_token
+                
+                return success
+            else:
+                self.log_result(
+                    "mohamed_shawki Login (Arabic Review)", 
+                    False, 
+                    f"mohamed_shawki login failed with status {response.status_code}",
+                    {"response": response.text}
+                )
+                return False
+                
+        except Exception as e:
+            self.log_result(
+                "mohamed_shawki Login (Arabic Review)", 
+                False, 
+                f"mohamed_shawki login request failed: {str(e)}"
+            )
+            return False
+
+    def test_reports_access_mohamed_shawki(self):
+        """Test GET /api/reports as mohamed_shawki and verify مرات governorate reports"""
+        print("\n=== Testing Reports Access as mohamed_shawki (Arabic Review Request) ===")
+        
+        if not hasattr(self, 'mohamed_shawki_token') or not self.mohamed_shawki_token:
+            self.log_result(
+                "Reports Access (mohamed_shawki)", 
+                False, 
+                "No mohamed_shawki token available - login first"
+            )
+            return
+        
+        try:
+            # Create a new session for mohamed_shawki
+            mohamed_session = requests.Session()
+            mohamed_session.headers.update({'Authorization': f'Bearer {self.mohamed_shawki_token}'})
+            
+            # Test GET /api/reports as mohamed_shawki
+            response = mohamed_session.get(f"{API_BASE}/reports")
+            
+            if response.status_code == 200:
+                reports = response.json()
+                
+                if isinstance(reports, list):
+                    # Filter reports with governorate="مرات"
+                    marat_reports = [r for r in reports if r.get('governorate') == 'مرات']
+                    
+                    # Count total reports and مرات reports
+                    total_reports = len(reports)
+                    marat_count = len(marat_reports)
+                    
+                    # Check if we have the expected 83 مرات reports
+                    expected_marat_count = 83
+                    count_matches = marat_count == expected_marat_count
+                    
+                    # Verify all returned reports contain مرات governorate (if user is restricted to مرات)
+                    all_marat = all(r.get('governorate') == 'مرات' for r in reports) if reports else True
+                    
+                    success = marat_count > 0  # At least some مرات reports should be visible
+                    
+                    self.log_result(
+                        "Reports Access (mohamed_shawki)", 
+                        success, 
+                        f"mohamed_shawki can access reports - found {marat_count} مرات reports out of {total_reports} total",
+                        {
+                            "total_reports": total_reports,
+                            "marat_reports_count": marat_count,
+                            "expected_marat_count": expected_marat_count,
+                            "count_matches_expected": count_matches,
+                            "all_reports_are_marat": all_marat,
+                            "sample_governorates": list(set(r.get('governorate') for r in reports[:10]))
+                        }
+                    )
+                    
+                    # Additional verification for the specific count requirement
+                    if count_matches:
+                        self.log_result(
+                            "مرات Reports Count Verification", 
+                            True, 
+                            f"Exactly {expected_marat_count} مرات reports found as expected",
+                            {"marat_count": marat_count, "expected": expected_marat_count}
+                        )
+                    else:
+                        self.log_result(
+                            "مرات Reports Count Verification", 
+                            False, 
+                            f"Expected {expected_marat_count} مرات reports but found {marat_count}",
+                            {"marat_count": marat_count, "expected": expected_marat_count}
+                        )
+                    
+                else:
+                    self.log_result(
+                        "Reports Access (mohamed_shawki)", 
+                        False, 
+                        "Reports response is not a list",
+                        {"response_type": type(reports)}
+                    )
+            else:
+                self.log_result(
+                    "Reports Access (mohamed_shawki)", 
+                    False, 
+                    f"Failed to access reports as mohamed_shawki: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Reports Access (mohamed_shawki)", 
+                False, 
+                f"Error accessing reports as mohamed_shawki: {str(e)}"
+            )
+
+    def run_arabic_review_tests(self):
+        """Run specific tests requested in Arabic review"""
+        print("🚀 Starting Arabic Review Request Tests...")
+        print("Testing login for new users and مرات reports access")
+        print("=" * 60)
+        
+        # Test 1: Admin login
+        admin_login_success = self.test_login_admin()
+        
+        # Test 2: mohamed_shawki login  
+        mohamed_login_success = self.test_login_mohamed_shawki()
+        
+        # Test 3: Reports access as mohamed_shawki
+        if mohamed_login_success:
+            self.test_reports_access_mohamed_shawki()
+        
+        # Print summary
+        self.print_summary()
+    
     def run_all_tests(self):
         """Run all backend tests"""
         print(f"🚀 Starting WFM Backend API Tests - Bulk Delete Reports Feature")
