@@ -1854,6 +1854,91 @@ class WFMBackendTester:
         
         return self.test_results
 
+    def test_profile_picture_upload_json(self):
+        """Test profile picture upload via JSON as requested in Arabic review"""
+        print("\n=== Testing Profile Picture Upload (JSON Format) ===")
+        
+        if not self.auth_token:
+            self.log_result("Profile Picture Upload (JSON)", False, "No authentication token available")
+            return
+        
+        try:
+            # Use the specific base64 image from the Arabic review request
+            base64_image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+            
+            # Send as JSON as specified in the request
+            upload_data = {
+                "picture": base64_image
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/upload-profile-picture", json=upload_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify success message in Arabic
+                success_message = data.get('message', '')
+                profile_picture = data.get('profile_picture', '')
+                
+                # Check if Arabic success message is returned
+                success = ("تم رفع الصورة الشخصية بنجاح" in success_message and 
+                          profile_picture == base64_image)
+                
+                self.log_result(
+                    "Profile Picture Upload (JSON)", 
+                    success, 
+                    "Profile picture uploaded successfully via JSON",
+                    {
+                        "success_message": success_message,
+                        "profile_picture_returned": bool(profile_picture),
+                        "image_format": "base64 PNG",
+                        "request_format": "JSON"
+                    }
+                )
+                
+                # Step 2: Verify profile picture is saved in database by calling GET /api/auth/me
+                me_response = self.session.get(f"{API_BASE}/auth/me")
+                
+                if me_response.status_code == 200:
+                    user_data = me_response.json()
+                    saved_profile_picture = user_data.get('profile_picture')
+                    
+                    picture_saved = saved_profile_picture == base64_image
+                    
+                    self.log_result(
+                        "Profile Picture Database Save", 
+                        picture_saved, 
+                        "Profile picture saved correctly in database",
+                        {
+                            "profile_picture_in_db": bool(saved_profile_picture),
+                            "matches_uploaded": picture_saved,
+                            "user_id": user_data.get('id'),
+                            "username": user_data.get('username')
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Profile Picture Database Save", 
+                        False, 
+                        f"Failed to retrieve user data: {me_response.status_code}",
+                        {"response": me_response.text}
+                    )
+                    
+            else:
+                self.log_result(
+                    "Profile Picture Upload (JSON)", 
+                    False, 
+                    f"Profile picture upload failed: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Profile Picture Upload (JSON)", 
+                False, 
+                f"Error uploading profile picture: {str(e)}"
+            )
+
     def test_profile_picture_upload(self):
         """Test POST /api/auth/upload-profile-picture with base64 image"""
         print("\n=== Testing Profile Picture Upload ===")
