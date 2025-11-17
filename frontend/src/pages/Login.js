@@ -46,7 +46,7 @@ function Login({ onLogin }) {
               تسجيل الدخول
             </h2>
             <p className="text-sm text-gray-600">
-              نظام إدارة البلاغات المستلمة على WFM
+              نظام إدارة البلاغات المستلمة من WFM
             </p>
           </div>
           <form className="space-y-6" onSubmit={handleSubmit}>
