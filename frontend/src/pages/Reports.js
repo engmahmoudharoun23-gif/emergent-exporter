@@ -22,6 +22,7 @@ function Reports({ user, onLogout }) {
   });
   const [showImagesModal, setShowImagesModal] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
+  const [selectedReports, setSelectedReports] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
