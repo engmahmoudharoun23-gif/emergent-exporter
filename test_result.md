@@ -388,15 +388,18 @@ test_plan:
 
   - task: "Profile Picture Feature"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py, /app/frontend/src/pages/Settings.js, /app/frontend/src/components/Layout.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented profile picture feature: 1) Added profile_picture field to User model, 2) Created POST /api/auth/upload-profile-picture endpoint for uploading base64 images, 3) Added profile picture section in Settings page with file upload, preview, and validation (max 2MB), 4) Display profile picture in Layout header, 5) Show fallback avatar with user's initial if no picture exists."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Profile picture upload works perfectly. POST /api/auth/upload-profile-picture successfully accepts base64 image data via form data. Endpoint returns success message 'تم رفع الصورة الشخصية بنجاح' and returns the uploaded profile_picture in response. Base64 format validation works correctly."
 
   - task: "Excel Export Enhancement"
     implemented: true
