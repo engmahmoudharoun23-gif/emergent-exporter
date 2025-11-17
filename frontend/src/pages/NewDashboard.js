@@ -46,8 +46,10 @@ function NewDashboard({ user, onLogout }) {
         projectsToFetch = Object.values(PROJECT_NAMES);
       }
       
+      // استخدام endpoint الإحصائيات الجديد - أسرع بكثير!
+      const monthParam = selectedMonth ? `&month=${selectedMonth}` : '';
       const promises = projectsToFetch.map(project => 
-        axios.get(`${API}/reports?project=${encodeURIComponent(project)}`)
+        axios.get(`${API}/reports/stats?project=${encodeURIComponent(project)}${monthParam}`)
       );
 
       const responses = await Promise.all(promises);
@@ -60,9 +62,9 @@ function NewDashboard({ user, onLogout }) {
         else if (project === PROJECT_NAMES.south) results.south = responses[index].data;
       });
       
-      const westRes = results.west || { data: [] };
-      const northRes = results.north || { data: [] };
-      const southRes = results.south || { data: [] };
+      const westRes = results.west || {};
+      const northRes = results.north || {};
+      const southRes = results.south || {};
       
       const calculateStats = (reports = []) => {
         let filtered = reports;
