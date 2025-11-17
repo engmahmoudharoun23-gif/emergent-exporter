@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://waterdash-1.preview.emergentagent.com/
+https://aqua-manager-6.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 

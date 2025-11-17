@@ -2,7 +2,7 @@
 
 ## 🔗 Base URL
 ```
-https://waterdash-1.preview.emergentagent.com/api
+https://aqua-manager-6.preview.emergentagent.com/api
 ```
 
 أو محلياً:
@@ -315,7 +315,7 @@ GET /
 
 ### تسجيل الدخول والحصول على Token
 ```bash
-TOKEN=$(curl -s -X POST "https://waterdash-1.preview.emergentagent.com/api/auth/login" \
+TOKEN=$(curl -s -X POST "https://aqua-manager-6.preview.emergentagent.com/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"username": "admin", "password": "admin123"}' \
   | jq -r '.access_token')
@@ -325,13 +325,13 @@ echo $TOKEN
 
 ### الحصول على البلاغات
 ```bash
-curl -X GET "https://waterdash-1.preview.emergentagent.com/api/reports" \
+curl -X GET "https://aqua-manager-6.preview.emergentagent.com/api/reports" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ### إضافة بلاغ جديد
 ```bash
-curl -X POST "https://waterdash-1.preview.emergentagent.com/api/reports" \
+curl -X POST "https://aqua-manager-6.preview.emergentagent.com/api/reports" \
   -H "Authorization: Bearer $TOKEN" \
   -F "report_number=RPT-001" \
   -F "report_date=2025-01-15T10:00:00Z" \
@@ -346,20 +346,20 @@ curl -X POST "https://waterdash-1.preview.emergentagent.com/api/reports" \
 
 ### البحث والفلترة
 ```bash
-curl -X GET "https://waterdash-1.preview.emergentagent.com/api/reports?search=RPT-001&governorate=الرياض" \
+curl -X GET "https://aqua-manager-6.preview.emergentagent.com/api/reports?search=RPT-001&governorate=الرياض" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ### تصدير إلى Excel
 ```bash
-curl -X GET "https://waterdash-1.preview.emergentagent.com/api/reports/export/excel" \
+curl -X GET "https://aqua-manager-6.preview.emergentagent.com/api/reports/export/excel" \
   -H "Authorization: Bearer $TOKEN" \
   -o reports.xlsx
 ```
 
 ### التحليل الذكي
 ```bash
-curl -X POST "https://waterdash-1.preview.emergentagent.com/api/reports/analyze" \
+curl -X POST "https://aqua-manager-6.preview.emergentagent.com/api/reports/analyze" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -369,7 +369,7 @@ curl -X POST "https://waterdash-1.preview.emergentagent.com/api/reports/analyze"
 
 يمكنك الوصول إلى وثائق Swagger التفاعلية على:
 ```
-https://waterdash-1.preview.emergentagent.com/docs
+https://aqua-manager-6.preview.emergentagent.com/docs
 ```
 
 أو محلياً:
