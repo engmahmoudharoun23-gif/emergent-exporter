@@ -2113,6 +2113,69 @@ class WFMBackendTester:
                 f"Error checking database reports: {str(e)}"
             )
 
+    def create_test_marat_reports(self):
+        """Create some test reports with مرات governorate to demonstrate filtering"""
+        print("\n=== Creating Test مرات Reports ===")
+        
+        if not self.auth_token:
+            self.log_result("Create Test مرات Reports", False, "No admin authentication token available")
+            return False
+        
+        try:
+            # Create a few test reports with مرات governorate
+            reports_created = 0
+            
+            for i in range(3):  # Create 3 test reports
+                # Create test image
+                image_name, image_data, content_type = self.create_test_image(50)
+                
+                form_data = {
+                    'report_number': f'MARAT-TEST-{i+1:03d}',
+                    'license_number': f'LIC-MARAT-{i+1:03d}',
+                    'report_type': 'حفر بئر',
+                    'status': 'مفتوح',
+                    'governorate': 'مرات',  # This is the key - مرات governorate
+                    'project': 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
+                    'depth_meters': 100.0 + (i * 10),
+                    'diameter_mm': 200.0,
+                    'contractor': f'شركة مقاولات مرات {i+1}'
+                }
+                
+                files = {
+                    'images': (image_name, image_data, content_type)
+                }
+                
+                response = self.session.post(
+                    f"{API_BASE}/reports", 
+                    data=form_data,
+                    files=files
+                )
+                
+                if response.status_code == 200:
+                    reports_created += 1
+            
+            success = reports_created > 0
+            
+            self.log_result(
+                "Create Test مرات Reports", 
+                success, 
+                f"Created {reports_created} test reports with مرات governorate",
+                {
+                    "reports_created": reports_created,
+                    "governorate": "مرات"
+                }
+            )
+            
+            return success
+            
+        except Exception as e:
+            self.log_result(
+                "Create Test مرات Reports", 
+                False, 
+                f"Error creating test reports: {str(e)}"
+            )
+            return False
+
     def run_arabic_review_tests(self):
         """Run specific tests requested in Arabic review"""
         print("🚀 Starting Arabic Review Request Tests...")
