@@ -2048,6 +2048,71 @@ class WFMBackendTester:
             for test in successful_tests:
                 print(f"  - {test['test']}: {test['message']}")
 
+    def check_database_reports(self):
+        """Check what reports exist in the database as admin"""
+        print("\n=== Checking Database Reports (Admin View) ===")
+        
+        if not self.auth_token:
+            self.log_result("Database Reports Check", False, "No admin authentication token available")
+            return
+        
+        try:
+            response = self.session.get(f"{API_BASE}/reports")
+            
+            if response.status_code == 200:
+                reports = response.json()
+                
+                if isinstance(reports, list):
+                    total_reports = len(reports)
+                    
+                    # Count reports by governorate
+                    governorate_counts = {}
+                    for report in reports:
+                        gov = report.get('governorate', 'Unknown')
+                        governorate_counts[gov] = governorate_counts.get(gov, 0) + 1
+                    
+                    # Check for مرات specifically
+                    marat_count = governorate_counts.get('مرات', 0)
+                    
+                    self.log_result(
+                        "Database Reports Check", 
+                        True, 
+                        f"Found {total_reports} total reports in database",
+                        {
+                            "total_reports": total_reports,
+                            "governorate_counts": governorate_counts,
+                            "marat_reports": marat_count,
+                            "sample_reports": [
+                                {
+                                    "id": r.get('id'),
+                                    "report_number": r.get('report_number'),
+                                    "governorate": r.get('governorate')
+                                } for r in reports[:5]
+                            ]
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Database Reports Check", 
+                        False, 
+                        "Reports response is not a list",
+                        {"response_type": type(reports)}
+                    )
+            else:
+                self.log_result(
+                    "Database Reports Check", 
+                    False, 
+                    f"Failed to get reports: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Database Reports Check", 
+                False, 
+                f"Error checking database reports: {str(e)}"
+            )
+
     def run_arabic_review_tests(self):
         """Run specific tests requested in Arabic review"""
         print("🚀 Starting Arabic Review Request Tests...")
@@ -2058,6 +2123,9 @@ class WFMBackendTester:
         admin_login_success = self.test_login_admin()
         
         if admin_login_success:
+            # Test 1.5: Check what reports exist in database
+            self.check_database_reports()
+            
             # Test 2: Create mohamed_shawki user (if needed)
             user_created = self.create_mohamed_shawki_user()
             
