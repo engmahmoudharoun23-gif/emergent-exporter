@@ -17,6 +17,62 @@ function Settings({ user, onLogout }) {
   const [profilePicture, setProfilePicture] = useState(user.profile_picture || null);
   const [uploadingPicture, setUploadingPicture] = useState(false);
 
+  const handleProfilePictureChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // التحقق من نوع الملف
+    if (!file.type.startsWith('image/')) {
+      setMessage({ type: 'error', text: 'الرجاء اختيار صورة' });
+      return;
+    }
+
+    // التحقق من حجم الملف (أقل من 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      setMessage({ type: 'error', text: 'حجم الصورة يجب أن يكون أقل من 2 ميجابايت' });
+      return;
+    }
+
+    setUploadingPicture(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      // تحويل الصورة إلى base64
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64String = reader.result;
+        
+        // رفع الصورة إلى الخادم
+        const formData = new FormData();
+        formData.append('picture', base64String);
+        
+        const response = await axios.post(`${API}/auth/upload-profile-picture`, formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
+        });
+        
+        setProfilePicture(response.data.profile_picture);
+        setMessage({ type: 'success', text: 'تم رفع الصورة الشخصية بنجاح!' });
+        
+        // إعادة تحميل الصفحة لتحديث الصورة
+        setTimeout(() => {
+          window.location.reload();
+        }, 1500);
+      };
+      
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error('Failed to upload profile picture:', error);
+      setMessage({ 
+        type: 'error', 
+        text: error.response?.data?.detail || 'حدث خطأ في رفع الصورة' 
+      });
+    } finally {
+      setUploadingPicture(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage({ type: '', text: '' });
