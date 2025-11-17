@@ -40,6 +40,19 @@ function Layout({ children, user, onLogout }) {
               <p className="text-sm text-white/90">الإستشاري - مكتب بيت الخبرة للإستشارات الهندسية</p>
             </div>
             <div className="flex items-center space-x-4 space-x-reverse">
+              {/* الصورة الشخصية */}
+              {user.profile_picture ? (
+                <img 
+                  src={user.profile_picture} 
+                  alt="Profile" 
+                  className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-lg"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white text-lg font-bold border-2 border-white shadow-lg">
+                  {user.full_name?.charAt(0) || user.username?.charAt(0) || '👤'}
+                </div>
+              )}
+              
               <span className="text-white font-medium flex items-center gap-2">
                 {user.title && (
                   <span className="text-2xl" title={user.title}>
