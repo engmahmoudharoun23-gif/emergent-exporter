@@ -1023,7 +1023,7 @@ async def get_reports_stats(
     if current_user.role != 'admin' and current_user.projects:
         if 'project' in query_filter:
             # التحقق من أن المشروع المطلوب في صلاحيات المستخدم
-            if query_filter['project'] not in user.projects:
+            if query_filter['project'] not in current_user.projects:
                 return {
                     'total': 0,
                     'fixed': 0,
