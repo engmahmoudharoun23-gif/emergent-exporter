@@ -989,16 +989,6 @@ async def bulk_delete_reports(
         "message": f"تم حذف {result.deleted_count} بلاغ بنجاح",
         "deleted_count": result.deleted_count
     }
-    
-    # الحصول على معلومات المستخدمين الذين قاموا بالحذف
-    for report in reports:
-        if report.get('permanently_deleted_by'):
-            user = await db.users.find_one({"id": report['permanently_deleted_by']}, {"_id": 0, "full_name": 1})
-            report['permanently_deleted_by_name'] = user.get('full_name') if user else 'غير معروف'
-        else:
-            report['permanently_deleted_by_name'] = 'غير معروف'
-    
-    return reports
 
 
 # ============= EXPORT =============
