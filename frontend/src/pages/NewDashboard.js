@@ -227,7 +227,11 @@ function NewDashboard({ user, onLogout }) {
           <div className="flex justify-between items-center">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">لوحة التحكم</h1>
-              <p className="text-gray-600 mt-1">نظام إدارة البلاغات المستلمة على WFM</p>
+              <p className="text-gray-600 mt-1">نظام إدارة البلاغات المستلمة من WFM</p>
+              <div className="mt-3 p-3 bg-blue-50 rounded-lg border-r-4 border-blue-600">
+                <p className="text-sm font-semibold text-gray-700">الاستشاري: مكتب بيت الخبرة للاستشارات الهندسية</p>
+                <p className="text-sm text-gray-600 mt-1">مدير المشاريع: <span className="font-bold text-blue-700">المهندس أحمد عبيدات</span></p>
+              </div>
             </div>
             
             {/* Month Filter */}
