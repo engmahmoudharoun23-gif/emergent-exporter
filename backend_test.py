@@ -2189,6 +2189,9 @@ class WFMBackendTester:
             # Test 1.5: Check what reports exist in database
             self.check_database_reports()
             
+            # Test 1.6: Create some test مرات reports to demonstrate functionality
+            self.create_test_marat_reports()
+            
             # Test 2: Create mohamed_shawki user (if needed)
             user_created = self.create_mohamed_shawki_user()
             
