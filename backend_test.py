@@ -2057,12 +2057,16 @@ class WFMBackendTester:
         # Test 1: Admin login
         admin_login_success = self.test_login_admin()
         
-        # Test 2: mohamed_shawki login  
-        mohamed_login_success = self.test_login_mohamed_shawki()
-        
-        # Test 3: Reports access as mohamed_shawki
-        if mohamed_login_success:
-            self.test_reports_access_mohamed_shawki()
+        if admin_login_success:
+            # Test 2: Create mohamed_shawki user (if needed)
+            user_created = self.create_mohamed_shawki_user()
+            
+            # Test 3: mohamed_shawki login  
+            mohamed_login_success = self.test_login_mohamed_shawki()
+            
+            # Test 4: Reports access as mohamed_shawki
+            if mohamed_login_success:
+                self.test_reports_access_mohamed_shawki()
         
         # Print summary
         self.print_test_summary()
