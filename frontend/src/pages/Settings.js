@@ -147,6 +147,50 @@ function Settings({ user, onLogout }) {
             </div>
           )}
 
+          {/* قسم الصورة الشخصية */}
+          <div className="mb-6 border-b pb-6">
+            <h4 className="text-lg font-bold text-gray-900 mb-4">📸 الصورة الشخصية</h4>
+            <div className="flex items-center gap-6">
+              <div className="relative">
+                {profilePicture ? (
+                  <img 
+                    src={profilePicture} 
+                    alt="Profile" 
+                    className="w-24 h-24 rounded-full object-cover border-4 border-blue-500 shadow-lg"
+                  />
+                ) : (
+                  <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-3xl font-bold shadow-lg">
+                    {user.full_name?.charAt(0) || user.username?.charAt(0) || '👤'}
+                  </div>
+                )}
+                {uploadingPicture && (
+                  <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-4 border-white border-t-transparent"></div>
+                  </div>
+                )}
+              </div>
+              <div className="flex-1">
+                <label 
+                  htmlFor="profile-picture-input" 
+                  className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium cursor-pointer transition-colors"
+                >
+                  {uploadingPicture ? '⏳ جاري الرفع...' : '📤 رفع صورة جديدة'}
+                </label>
+                <input 
+                  id="profile-picture-input"
+                  type="file" 
+                  accept="image/*"
+                  onChange={handleProfilePictureChange}
+                  disabled={uploadingPicture}
+                  className="hidden"
+                />
+                <p className="text-xs text-gray-500 mt-2">
+                  💡 يُفضل استخدام صورة بحجم أقل من 2 ميجابايت بتنسيق JPG أو PNG
+                </p>
+              </div>
+            </div>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* معلومات المستخدم الثابتة */}
             <div className="bg-gray-50 p-4 rounded-lg space-y-2">
