@@ -355,6 +355,18 @@ test_plan:
         agent: "testing"
         comment: "✅ FIXED & TESTED: Added title field to UserCreate model. Title field now works perfectly - can create users with Arabic titles like 'المهندس /', field is stored and retrieved correctly, and can be updated via PUT /api/users/{user_id}. All title functionality working as expected."
 
+  - task: "Bulk Delete Reports Feature"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Reports.js, /app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Completed bulk delete implementation. Backend endpoint POST /api/reports/bulk-delete already exists. Frontend has all selection logic (selectedReports state, toggleSelectReport, toggleSelectAll, checkboxes in table). Added 'Delete Selected' button that appears when reports are selected, showing count of selected reports."
+
 agent_communication:
   - agent: "main"
     message: "Completed Phase 1 implementation: Removed registration from login, made report_date optional, removed 2MB image limit, and added watermark logos. Ready for backend testing."
@@ -368,3 +380,5 @@ agent_communication:
     message: "✅ PROFILE UPDATE & USER MANAGEMENT TESTING COMPLETE: Comprehensive testing of the fixed endpoints completed successfully. All 17 tests passed (100% success rate). Key findings: 1) Profile Update Endpoint (PUT /api/auth/update-profile) works perfectly with JSON body format - tested all scenarios (full_name only, password only, both fields, empty data validation), 2) User Management Access (GET /api/users) is accessible to all authenticated users as intended - successfully retrieved 7 users, 3) All existing functionality remains intact (report management, project system, authentication). The backend fixes are fully functional and ready for production use."
   - agent: "testing"
     message: "✅ NEW USER MANAGEMENT FEATURES TESTING COMPLETE: Comprehensive testing of all new user management features completed successfully. All 9 tests passed (100% success rate). Key findings: 1) User Creation with created_by Tracking - works perfectly, admin creates users and created_by field is correctly set, 2) Users List Filtering - admin sees all users (18 found), regular users only see users they created (proper filtering by created_by), 3) User Update with Username Change - username updates work with proper uniqueness validation, 4) Title Field Support - fixed UserCreate model to include title field, Arabic titles like 'المهندس /' are stored/retrieved/updated correctly. Fixed one minor issue with UserCreate model missing title field. All new user management features are fully functional and ready for production use."
+  - agent: "main"
+    message: "Completed bulk delete reports feature. Added 'Delete Selected' button that appears when reports are selected. Button shows count of selected items. Backend endpoint already exists. Ready for testing."
