@@ -66,34 +66,39 @@ function NewDashboard({ user, onLogout }) {
       const northRes = results.north || {};
       const southRes = results.south || {};
       
-      const calculateStats = (reports = []) => {
-        let filtered = reports;
-        if (selectedMonth) {
-          filtered = reports.filter(r => {
-            const date = new Date(r.created_at);
-            return date.toISOString().substring(0, 7) === selectedMonth;
-          });
-        }
-
-        const total = filtered.length;
-        const fixed = filtered.filter(r => r.status === 'تم الإصلاح').length;
-        const asphaltRemaining = filtered.filter(r => r.status === 'تم الإصلاح-ومتبقي الأسفلت').length;
-        
-        // حساب الرخص الصادرة وغير الصادرة للأسفلت
-        const asphaltReports = filtered.filter(r => r.status === 'تم الإصلاح-ومتبقي الأسفلت');
-        const licensed = asphaltReports.filter(r => r.asphalt_license_issued).length;
-        const unlicensed = asphaltReports.filter(r => !r.asphalt_license_issued).length;
-
-        const terrestrial = filtered.filter(r => r.report_type === 'ترابي').length;
-        const tile = filtered.filter(r => r.report_type === 'بلاط').length;
-        const asphalt = filtered.filter(r => r.report_type === 'أسفلت').length;
-
-        return { total, fixed, asphaltRemaining, licensed, unlicensed, terrestrial, tile, asphalt };
+      // الإحصائيات تأتي جاهزة من الـ backend - لا حاجة لحسابها!
+      const westStats = {
+        total: westRes.total || 0,
+        fixed: westRes.fixed || 0,
+        asphaltRemaining: westRes.asphalt_remaining || 0,
+        licensed: westRes.licensed || 0,
+        unlicensed: westRes.unlicensed || 0,
+        terrestrial: westRes.terrestrial || 0,
+        tile: westRes.tile || 0,
+        asphalt: westRes.asphalt || 0
       };
-
-      const westStats = calculateStats(westRes.data || westRes || []);
-      const northStats = calculateStats(northRes.data || northRes || []);
-      const southStats = calculateStats(southRes.data || southRes || []);
+      
+      const northStats = {
+        total: northRes.total || 0,
+        fixed: northRes.fixed || 0,
+        asphaltRemaining: northRes.asphalt_remaining || 0,
+        licensed: northRes.licensed || 0,
+        unlicensed: northRes.unlicensed || 0,
+        terrestrial: northRes.terrestrial || 0,
+        tile: northRes.tile || 0,
+        asphalt: northRes.asphalt || 0
+      };
+      
+      const southStats = {
+        total: southRes.total || 0,
+        fixed: southRes.fixed || 0,
+        asphaltRemaining: southRes.asphalt_remaining || 0,
+        licensed: southRes.licensed || 0,
+        unlicensed: southRes.unlicensed || 0,
+        terrestrial: southRes.terrestrial || 0,
+        tile: southRes.tile || 0,
+        asphalt: southRes.asphalt || 0
+      };
 
       setProjectsStats({
         west: westStats,
