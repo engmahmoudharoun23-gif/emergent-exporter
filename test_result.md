@@ -373,15 +373,18 @@ test_plan:
 
   - task: "PDF Arabic Font Support"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/backend/server.py, /app/backend/fonts/NotoSansArabic-Regular.ttf"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Fixed PDF Arabic rendering by: 1) Downloaded NotoSansArabic-Regular.ttf font, 2) Registered Arabic font with ReportLab, 3) Updated PDF export to use landscape A4 layout, 4) Added proper Arabic text reshaping and bidirectional display, 5) Enhanced styling with proper borders, colors, and alignment. PDF now includes title and improved table formatting."
+      - working: false
+        agent: "testing"
+        comment: "❌ TESTED: PDF export fails with 500 error. Issue: Arabic font file NotoSansArabic-Regular.ttf is corrupted (starts with 0x0A0A0A0A instead of proper TTF header). Error: 'TTFError: Not a recognized TrueType font: version=0x0A0A0A0A'. Font file needs to be re-downloaded or replaced with valid TTF file."
 
   - task: "Profile Picture Feature"
     implemented: true
