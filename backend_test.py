@@ -2414,7 +2414,7 @@ class WFMBackendTester:
         self.test_arabic_review_admin_reports()
         self.test_arabic_review_mohamed_shawki_reports()
         
-        return self.print_summary()
+        return self.print_test_summary()
     
     def run_all_tests(self):
         """Run all backend tests"""
