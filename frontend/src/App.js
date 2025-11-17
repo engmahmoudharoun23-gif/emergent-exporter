@@ -101,6 +101,11 @@ function App() {
           path="/project/:projectId"
           element={user ? <ProjectView user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
         />
+        <Route
+          path="/team"
+          element={user ? <TeamManagement user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+        />
+
       </Routes>
     </BrowserRouter>
   );
