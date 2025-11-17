@@ -938,6 +938,23 @@ async def get_permanently_deleted_reports(current_user: User = Depends(get_curre
     # فلترة حسب صلاحيات المشاريع والمحافظات
     if current_user.role != "admin" or len(current_user.projects) > 0:
         if len(current_user.projects) > 0:
+            query["project"] = {"$in": current_user.projects}
+    
+    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        if len(current_user.governorates) > 0:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    reports = await db.permanently_deleted_reports.find(query, {"_id": 0}).sort("permanently_deleted_at", -1).to_list(1000)
+    
+    # الحصول على معلومات المستخدمين الذين قاموا بالحذف
+    for report in reports:
+        if report.get('permanently_deleted_by'):
+            user = await db.users.find_one({"id": report['permanently_deleted_by']}, {"_id": 0, "full_name": 1})
+            report['permanently_deleted_by_name'] = user.get('full_name') if user else 'غير معروف'
+        else:
+            report['permanently_deleted_by_name'] = 'غير معروف'
+    
+    return reports
 
 
 @api_router.get("/reports/check-duplicate")
@@ -951,6 +968,8 @@ async def check_duplicate_report(
         "report_number": report_number,
         "project": project
     })
+    
+    return {"exists": existing is not None}
 
 
 @api_router.post("/reports/bulk-delete")
@@ -970,19 +989,6 @@ async def bulk_delete_reports(
         "message": f"تم حذف {result.deleted_count} بلاغ بنجاح",
         "deleted_count": result.deleted_count
     }
-
-
-    
-    return {"exists": existing is not None}
-
-
-            query["project"] = {"$in": current_user.projects}
-    
-    if current_user.role != "admin" or len(current_user.governorates) > 0:
-        if len(current_user.governorates) > 0:
-            query["governorate"] = {"$in": current_user.governorates}
-    
-    reports = await db.permanently_deleted_reports.find(query, {"_id": 0}).sort("permanently_deleted_at", -1).to_list(1000)
     
     # الحصول على معلومات المستخدمين الذين قاموا بالحذف
     for report in reports:
