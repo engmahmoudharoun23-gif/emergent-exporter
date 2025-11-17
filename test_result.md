@@ -246,11 +246,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "PDF Arabic Font Support - needs testing"
-    - "Profile Picture Feature - needs testing"
-    - "Excel Export Enhancement - needs testing"
-    - "Team Management Page - needs testing"
-  stuck_tasks: []
+    - "PDF Arabic Font Support - font file corrupted"
+    - "Excel Export Enhancement - missing import"
+  stuck_tasks: 
+    - "PDF Arabic Font Support - font file corrupted"
+    - "Excel Export Enhancement - missing import"
   test_all: false
   test_priority: "high_first"
 
