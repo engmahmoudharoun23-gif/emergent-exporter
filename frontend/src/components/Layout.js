@@ -13,9 +13,9 @@ function Layout({ children, user, onLogout }) {
       {/* Header with Logos */}
       <header className="bg-blue-600 shadow-md relative">
         {/* Watermark Logos */}
-        <div className="absolute inset-0 flex justify-between items-center px-8 pointer-events-none">
+        <div className="absolute inset-0 flex justify-between items-center px-12 pointer-events-none">
           {/* Logo بيت الخبرة - Right Side */}
-          <div className="transition-opacity duration-300">
+          <div className="transition-opacity duration-300 mr-16">
             <img 
               src="/bayt-alkhibra-logo.png" 
               alt="بيت الخبرة للإستشارات الهندسية" 
@@ -23,7 +23,7 @@ function Layout({ children, user, onLogout }) {
             />
           </div>
           {/* Logo شركة المياة الوطنية - Left Side */}
-          <div className="transition-opacity duration-300">
+          <div className="transition-opacity duration-300 ml-16">
             <img 
               src="/nwc-logo.png" 
               alt="شركة المياة الوطنية" 
