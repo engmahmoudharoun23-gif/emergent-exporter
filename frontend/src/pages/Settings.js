@@ -34,35 +34,43 @@ function Settings({ user, onLogout }) {
       // تحويل الصورة إلى base64
       const reader = new FileReader();
       reader.onloadend = async () => {
-        const base64String = reader.result;
-        
-        // رفع الصورة إلى الخادم
-        const formData = new FormData();
-        formData.append('picture', base64String);
-        
-        const response = await axios.post(`${API}/auth/upload-profile-picture`, formData, {
-          headers: {
-            'Content-Type': 'multipart/form-data'
-          }
-        });
-        
-        setProfilePicture(response.data.profile_picture);
-        setMessage({ type: 'success', text: 'تم رفع الصورة الشخصية بنجاح!' });
-        
-        // إعادة تحميل الصفحة لتحديث الصورة
-        setTimeout(() => {
-          window.location.reload();
-        }, 1500);
+        try {
+          const base64String = reader.result;
+          
+          // رفع الصورة إلى الخادم
+          const response = await axios.post(`${API}/auth/upload-profile-picture`, {
+            picture: base64String
+          });
+          
+          setProfilePicture(response.data.profile_picture);
+          setMessage({ type: 'success', text: 'تم رفع الصورة الشخصية بنجاح!' });
+          
+          // إعادة تحميل الصفحة لتحديث الصورة
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } catch (uploadError) {
+          console.error('Failed to upload profile picture:', uploadError);
+          setMessage({ 
+            type: 'error', 
+            text: uploadError.response?.data?.detail || 'حدث خطأ في رفع الصورة' 
+          });
+          setUploadingPicture(false);
+        }
+      };
+      
+      reader.onerror = () => {
+        setMessage({ type: 'error', text: 'حدث خطأ في قراءة الصورة' });
+        setUploadingPicture(false);
       };
       
       reader.readAsDataURL(file);
     } catch (error) {
-      console.error('Failed to upload profile picture:', error);
+      console.error('Failed to read file:', error);
       setMessage({ 
         type: 'error', 
-        text: error.response?.data?.detail || 'حدث خطأ في رفع الصورة' 
+        text: 'حدث خطأ في قراءة الصورة' 
       });
-    } finally {
       setUploadingPicture(false);
     }
   };
