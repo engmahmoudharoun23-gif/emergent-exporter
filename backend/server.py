@@ -1035,7 +1035,7 @@ async def get_reports_stats(
                     'asphalt': 0
                 }
         else:
-            query_filter['project'] = {'$in': user.projects}
+            query_filter['project'] = {'$in': current_user.projects}
     
     # استعلامات aggregate للسرعة
     pipeline = [
