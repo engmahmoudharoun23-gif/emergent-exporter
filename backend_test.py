@@ -1813,6 +1813,67 @@ class WFMBackendTester:
             )
             return False
 
+    def create_mohamed_shawki_user(self):
+        """Create mohamed_shawki user with مرات governorate access"""
+        print("\n=== Creating mohamed_shawki User ===")
+        
+        if not self.auth_token:
+            self.log_result("Create mohamed_shawki User", False, "No admin authentication token available")
+            return False
+        
+        user_data = {
+            "username": "mohamed_shawki",
+            "email": "mohamed.shawki@example.com",
+            "full_name": "محمد شوقي",
+            "password": "password123",
+            "role": "user",
+            "governorates": ["مرات"],  # Restrict to مرات governorate
+            "projects": ["مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"]
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/register", json=user_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.log_result(
+                    "Create mohamed_shawki User", 
+                    True, 
+                    "mohamed_shawki user created successfully",
+                    {
+                        "user_id": data.get('id'),
+                        "username": data.get('username'),
+                        "governorates": data.get('governorates'),
+                        "projects": data.get('projects')
+                    }
+                )
+                return True
+            elif response.status_code == 400 and "already exists" in response.text:
+                # User already exists, that's fine
+                self.log_result(
+                    "Create mohamed_shawki User", 
+                    True, 
+                    "mohamed_shawki user already exists",
+                    {"status": "already_exists"}
+                )
+                return True
+            else:
+                self.log_result(
+                    "Create mohamed_shawki User", 
+                    False, 
+                    f"Failed to create user: {response.status_code}",
+                    {"response": response.text}
+                )
+                return False
+                
+        except Exception as e:
+            self.log_result(
+                "Create mohamed_shawki User", 
+                False, 
+                f"Error creating user: {str(e)}"
+            )
+            return False
+
     def test_login_mohamed_shawki(self):
         """Test login for mohamed_shawki user as requested in Arabic review"""
         print("\n=== Testing mohamed_shawki Login (Arabic Review Request) ===")
