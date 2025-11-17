@@ -1204,47 +1204,81 @@ async def export_reports_excel(
     ws.title = "تقارير البلاغات"
     
     headers = [
-        "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة", "التاريخ",
+        "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
         "الحالة", "نوع البلاغ", "العمق (متر)", "القطر (ملم)",
-        "اسم المقاول", "خط العرض", "خط الطول", "رخصة أسفلت صادرة",
-        "تاريخ الإنشاء", "تاريخ الإغلاق", "أنشأ بواسطة"
+        "اسم المقاول", "خط العرض", "خط الطول", "رخصة أسفلت",
+        "تاريخ الإنشاء", "تاريخ الإغلاق", "عدد الصور", "أنشأ بواسطة"
     ]
     
+    # تنسيق الرأس
     for col, header in enumerate(headers, 1):
         cell = ws.cell(row=1, column=col, value=header)
-        cell.font = Font(bold=True, size=12)
+        cell.font = Font(bold=True, size=12, color="FFFFFF")
         cell.fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
         cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = Border(
+            left=Side(style='thin', color='000000'),
+            right=Side(style='thin', color='000000'),
+            top=Side(style='thin', color='000000'),
+            bottom=Side(style='thin', color='000000')
+        )
+    
+    # ضبط عرض الأعمدة
+    column_widths = [6, 15, 35, 15, 15, 18, 12, 12, 12, 25, 12, 12, 12, 18, 18, 10, 20]
+    for idx, width in enumerate(column_widths, 1):
+        ws.column_dimensions[ws.cell(row=1, column=idx).column_letter].width = width
+    
+    # البيانات
+    from openpyxl.styles import Side, Border
     
     for row_idx, report in enumerate(reports, 2):
-        report_date = report.get('report_date')
-        if isinstance(report_date, str):
-            report_date = datetime.fromisoformat(report_date)
-        
         created_at = report.get('created_at')
         if isinstance(created_at, str):
             created_at = datetime.fromisoformat(created_at)
+        elif not isinstance(created_at, datetime):
+            created_at = None
         
         closed_at = report.get('closed_at')
         if isinstance(closed_at, str):
             closed_at = datetime.fromisoformat(closed_at)
+        elif not isinstance(closed_at, datetime):
+            closed_at = None
         
-        ws.cell(row=row_idx, column=1, value=report.get('governorate', ''))
-        ws.cell(row=row_idx, column=2, value=report.get('project', ''))
-        ws.cell(row=row_idx, column=3, value=report.get('report_number', ''))
-        ws.cell(row=row_idx, column=4, value=report.get('license_number', ''))
-        ws.cell(row=row_idx, column=5, value=report_date.strftime('%Y-%m-%d') if report_date else '')
-        ws.cell(row=row_idx, column=6, value=report.get('status', ''))
-        ws.cell(row=row_idx, column=7, value=report.get('report_type', ''))
-        ws.cell(row=row_idx, column=8, value=report.get('depth_meters', ''))
-        ws.cell(row=row_idx, column=9, value=report.get('diameter_mm', ''))
-        ws.cell(row=row_idx, column=10, value=report.get('contractor', ''))
-        ws.cell(row=row_idx, column=11, value=report.get('latitude', ''))
-        ws.cell(row=row_idx, column=12, value=report.get('longitude', ''))
-        ws.cell(row=row_idx, column=13, value='نعم' if report.get('asphalt_license_issued') else 'لا')
-        ws.cell(row=row_idx, column=14, value=created_at.strftime('%Y-%m-%d %H:%M') if created_at else '')
-        ws.cell(row=row_idx, column=15, value=closed_at.strftime('%Y-%m-%d %H:%M') if closed_at else '')
-        ws.cell(row=row_idx, column=16, value=report.get('created_by_name', ''))
+        images_count = len(report.get('images', []))
+        
+        row_data = [
+            row_idx - 1,  # رقم تسلسلي
+            report.get('governorate', ''),
+            report.get('project', ''),
+            report.get('report_number', ''),
+            report.get('license_number', ''),
+            report.get('status', ''),
+            report.get('report_type', ''),
+            report.get('depth_meters', ''),
+            report.get('diameter_mm', ''),
+            report.get('contractor', ''),
+            report.get('latitude', ''),
+            report.get('longitude', ''),
+            'نعم' if report.get('asphalt_license_issued') else 'لا',
+            created_at.strftime('%Y-%m-%d %H:%M') if created_at else '',
+            closed_at.strftime('%Y-%m-%d %H:%M') if closed_at else '',
+            images_count,
+            report.get('created_by_name', '')
+        ]
+        
+        for col_idx, value in enumerate(row_data, 1):
+            cell = ws.cell(row=row_idx, column=col_idx, value=value)
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.border = Border(
+                left=Side(style='thin', color='CCCCCC'),
+                right=Side(style='thin', color='CCCCCC'),
+                top=Side(style='thin', color='CCCCCC'),
+                bottom=Side(style='thin', color='CCCCCC')
+            )
+            
+            # تلوين الصفوف بالتناوب
+            if row_idx % 2 == 0:
+                cell.fill = PatternFill(start_color="F0F0F0", end_color="F0F0F0", fill_type="solid")
     
     output = io.BytesIO()
     wb.save(output)
