@@ -245,7 +245,11 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "PDF Arabic Font Support - needs testing"
+    - "Profile Picture Feature - needs testing"
+    - "Excel Export Enhancement - needs testing"
+    - "Team Management Page - needs testing"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
