@@ -951,6 +951,27 @@ async def check_duplicate_report(
         "report_number": report_number,
         "project": project
     })
+
+
+@api_router.post("/reports/bulk-delete")
+async def bulk_delete_reports(
+    data: dict,
+    current_user: User = Depends(get_current_user)
+):
+    """حذف عدة بلاغات دفعة واحدة"""
+    ids = data.get('ids', [])
+    
+    if not ids:
+        raise HTTPException(status_code=400, detail="No report IDs provided")
+    
+    result = await db.reports.delete_many({"id": {"$in": ids}})
+    
+    return {
+        "message": f"تم حذف {result.deleted_count} بلاغ بنجاح",
+        "deleted_count": result.deleted_count
+    }
+
+
     
     return {"exists": existing is not None}
 
