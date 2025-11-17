@@ -418,15 +418,18 @@ test_plan:
 
   - task: "Team Management Page Completion"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py, /app/frontend/src/pages/TeamManagement.js"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Completed Team Management page: 1) Added PUT /api/team-members/{member_id} endpoint for updating members, 2) Added edit functionality in frontend with edit button and form pre-population, 3) Modal now supports both add and edit modes, 4) Fixed API endpoint URL construction. Full CRUD operations now available for team members."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Team management CRUD operations work perfectly. Successfully tested: 1) POST /api/team-members creates new team member with Arabic name and project data, 2) PUT /api/team-members/{member_id} updates member data correctly with success message 'تم تحديث بيانات العضو بنجاح', 3) DELETE /api/team-members/{member_id} deletes member with success message 'تم حذف العضو بنجاح'. All endpoints accept JSON data and return proper Arabic success messages."
 
   - task: "User Management Enhancement"
     implemented: true
