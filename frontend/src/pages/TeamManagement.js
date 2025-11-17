@@ -8,6 +8,7 @@ function TeamManagement({ user, onLogout }) {
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showAddMember, setShowAddMember] = useState(false);
+  const [editingMember, setEditingMember] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
