@@ -2456,10 +2456,18 @@ class WFMBackendTester:
 if __name__ == "__main__":
     import sys
     
-    # Check if we should run Phase 2 tests specifically
-    if len(sys.argv) > 1 and sys.argv[1] == "phase2":
-        tester = WFMBackendTester()
-        results = tester.run_phase2_tests()
+    # Check if we should run specific tests
+    if len(sys.argv) > 1:
+        if sys.argv[1] == "phase2":
+            tester = WFMBackendTester()
+            results = tester.run_phase2_tests()
+        elif sys.argv[1] == "arabic_review":
+            tester = WFMBackendTester()
+            results = tester.run_arabic_review_tests()
+        else:
+            tester = WFMBackendTester()
+            results = tester.run_all_tests()
     else:
+        # Default: Run Arabic review tests as requested
         tester = WFMBackendTester()
-        results = tester.run_all_tests()
+        results = tester.run_arabic_review_tests()
