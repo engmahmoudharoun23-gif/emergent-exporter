@@ -938,6 +938,23 @@ async def get_permanently_deleted_reports(current_user: User = Depends(get_curre
     # فلترة حسب صلاحيات المشاريع والمحافظات
     if current_user.role != "admin" or len(current_user.projects) > 0:
         if len(current_user.projects) > 0:
+
+
+@api_router.get("/reports/check-duplicate")
+async def check_duplicate_report(
+    report_number: str = Query(...),
+    project: str = Query(...),
+    current_user: User = Depends(get_current_user)
+):
+    """فحص وجود بلاغ مكرر"""
+    existing = await db.reports.find_one({
+        "report_number": report_number,
+        "project": project
+    })
+    
+    return {"exists": existing is not None}
+
+
             query["project"] = {"$in": current_user.projects}
     
     if current_user.role != "admin" or len(current_user.governorates) > 0:
