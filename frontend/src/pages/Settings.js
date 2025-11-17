@@ -14,6 +14,8 @@ function Settings({ user, onLogout }) {
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [profilePicture, setProfilePicture] = useState(user.profile_picture || null);
+  const [uploadingPicture, setUploadingPicture] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
