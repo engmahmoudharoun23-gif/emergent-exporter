@@ -367,6 +367,66 @@ test_plan:
         agent: "testing"
         comment: "✅ TESTED: Bulk delete reports feature works perfectly. All test scenarios passed: 1) Single report bulk delete - successfully deletes 1 report and returns correct count, 2) Multiple reports bulk delete - successfully deletes 3 reports simultaneously with correct count, 3) Empty array validation - correctly returns 400 error with 'No report IDs provided' message, 4) Authentication required - correctly returns 403 error when no token provided. Backend endpoint POST /api/reports/bulk-delete accepts JSON body with 'ids' array and returns deleted_count. All functionality working as expected."
 
+  - task: "PDF Arabic Font Support"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py, /app/backend/fonts/NotoSansArabic-Regular.ttf"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Fixed PDF Arabic rendering by: 1) Downloaded NotoSansArabic-Regular.ttf font, 2) Registered Arabic font with ReportLab, 3) Updated PDF export to use landscape A4 layout, 4) Added proper Arabic text reshaping and bidirectional display, 5) Enhanced styling with proper borders, colors, and alignment. PDF now includes title and improved table formatting."
+
+  - task: "Profile Picture Feature"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py, /app/frontend/src/pages/Settings.js, /app/frontend/src/components/Layout.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented profile picture feature: 1) Added profile_picture field to User model, 2) Created POST /api/auth/upload-profile-picture endpoint for uploading base64 images, 3) Added profile picture section in Settings page with file upload, preview, and validation (max 2MB), 4) Display profile picture in Layout header, 5) Show fallback avatar with user's initial if no picture exists."
+
+  - task: "Excel Export Enhancement"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Enhanced Excel export with: 1) Added sequential numbering column, 2) Added image count column, 3) Improved styling with proper borders, alternating row colors, 4) Set optimal column widths, 5) Fixed header styling with white text on blue background, 6) Better data alignment and formatting."
+
+  - task: "Team Management Page Completion"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py, /app/frontend/src/pages/TeamManagement.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Completed Team Management page: 1) Added PUT /api/team-members/{member_id} endpoint for updating members, 2) Added edit functionality in frontend with edit button and form pre-population, 3) Modal now supports both add and edit modes, 4) Fixed API endpoint URL construction. Full CRUD operations now available for team members."
+
+  - task: "User Management Enhancement"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py, /app/frontend/src/pages/Users.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "User management already has robust features: 1) Toggle active/inactive status via PUT /api/users/{user_id}/toggle-active, 2) Bulk delete all users, 3) Edit username and all user fields, 4) Role-based visibility and permissions. All features already implemented and working."
+
 agent_communication:
   - agent: "main"
     message: "Completed Phase 1 implementation: Removed registration from login, made report_date optional, removed 2MB image limit, and added watermark logos. Ready for backend testing."
