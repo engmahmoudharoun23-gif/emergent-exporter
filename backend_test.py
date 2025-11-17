@@ -2112,15 +2112,36 @@ class WFMBackendTester:
         # Test authentication first with admin/admin123
         if not self.test_authentication():
             print("\n❌ Authentication failed - cannot proceed with Phase 2 tests")
-            return self.generate_summary()
+        else:
+            # Test Phase 2 specific features
+            print("\n🔧 TESTING PHASE 2 FEATURES")
+            print("="*60)
+            self.test_profile_picture_upload()
+            self.test_team_member_management()
+            self.test_pdf_export()
+            self.test_excel_export()
         
-        # Test Phase 2 specific features
-        self.test_profile_picture_upload()
-        self.test_team_member_management()
-        self.test_pdf_export()
-        self.test_excel_export()
+        # Summary
+        print("\n" + "="*60)
+        print("📊 PHASE 2 TEST SUMMARY")
+        print("="*60)
         
-        return self.generate_summary()
+        passed = sum(1 for r in self.test_results if r['success'])
+        total = len(self.test_results)
+        
+        print(f"Total Tests: {total}")
+        print(f"Passed: {passed}")
+        print(f"Failed: {total - passed}")
+        print(f"Success Rate: {(passed/total*100):.1f}%" if total > 0 else "0%")
+        
+        # Failed tests details
+        failed_tests = [r for r in self.test_results if not r['success']]
+        if failed_tests:
+            print(f"\n❌ FAILED TESTS:")
+            for test in failed_tests:
+                print(f"  - {test['test']}: {test['message']}")
+        
+        return self.test_results
 
 
 if __name__ == "__main__":
