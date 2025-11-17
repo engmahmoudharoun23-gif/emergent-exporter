@@ -1224,6 +1224,12 @@ async def export_reports_excel(
     output = io.BytesIO()
     wb.save(output)
     output.seek(0)
+    
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=reports.xlsx"}
+    )
 
 
 # ============= TEAM MANAGEMENT =============
