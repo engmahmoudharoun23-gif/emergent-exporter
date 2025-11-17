@@ -355,15 +355,18 @@ test_plan:
 
   - task: "Bulk Delete Reports Feature"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/pages/Reports.js, /app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Completed bulk delete implementation. Backend endpoint POST /api/reports/bulk-delete already exists. Frontend has all selection logic (selectedReports state, toggleSelectReport, toggleSelectAll, checkboxes in table). Added 'Delete Selected' button that appears when reports are selected, showing count of selected reports."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Bulk delete reports feature works perfectly. All test scenarios passed: 1) Single report bulk delete - successfully deletes 1 report and returns correct count, 2) Multiple reports bulk delete - successfully deletes 3 reports simultaneously with correct count, 3) Empty array validation - correctly returns 400 error with 'No report IDs provided' message, 4) Authentication required - correctly returns 403 error when no token provided. Backend endpoint POST /api/reports/bulk-delete accepts JSON body with 'ids' array and returns deleted_count. All functionality working as expected."
 
 agent_communication:
   - agent: "main"
