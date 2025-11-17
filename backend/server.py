@@ -1278,14 +1278,29 @@ async def export_reports_pdf(
     date_to: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
 ):
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_RIGHT, TA_CENTER
+    from arabic_reshaper import reshape
+    from bidi.algorithm import get_display
+    import io
+    
+    # تسجيل الخط العربي
+    arabic_font_path = os.path.join(os.path.dirname(__file__), 'fonts', 'NotoSansArabic-Regular.ttf')
+    pdfmetrics.registerFont(TTFont('Arabic', arabic_font_path))
+    
     query = {"is_deleted": False}
     
-    # فلترة حسب صلاحيات المشاريع (إلا إذا كان admin بدون مشاريع محددة)
+    # فلترة حسب صلاحيات المشاريع
     if current_user.role != "admin" or len(current_user.projects) > 0:
         if len(current_user.projects) > 0:
             query["project"] = {"$in": current_user.projects}
     
-    # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
+    # فلترة حسب صلاحيات المحافظات
     if current_user.role != "admin" or len(current_user.governorates) > 0:
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
@@ -1315,63 +1330,93 @@ async def export_reports_pdf(
         if date_to:
             date_query["$lte"] = date_to
         if date_query:
-            query["report_date"] = date_query
+            query["created_at"] = date_query
     
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
     output = io.BytesIO()
-    doc = SimpleDocTemplate(output, pagesize=A4)
+    doc = SimpleDocTemplate(output, pagesize=landscape(A4), rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
     elements = []
     
-    data = [[
-        "المحافظة", "رقم البلاغ", "رقم الرخصة", "التاريخ",
-        "الحالة", "نوع البلاغ"
-    ]]
+    # إنشاء العنوان
+    title_style = ParagraphStyle(
+        'ArabicTitle',
+        fontName='Arabic',
+        fontSize=16,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor('#366092')
+    )
     
+    title_text = reshape("تقرير البلاغات")
+    title_text = get_display(title_text)
+    title = Paragraph(title_text, title_style)
+    elements.append(title)
+    elements.append(Paragraph("<br/><br/>", title_style))
+    
+    # إعداد البيانات
+    headers = ["نوع البلاغ", "الحالة", "التاريخ", "رقم الرخصة", "رقم البلاغ", "المحافظة"]
+    
+    # معالجة العناوين
+    processed_headers = []
+    for header in headers:
+        reshaped = reshape(header)
+        bidi_text = get_display(reshaped)
+        processed_headers.append(bidi_text)
+    
+    data = [processed_headers]
+    
+    # معالجة البيانات
     for report in reports:
-        report_date = report.get('report_date')
-        if isinstance(report_date, str):
-            report_date = datetime.fromisoformat(report_date)
+        created_at = report.get('created_at')
+        if isinstance(created_at, str):
+            created_at = datetime.fromisoformat(created_at)
+        elif isinstance(created_at, datetime):
+            pass
+        else:
+            created_at = None
         
-        data.append([
-            report['governorate'],
-            report['report_number'],
-            report['license_number'],
-            report_date.strftime('%Y-%m-%d') if report_date else '',
-            report['status'],
-            report['report_type']
-        ])
-    
-    # عكس النصوص العربية لجعلها تظهر بشكل صحيح في PDF
-    from arabic_reshaper import reshape
-    from bidi.algorithm import get_display
-    
-    # إعادة تشكيل البيانات للعربية
-    reshaped_data = []
-    for row in data:
-        reshaped_row = []
+        row = [
+            reshape(report.get('report_type', '')) if report.get('report_type') else '',
+            reshape(report.get('status', '')) if report.get('status') else '',
+            created_at.strftime('%Y-%m-%d') if created_at else '',
+            report.get('license_number', ''),
+            report.get('report_number', ''),
+            reshape(report.get('governorate', '')) if report.get('governorate') else ''
+        ]
+        
+        # تطبيق get_display على كل خلية
+        processed_row = []
         for cell in row:
-            if isinstance(cell, str):
-                # إعادة تشكيل النص العربي
-                reshaped_text = reshape(cell)
-                bidi_text = get_display(reshaped_text)
-                reshaped_row.append(bidi_text)
+            if isinstance(cell, str) and cell:
+                processed_row.append(get_display(cell))
             else:
-                reshaped_row.append(cell)
-        reshaped_data.append(reshaped_row)
+                processed_row.append(cell)
+        
+        data.append(processed_row)
     
-    table = Table(reshaped_data)
+    # إنشاء الجدول
+    table = Table(data, repeatRows=1)
     table.setStyle(TableStyle([
+        # تنسيق الرأس
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Arabic'),
+        ('FONTSIZE', (0, 0), (-1, 0), 12),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('TOPPADDING', (0, 0), (-1, 0), 12),
+        
+        # تنسيق البيانات
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('FONTNAME', (0, 1), (-1, -1), 'Arabic'),
+        ('FONTSIZE', (0, 1), (-1, -1), 10),
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-        ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 1), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
     ]))
     
     elements.append(table)
