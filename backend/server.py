@@ -1190,6 +1190,44 @@ async def export_reports_excel(
     output = io.BytesIO()
     wb.save(output)
     output.seek(0)
+
+
+# ============= TEAM MANAGEMENT =============
+@api_router.get("/team-members", response_model=List[TeamMemberResponse])
+async def get_team_members(current_user: User = Depends(get_current_user)):
+    members = await db.team_members.find({}, {"_id": 0}).to_list(1000)
+    
+    for member in members:
+        if isinstance(member.get('created_at'), str):
+            member['created_at'] = datetime.fromisoformat(member['created_at'])
+        if 'created_by' not in member:
+            member['created_by'] = None
+    
+    return [TeamMemberResponse(**member) for member in members]
+
+
+@api_router.post("/team-members", response_model=TeamMemberResponse)
+async def add_team_member(member_data: dict, current_user: User = Depends(get_current_user)):
+    member = TeamMember(**member_data, created_by=current_user.id)
+    
+    doc = member.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.team_members.insert_one(doc)
+    
+    return TeamMemberResponse(**member.model_dump())
+
+
+@api_router.delete("/team-members/{member_id}")
+async def delete_team_member(member_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.team_members.delete_one({"id": member_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Member not found")
+    
+    return {"message": "تم حذف العضو بنجاح"}
+
+
     
     return StreamingResponse(
         output,
