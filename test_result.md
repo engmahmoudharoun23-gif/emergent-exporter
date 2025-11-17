@@ -245,8 +245,7 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus:
-    - "Bulk Delete Reports Feature - Backend endpoint exists, frontend UI completed"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
