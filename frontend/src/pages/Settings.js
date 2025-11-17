@@ -21,15 +21,9 @@ function Settings({ user, onLogout }) {
     const file = e.target.files[0];
     if (!file) return;
 
-    // التحقق من نوع الملف
+    // التحقق من نوع الملف فقط
     if (!file.type.startsWith('image/')) {
       setMessage({ type: 'error', text: 'الرجاء اختيار صورة' });
-      return;
-    }
-
-    // التحقق من حجم الملف (أقل من 2MB)
-    if (file.size > 2 * 1024 * 1024) {
-      setMessage({ type: 'error', text: 'حجم الصورة يجب أن يكون أقل من 2 ميجابايت' });
       return;
     }
 
