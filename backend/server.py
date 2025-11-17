@@ -938,6 +938,135 @@ async def get_permanently_deleted_reports(current_user: User = Depends(get_curre
 
 # ============= EXPORT =============
 
+
+@api_router.get("/reports/stats")
+async def get_reports_stats(
+    project: Optional[str] = Query(None),
+    month: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    """الحصول على إحصائيات البلاغات بسرعة"""
+    
+    # بناء الفلتر
+    query_filter = {}
+    
+    # تصفية حسب المشروع
+    if project:
+        query_filter['project'] = project
+    
+    # تصفية حسب الشهر
+    if month:
+        # month format: "2024-01"
+        start_date = f"{month}-01T00:00:00"
+        end_date = f"{month}-31T23:59:59"
+        query_filter['created_at'] = {
+            '$gte': start_date,
+            '$lte': end_date
+        }
+    
+    # تصفية حسب صلاحيات المستخدم
+    if user.role != 'admin' and user.projects:
+        if 'project' in query_filter:
+            # التحقق من أن المشروع المطلوب في صلاحيات المستخدم
+            if query_filter['project'] not in user.projects:
+                return {
+                    'total': 0,
+                    'fixed': 0,
+                    'asphalt_remaining': 0,
+                    'licensed': 0,
+                    'unlicensed': 0,
+                    'terrestrial': 0,
+                    'tile': 0,
+                    'asphalt': 0
+                }
+        else:
+            query_filter['project'] = {'$in': user.projects}
+    
+    # استعلامات aggregate للسرعة
+    pipeline = [
+        {'$match': query_filter},
+        {
+            '$facet': {
+                'total': [{'$count': 'count'}],
+                'fixed': [
+                    {'$match': {'status': 'تم الإصلاح'}},
+                    {'$count': 'count'}
+                ],
+                'asphalt_remaining': [
+                    {'$match': {'status': 'بانتظار الأسفلت'}},
+                    {'$count': 'count'}
+                ],
+                'asphalt_reports': [
+                    {'$match': {'report_type': 'أسفلت'}},
+                    {
+                        '$group': {
+                            '_id': None,
+                            'total': {'$sum': 1},
+                            'licensed': {
+                                '$sum': {'$cond': [{'$eq': ['$asphalt_license_issued', True]}, 1, 0]}
+                            },
+                            'unlicensed': {
+                                '$sum': {'$cond': [{'$ne': ['$asphalt_license_issued', True]}, 1, 0]}
+                            }
+                        }
+                    }
+                ],
+                'by_type': [
+                    {'$match': {'status': 'تم الإصلاح'}},
+                    {
+                        '$group': {
+                            '_id': '$report_type',
+                            'count': {'$sum': 1}
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+    
+    result = await db.reports.aggregate(pipeline).to_list(1)
+    
+    if not result:
+        return {
+            'total': 0,
+            'fixed': 0,
+            'asphalt_remaining': 0,
+            'licensed': 0,
+            'unlicensed': 0,
+            'terrestrial': 0,
+            'tile': 0,
+            'asphalt': 0
+        }
+    
+    data = result[0]
+    
+    # استخراج النتائج
+    total = data['total'][0]['count'] if data['total'] else 0
+    fixed = data['fixed'][0]['count'] if data['fixed'] else 0
+    asphalt_remaining = data['asphalt_remaining'][0]['count'] if data['asphalt_remaining'] else 0
+    
+    asphalt_stats = data['asphalt_reports'][0] if data['asphalt_reports'] else {}
+    licensed = asphalt_stats.get('licensed', 0)
+    unlicensed = asphalt_stats.get('unlicensed', 0)
+    
+    # حساب الأنواع
+    by_type = {item['_id']: item['count'] for item in data['by_type']}
+    terrestrial = by_type.get('ترابي', 0)
+    tile = by_type.get('بلاط', 0)
+    asphalt = by_type.get('أسفلت', 0)
+    
+    return {
+        'total': total,
+        'fixed': fixed,
+        'asphalt_remaining': asphalt_remaining,
+        'licensed': licensed,
+        'unlicensed': unlicensed,
+        'terrestrial': terrestrial,
+        'tile': tile,
+        'asphalt': asphalt
+    }
+
+
 @api_router.get("/reports/export/excel")
 async def export_reports_excel(
     search: Optional[str] = Query(None),
