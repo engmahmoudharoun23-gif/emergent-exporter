@@ -1848,6 +1848,288 @@ class WFMBackendTester:
         
         return self.test_results
 
+    def test_profile_picture_upload(self):
+        """Test POST /api/auth/upload-profile-picture with base64 image"""
+        print("\n=== Testing Profile Picture Upload ===")
+        
+        if not self.auth_token:
+            self.log_result("Profile Picture Upload", False, "No authentication token available")
+            return
+        
+        try:
+            # Use the small base64 image provided in the request
+            small_base64_image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+            
+            # Send as form data
+            form_data = {
+                'picture': small_base64_image
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/upload-profile-picture", data=form_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Check if response contains success message and profile_picture
+                success_message = data.get('message', '')
+                profile_picture = data.get('profile_picture', '')
+                
+                success = ("تم رفع الصورة الشخصية بنجاح" in success_message and 
+                          profile_picture == small_base64_image)
+                
+                self.log_result(
+                    "Profile Picture Upload", 
+                    success, 
+                    "Profile picture uploaded successfully",
+                    {
+                        "message": success_message,
+                        "profile_picture_length": len(profile_picture),
+                        "base64_format_correct": profile_picture.startswith('data:image')
+                    }
+                )
+            else:
+                self.log_result(
+                    "Profile Picture Upload", 
+                    False, 
+                    f"Profile picture upload failed: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Profile Picture Upload", 
+                False, 
+                f"Error uploading profile picture: {str(e)}"
+            )
+
+    def test_team_member_management(self):
+        """Test team member CRUD operations - create, update, delete"""
+        print("\n=== Testing Team Member Management ===")
+        
+        if not self.auth_token:
+            self.log_result("Team Member Management", False, "No authentication token available")
+            return
+        
+        try:
+            # Step 1: Create a new team member
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            member_data = {
+                "name": f"عضو فريق اختبار {timestamp}",
+                "phone": "0501234567",
+                "position": "مهندس مشروع",
+                "project": "مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"
+            }
+            
+            response = self.session.post(f"{API_BASE}/team-members", json=member_data)
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "Team Member Management", 
+                    False, 
+                    f"Failed to create team member: {response.status_code}",
+                    {"response": response.text}
+                )
+                return
+            
+            created_member = response.json()
+            member_id = created_member.get('id')
+            
+            self.log_result(
+                "Team Member Creation", 
+                True, 
+                "Team member created successfully",
+                {
+                    "member_id": member_id,
+                    "name": created_member.get('name'),
+                    "position": created_member.get('position')
+                }
+            )
+            
+            # Step 2: Update the team member
+            update_data = {
+                "name": f"عضو فريق محدث {timestamp}",
+                "phone": "0509876543",
+                "position": "مهندس أول",
+                "project": "مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"
+            }
+            
+            response = self.session.put(f"{API_BASE}/team-members/{member_id}", json=update_data)
+            
+            if response.status_code == 200:
+                update_response = response.json()
+                
+                success = "تم تحديث بيانات العضو بنجاح" in update_response.get('message', '')
+                
+                self.log_result(
+                    "Team Member Update", 
+                    success, 
+                    "Team member updated successfully",
+                    {
+                        "member_id": member_id,
+                        "update_message": update_response.get('message'),
+                        "updated_data": update_data
+                    }
+                )
+            else:
+                self.log_result(
+                    "Team Member Update", 
+                    False, 
+                    f"Failed to update team member: {response.status_code}",
+                    {"response": response.text}
+                )
+            
+            # Step 3: Delete the team member
+            response = self.session.delete(f"{API_BASE}/team-members/{member_id}")
+            
+            if response.status_code == 200:
+                delete_response = response.json()
+                
+                success = "تم حذف العضو بنجاح" in delete_response.get('message', '')
+                
+                self.log_result(
+                    "Team Member Deletion", 
+                    success, 
+                    "Team member deleted successfully",
+                    {
+                        "member_id": member_id,
+                        "delete_message": delete_response.get('message')
+                    }
+                )
+            else:
+                self.log_result(
+                    "Team Member Deletion", 
+                    False, 
+                    f"Failed to delete team member: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Team Member Management", 
+                False, 
+                f"Error testing team member management: {str(e)}"
+            )
+
+    def test_pdf_export(self):
+        """Test GET /api/reports/export/pdf - check for no errors only"""
+        print("\n=== Testing PDF Export ===")
+        
+        if not self.auth_token:
+            self.log_result("PDF Export", False, "No authentication token available")
+            return
+        
+        try:
+            response = self.session.get(f"{API_BASE}/reports/export/pdf", timeout=30)
+            
+            if response.status_code == 200:
+                # Check if response is PDF content
+                content_type = response.headers.get('content-type', '')
+                content_length = len(response.content)
+                
+                is_pdf = 'pdf' in content_type.lower() or response.content.startswith(b'%PDF')
+                
+                success = is_pdf and content_length > 0
+                
+                self.log_result(
+                    "PDF Export", 
+                    success, 
+                    "PDF export completed without errors",
+                    {
+                        "content_type": content_type,
+                        "content_length": content_length,
+                        "is_pdf_format": is_pdf
+                    }
+                )
+            else:
+                self.log_result(
+                    "PDF Export", 
+                    False, 
+                    f"PDF export failed: {response.status_code}",
+                    {"response": response.text[:500]}  # First 500 chars of error
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "PDF Export", 
+                False, 
+                f"Error testing PDF export: {str(e)}"
+            )
+
+    def test_excel_export(self):
+        """Test GET /api/reports/export/excel - check for no errors only"""
+        print("\n=== Testing Excel Export ===")
+        
+        if not self.auth_token:
+            self.log_result("Excel Export", False, "No authentication token available")
+            return
+        
+        try:
+            response = self.session.get(f"{API_BASE}/reports/export/excel", timeout=30)
+            
+            if response.status_code == 200:
+                # Check if response is Excel content
+                content_type = response.headers.get('content-type', '')
+                content_length = len(response.content)
+                
+                is_excel = ('spreadsheet' in content_type.lower() or 
+                           'excel' in content_type.lower() or
+                           content_type == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                
+                success = is_excel and content_length > 0
+                
+                self.log_result(
+                    "Excel Export", 
+                    success, 
+                    "Excel export completed without errors",
+                    {
+                        "content_type": content_type,
+                        "content_length": content_length,
+                        "is_excel_format": is_excel
+                    }
+                )
+            else:
+                self.log_result(
+                    "Excel Export", 
+                    False, 
+                    f"Excel export failed: {response.status_code}",
+                    {"response": response.text[:500]}  # First 500 chars of error
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Excel Export", 
+                False, 
+                f"Error testing Excel export: {str(e)}"
+            )
+
+    def run_phase2_tests(self):
+        """Run Phase 2 specific tests as requested in Arabic review"""
+        print("🚀 Starting Phase 2 Backend API Testing...")
+        print(f"Backend URL: {BACKEND_URL}")
+        print(f"API Base: {API_BASE}")
+        print("=" * 60)
+        
+        # Test authentication first with admin/admin123
+        if not self.test_authentication():
+            print("\n❌ Authentication failed - cannot proceed with Phase 2 tests")
+            return self.generate_summary()
+        
+        # Test Phase 2 specific features
+        self.test_profile_picture_upload()
+        self.test_team_member_management()
+        self.test_pdf_export()
+        self.test_excel_export()
+        
+        return self.generate_summary()
+
+
 if __name__ == "__main__":
-    tester = WFMBackendTester()
-    results = tester.run_all_tests()
+    import sys
+    
+    # Check if we should run Phase 2 tests specifically
+    if len(sys.argv) > 1 and sys.argv[1] == "phase2":
+        tester = WFMBackendTester()
+        results = tester.run_phase2_tests()
+    else:
+        tester = WFMBackendTester()
+        results = tester.run_all_tests()
