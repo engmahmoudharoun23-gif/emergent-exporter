@@ -1262,14 +1262,6 @@ async def delete_team_member(member_id: str, current_user: User = Depends(get_cu
     return {"message": "تم حذف العضو بنجاح"}
 
 
-    
-    return StreamingResponse(
-        output,
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": "attachment; filename=reports.xlsx"}
-    )
-
-
 @api_router.get("/reports/export/pdf")
 async def export_reports_pdf(
     search: Optional[str] = Query(None),
