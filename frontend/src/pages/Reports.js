@@ -58,6 +58,40 @@ function Reports({ user, onLogout }) {
     }
   };
 
+  const handleBulkDelete = async () => {
+    if (selectedReports.length === 0) {
+      alert('الرجاء تحديد بلاغات للحذف');
+      return;
+    }
+    
+    if (!window.confirm(`هل أنت متأكد من حذف ${selectedReports.length} بلاغ؟`)) return;
+    
+    try {
+      await axios.post(`${API}/reports/bulk-delete`, { ids: selectedReports });
+      alert(`تم حذف ${selectedReports.length} بلاغ بنجاح`);
+      setSelectedReports([]);
+      fetchReports();
+    } catch (error) {
+      console.error('Failed to delete reports:', error);
+      alert('حدث خطأ في حذف البلاغات');
+    }
+  };
+
+  const toggleSelectReport = (id) => {
+    setSelectedReports(prev => 
+      prev.includes(id) ? prev.filter(r => r !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedReports.length === reports.length) {
+      setSelectedReports([]);
+    } else {
+      setSelectedReports(reports.map(r => r.id));
+    }
+  };
+
+
   const handleExport = async (format) => {
     try {
       const params = new URLSearchParams();
