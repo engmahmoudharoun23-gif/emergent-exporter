@@ -400,6 +400,9 @@ test_plan:
       - working: true
         agent: "testing"
         comment: "✅ TESTED: Profile picture upload works perfectly. POST /api/auth/upload-profile-picture successfully accepts base64 image data via form data. Endpoint returns success message 'تم رفع الصورة الشخصية بنجاح' and returns the uploaded profile_picture in response. Base64 format validation works correctly."
+      - working: true
+        agent: "testing"
+        comment: "✅ RE-TESTED (Arabic Review Request): Profile picture upload via JSON format works perfectly. 1) Successfully uploaded base64 image using JSON body format: {'picture': 'data:image/...'}, 2) Endpoint returns Arabic success message 'تم رفع الصورة الشخصية بنجاح' and profile_picture in response, 3) Image correctly saved to database and retrieved via GET /api/auth/me, 4) Fixed UserResponse model to include profile_picture field. All requirements from Arabic review request fulfilled."
 
   - task: "Excel Export Enhancement"
     implemented: true
