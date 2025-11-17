@@ -222,9 +222,11 @@ function ReportForm({ user, onLogout }) {
                 <label className="block text-sm font-medium text-gray-700 mb-2">اسم المقاول *</label>
                 <select required value={formData.contractor} onChange={(e) => setFormData({...formData, contractor: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="">اختر المقاول</option>
+                  <option value="دار السمار للمقاولات">دار السمار للمقاولات</option>
                   <option value="شركة الشرهان">شركة الشرهان</option>
                   <option value="شركة جيتكو">شركة جيتكو</option>
                   <option value="شركة الموسي">شركة الموسي</option>
+                  <option value="شركة الموسي(23)">شركة الموسي(23)</option>
                 </select>
               </div>
               
