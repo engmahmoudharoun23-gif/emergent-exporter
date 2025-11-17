@@ -36,17 +36,36 @@ function TeamManagement({ user, onLogout }) {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post(`${API}/team-members`, formData);
-      alert('تم إضافة عضو الفريق بنجاح');
+      if (editingMember) {
+        // تحديث عضو موجود
+        await axios.put(`${API}/team-members/${editingMember.id}`, formData);
+        alert('تم تحديث عضو الفريق بنجاح');
+      } else {
+        // إضافة عضو جديد
+        await axios.post(`${API}/team-members`, formData);
+        alert('تم إضافة عضو الفريق بنجاح');
+      }
       setShowAddMember(false);
+      setEditingMember(null);
       setFormData({ name: '', phone: '', position: '', project: user.projects && user.projects.length > 0 ? user.projects[0] : '' });
       fetchTeams();
     } catch (error) {
-      console.error('Failed to add member:', error);
-      alert(error.response?.data?.detail || 'حدث خطأ في إضافة عضو الفريق');
+      console.error('Failed to save member:', error);
+      alert(error.response?.data?.detail || 'حدث خطأ في حفظ عضو الفريق');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleEdit = (member) => {
+    setEditingMember(member);
+    setFormData({
+      name: member.name,
+      phone: member.phone,
+      position: member.position,
+      project: member.project
+    });
+    setShowAddMember(true);
   };
 
   const handleDelete = async (id) => {
