@@ -97,6 +97,7 @@ class UserResponse(BaseModel):
     email: Optional[str] = None
     full_name: str
     title: Optional[str] = None
+    profile_picture: Optional[str] = None  # الصورة الشخصية (base64 أو URL)
     role: str
     governorates: List[str]
     projects: List[str]
