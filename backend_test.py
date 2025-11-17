@@ -1517,6 +1517,248 @@ class WFMBackendTester:
                 False, 
                 f"Error testing title field: {str(e)}"
             )
+
+    def test_bulk_delete_single_report(self):
+        """Test bulk delete with single report ID"""
+        print("\n=== Testing Bulk Delete - Single Report ===")
+        
+        if not self.auth_token:
+            self.log_result("Bulk Delete (Single)", False, "No authentication token available")
+            return
+        
+        try:
+            # First create a test report to delete
+            report_id = self.create_test_report_for_deletion("BULK-DEL-001")
+            if not report_id:
+                self.log_result("Bulk Delete (Single)", False, "Failed to create test report")
+                return
+            
+            # Test bulk delete with single ID
+            delete_data = {"ids": [report_id]}
+            
+            response = self.session.post(f"{API_BASE}/reports/bulk-delete", json=delete_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                deleted_count = data.get('deleted_count', 0)
+                message = data.get('message', '')
+                
+                success = deleted_count == 1 and "1" in message
+                
+                self.log_result(
+                    "Bulk Delete (Single)", 
+                    success, 
+                    f"Single report deleted successfully via bulk delete",
+                    {
+                        "report_id": report_id,
+                        "deleted_count": deleted_count,
+                        "message": message
+                    }
+                )
+            else:
+                self.log_result(
+                    "Bulk Delete (Single)", 
+                    False, 
+                    f"Bulk delete failed: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Bulk Delete (Single)", 
+                False, 
+                f"Error testing single bulk delete: {str(e)}"
+            )
+
+    def test_bulk_delete_multiple_reports(self):
+        """Test bulk delete with multiple report IDs"""
+        print("\n=== Testing Bulk Delete - Multiple Reports ===")
+        
+        if not self.auth_token:
+            self.log_result("Bulk Delete (Multiple)", False, "No authentication token available")
+            return
+        
+        try:
+            # Create multiple test reports to delete
+            report_ids = []
+            for i in range(3):
+                report_id = self.create_test_report_for_deletion(f"BULK-DEL-MULTI-{i+1}")
+                if report_id:
+                    report_ids.append(report_id)
+            
+            if len(report_ids) < 3:
+                self.log_result("Bulk Delete (Multiple)", False, f"Failed to create test reports, only created {len(report_ids)}")
+                return
+            
+            # Test bulk delete with multiple IDs
+            delete_data = {"ids": report_ids}
+            
+            response = self.session.post(f"{API_BASE}/reports/bulk-delete", json=delete_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                deleted_count = data.get('deleted_count', 0)
+                message = data.get('message', '')
+                
+                success = deleted_count == 3 and "3" in message
+                
+                self.log_result(
+                    "Bulk Delete (Multiple)", 
+                    success, 
+                    f"Multiple reports deleted successfully via bulk delete",
+                    {
+                        "report_ids": report_ids,
+                        "expected_count": 3,
+                        "deleted_count": deleted_count,
+                        "message": message
+                    }
+                )
+            else:
+                self.log_result(
+                    "Bulk Delete (Multiple)", 
+                    False, 
+                    f"Bulk delete failed: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Bulk Delete (Multiple)", 
+                False, 
+                f"Error testing multiple bulk delete: {str(e)}"
+            )
+
+    def test_bulk_delete_empty_array(self):
+        """Test bulk delete with empty IDs array (should return 400 error)"""
+        print("\n=== Testing Bulk Delete - Empty Array Validation ===")
+        
+        if not self.auth_token:
+            self.log_result("Bulk Delete (Empty Array)", False, "No authentication token available")
+            return
+        
+        try:
+            # Test with empty IDs array
+            delete_data = {"ids": []}
+            
+            response = self.session.post(f"{API_BASE}/reports/bulk-delete", json=delete_data)
+            
+            if response.status_code == 400:
+                data = response.json()
+                error_detail = data.get('detail', '')
+                
+                # Should get error about no IDs provided
+                success = "No report IDs provided" in error_detail or "ids" in error_detail.lower()
+                
+                self.log_result(
+                    "Bulk Delete (Empty Array)", 
+                    success, 
+                    "Correctly returned 400 error for empty IDs array",
+                    {
+                        "status_code": response.status_code,
+                        "error_detail": error_detail
+                    }
+                )
+            else:
+                self.log_result(
+                    "Bulk Delete (Empty Array)", 
+                    False, 
+                    f"Expected 400 error but got: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Bulk Delete (Empty Array)", 
+                False, 
+                f"Error testing empty array validation: {str(e)}"
+            )
+
+    def test_bulk_delete_no_authentication(self):
+        """Test bulk delete without authentication token (should return 401 error)"""
+        print("\n=== Testing Bulk Delete - No Authentication ===")
+        
+        try:
+            # Remove authentication header temporarily
+            original_headers = self.session.headers.copy()
+            if 'Authorization' in self.session.headers:
+                del self.session.headers['Authorization']
+            
+            # Test bulk delete without authentication
+            delete_data = {"ids": ["test-id-1", "test-id-2"]}
+            
+            response = self.session.post(f"{API_BASE}/reports/bulk-delete", json=delete_data)
+            
+            if response.status_code == 401:
+                self.log_result(
+                    "Bulk Delete (No Auth)", 
+                    True, 
+                    "Correctly returned 401 error for unauthenticated request",
+                    {
+                        "status_code": response.status_code,
+                        "response": response.text
+                    }
+                )
+            else:
+                self.log_result(
+                    "Bulk Delete (No Auth)", 
+                    False, 
+                    f"Expected 401 error but got: {response.status_code}",
+                    {"response": response.text}
+                )
+            
+            # Restore authentication header
+            self.session.headers.update(original_headers)
+                
+        except Exception as e:
+            # Restore authentication header in case of error
+            if 'original_headers' in locals():
+                self.session.headers.update(original_headers)
+            
+            self.log_result(
+                "Bulk Delete (No Auth)", 
+                False, 
+                f"Error testing no authentication: {str(e)}"
+            )
+
+    def create_test_report_for_deletion(self, report_number):
+        """Helper method to create a test report for deletion testing"""
+        try:
+            # Create test image
+            image_name, image_data, content_type = self.create_test_image(10)  # Small 10KB image
+            
+            # Prepare form data
+            form_data = {
+                'report_number': report_number,
+                'license_number': f'LIC-{report_number}',
+                'report_type': 'اختبار حذف',
+                'status': 'مفتوح',
+                'governorate': 'الرياض',
+                'project': 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
+                'depth_meters': 100.0,
+                'diameter_mm': 200.0,
+                'contractor': 'شركة الاختبار للحذف'
+            }
+            
+            files = {
+                'images': (image_name, image_data, content_type)
+            }
+            
+            response = self.session.post(
+                f"{API_BASE}/reports", 
+                data=form_data,
+                files=files
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                return data.get('id')
+            else:
+                print(f"Failed to create test report {report_number}: {response.status_code}")
+                return None
+                
+        except Exception as e:
+            print(f"Error creating test report {report_number}: {str(e)}")
+            return None
     
     def run_all_tests(self):
         """Run all backend tests"""
