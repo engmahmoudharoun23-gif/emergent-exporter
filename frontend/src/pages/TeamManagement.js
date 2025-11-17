@@ -150,7 +150,8 @@ function TeamManagement({ user, onLogout }) {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{member.phone}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{member.position}</td>
                     <td className="px-6 py-4 text-sm text-gray-900">{member.project}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm space-x-2 space-x-reverse">
+                      <button onClick={() => handleEdit(member)} className="text-blue-600 hover:text-blue-900">تعديل</button>
                       <button onClick={() => handleDelete(member.id)} className="text-red-600 hover:text-red-900">حذف</button>
                     </td>
                   </tr>
