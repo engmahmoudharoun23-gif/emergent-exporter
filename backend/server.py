@@ -1317,6 +1317,38 @@ async def add_team_member(member_data: dict, current_user: User = Depends(get_cu
     return TeamMemberResponse(**member.model_dump())
 
 
+@api_router.put("/team-members/{member_id}")
+async def update_team_member(
+    member_id: str,
+    member_data: dict,
+    current_user: User = Depends(get_current_user)
+):
+    """تحديث بيانات عضو الفريق"""
+    update_data = {}
+    
+    if 'name' in member_data:
+        update_data['name'] = member_data['name']
+    if 'phone' in member_data:
+        update_data['phone'] = member_data['phone']
+    if 'position' in member_data:
+        update_data['position'] = member_data['position']
+    if 'project' in member_data:
+        update_data['project'] = member_data['project']
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="لا توجد بيانات للتحديث")
+    
+    result = await db.team_members.update_one(
+        {"id": member_id},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="العضو غير موجود")
+    
+    return {"message": "تم تحديث بيانات العضو بنجاح"}
+
+
 @api_router.delete("/team-members/{member_id}")
 async def delete_team_member(member_id: str, current_user: User = Depends(get_current_user)):
     result = await db.team_members.delete_one({"id": member_id})
