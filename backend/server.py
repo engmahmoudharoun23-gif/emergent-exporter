@@ -378,11 +378,16 @@ async def update_profile(
 
 @api_router.post("/auth/upload-profile-picture")
 async def upload_profile_picture(
-    picture: str = Form(...),
+    data: dict,
     current_user: User = Depends(get_current_user)
 ):
     """رفع الصورة الشخصية للمستخدم (base64)"""
     try:
+        picture = data.get('picture')
+        
+        if not picture:
+            raise HTTPException(status_code=400, detail="لم يتم إرسال الصورة")
+        
         # التحقق من صحة base64
         if not picture.startswith('data:image'):
             raise HTTPException(status_code=400, detail="تنسيق الصورة غير صحيح")
@@ -397,6 +402,8 @@ async def upload_profile_picture(
             "message": "تم رفع الصورة الشخصية بنجاح",
             "profile_picture": picture
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"خطأ في رفع الصورة: {str(e)}")
 
