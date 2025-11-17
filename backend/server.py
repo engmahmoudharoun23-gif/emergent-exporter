@@ -128,6 +128,27 @@ class Report(BaseModel):
     status: str
     governorate: str
     project: str  # المشروع المرتبط بالبلاغ
+
+
+class TeamMember(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    position: str
+    project: str
+    created_by: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class TeamMemberResponse(BaseModel):
+    id: str
+    name: str
+    phone: str
+    position: str
+    project: str
+    created_by: Optional[str] = None
+    created_at: datetime
+
     depth_meters: float
     diameter_mm: float
     contractor: str
