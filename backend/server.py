@@ -729,8 +729,34 @@ async def get_reports_stats(
     # بناء الفلتر - يجب تضمين البلاغات غير المحذوفة فقط
     query_filter = {"is_deleted": False}
     
-    # تصفية حسب المشروع
-    if project:
+    # التصفية الهرمية: عرض إحصائيات تقارير المستخدم + المستخدمين الفرعيين
+    if current_user.role != 'admin':
+        # جلب جميع معرفات المستخدمين الفرعيين + المستخدم نفسه
+        allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+        query_filter['created_by'] = {'$in': allowed_user_ids}
+        
+        # تصفية حسب صلاحيات المشاريع إذا كانت محددة
+        if len(current_user.projects) > 0:
+            if project:
+                # التحقق من أن المشروع المطلوب في صلاحيات المستخدم
+                if project not in current_user.projects:
+                    return {
+                        'total': 0,
+                        'fixed': 0,
+                        'asphalt_remaining': 0,
+                        'licensed': 0,
+                        'unlicensed': 0,
+                        'terrestrial': 0,
+                        'tile': 0,
+                        'asphalt': 0
+                    }
+                query_filter['project'] = project
+            else:
+                query_filter['project'] = {'$in': current_user.projects}
+        elif project:
+            query_filter['project'] = project
+    elif project:
+        # Admin مع تحديد مشروع معين
         query_filter['project'] = project
     
     # تصفية حسب الشهر
@@ -742,24 +768,6 @@ async def get_reports_stats(
             '$gte': start_date,
             '$lte': end_date
         }
-    
-    # تصفية حسب صلاحيات المستخدم
-    if current_user.role != 'admin' and current_user.projects:
-        if 'project' in query_filter:
-            # التحقق من أن المشروع المطلوب في صلاحيات المستخدم
-            if query_filter['project'] not in current_user.projects:
-                return {
-                    'total': 0,
-                    'fixed': 0,
-                    'asphalt_remaining': 0,
-                    'licensed': 0,
-                    'unlicensed': 0,
-                    'terrestrial': 0,
-                    'tile': 0,
-                    'asphalt': 0
-                }
-        else:
-            query_filter['project'] = {'$in': current_user.projects}
     
     # استعلامات aggregate للسرعة
     pipeline = [
