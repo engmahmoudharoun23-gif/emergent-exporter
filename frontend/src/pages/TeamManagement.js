@@ -86,9 +86,12 @@ function TeamManagement({ user, onLogout }) {
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <h2 className="text-3xl font-bold text-gray-900">فريق العمل</h2>
-          <button onClick={() => setShowAddMember(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
-            + إضافة عضو
-          </button>
+          {/* زر إضافة عضو - للمسؤول والمستوى الأول فقط */}
+          {user.can_create_subusers && (
+            <button onClick={() => setShowAddMember(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+              + إضافة عضو
+            </button>
+          )}
         </div>
 
         {/* Add Member Form */}
