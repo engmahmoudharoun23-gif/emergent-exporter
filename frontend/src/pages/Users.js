@@ -391,9 +391,12 @@ function Users({ user, onLogout }) {
                         <button onClick={() => handleToggleActive(u.id)} className="text-blue-600 hover:text-blue-900 ml-2">
                           {u.is_active ? 'تعطيل' : 'تفعيل'}
                         </button>
-                        <button onClick={() => handleDeleteUser(u.id)} className="text-red-600 hover:text-red-900">
-                          حذف
-                        </button>
+                        {/* إظهار زر الحذف فقط للـ Admin و Level 2 (can_create_subusers = true) */}
+                        {(user.role === 'admin' || user.can_create_subusers) && (
+                          <button onClick={() => handleDeleteUser(u.id)} className="text-red-600 hover:text-red-900">
+                            حذف
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))
