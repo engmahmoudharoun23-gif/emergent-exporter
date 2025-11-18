@@ -631,13 +631,17 @@ async def get_reports(
 ):
     query = {"is_deleted": False}
     
-    # فلترة حسب صلاحيات المشاريع (إلا إذا كان admin بدون مشاريع محددة)
-    if current_user.role != "admin" or len(current_user.projects) > 0:
+    # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
+    if current_user.role != "admin":
+        # جلب جميع معرفات المستخدمين الفرعيين + المستخدم نفسه
+        allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+        query["created_by"] = {"$in": allowed_user_ids}
+        
+        # فلترة حسب صلاحيات المشاريع إذا كانت محددة
         if len(current_user.projects) > 0:
             query["project"] = {"$in": current_user.projects}
-    
-    # فلترة حسب صلاحيات المحافظات (إلا إذا كان admin بدون محافظات محددة)
-    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        
+        # فلترة حسب صلاحيات المحافظات إذا كانت محددة
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
     
