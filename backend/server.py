@@ -1046,6 +1046,50 @@ async def bulk_delete_reports(
 # ============= EXPORT =============
 
 
+@api_router.get("/dashboard-stats")
+async def get_dashboard_stats(
+    current_user: User = Depends(get_current_user)
+):
+    """الحصول على إحصائيات لوحة التحكم"""
+    query = {"is_deleted": False}
+    
+    # تصفية حسب صلاحيات المستخدم
+    if current_user.role != "admin":
+        if current_user.projects:
+            query["project"] = {"$in": current_user.projects}
+        if current_user.governorates:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    # إحصائيات عامة
+    total_reports = await db.reports.count_documents(query)
+    
+    # إحصائيات حسب النوع والحالة
+    fixed_asphalt = await db.reports.count_documents({
+        **query,
+        "report_type": "أسفلت",
+        "status": "تم الإصلاح"
+    })
+    
+    fixed_dirt = await db.reports.count_documents({
+        **query,
+        "report_type": "ترابي",
+        "status": "تم الإصلاح"
+    })
+    
+    fixed_tiles = await db.reports.count_documents({
+        **query,
+        "report_type": "بلاط",
+        "status": "تم الإصلاح"
+    })
+    
+    return {
+        "total_reports": total_reports,
+        "fixed_asphalt": fixed_asphalt,
+        "fixed_dirt": fixed_dirt,
+        "fixed_tiles": fixed_tiles
+    }
+
+
 @api_router.get("/reports/stats")
 async def get_reports_stats(
     project: Optional[str] = Query(None),
