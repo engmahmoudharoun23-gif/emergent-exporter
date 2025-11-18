@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://aqua-manager-6.preview.emergentagent.com/
+https://report-hierarchy.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 

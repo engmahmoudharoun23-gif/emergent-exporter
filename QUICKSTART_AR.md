@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://aqua-manager-6.preview.emergentagent.com/
+**الموقع المنشور:** https://report-hierarchy.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
