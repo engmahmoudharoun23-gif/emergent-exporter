@@ -226,7 +226,6 @@ function ReportForm({ user, onLogout }) {
                   <option value="شركة الشرهان">شركة الشرهان</option>
                   <option value="شركة جيتكو">شركة جيتكو</option>
                   <option value="شركة الموسي">شركة الموسي</option>
-                  <option value="شركة الموسي(23)">شركة الموسي(23)</option>
                 </select>
               </div>
               
