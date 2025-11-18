@@ -18,6 +18,9 @@ function Reports({ user, onLogout }) {
     report_type: '', 
     status: ''
   });
+  // حقول التاريخ منفصلة للتصدير فقط
+  const [exportDateFrom, setExportDateFrom] = useState('');
+  const [exportDateTo, setExportDateTo] = useState('');
   const [showImagesModal, setShowImagesModal] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
   const [selectedReports, setSelectedReports] = useState([]);
