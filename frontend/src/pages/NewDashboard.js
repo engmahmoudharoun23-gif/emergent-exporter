@@ -198,17 +198,25 @@ function NewDashboard({ user, onLogout }) {
   }
 
   // تحضير بيانات الرسوم البيانية
-  const chartData = [
-    { name: 'المشروع الغربي', total: projectsStats.west.total, fixed: projectsStats.west.fixed, asphaltRemaining: projectsStats.west.asphaltRemaining },
-    { name: 'المشروع الشمالي', total: projectsStats.north.total, fixed: projectsStats.north.fixed, asphaltRemaining: projectsStats.north.asphaltRemaining },
-    { name: 'المشروع الجنوبي', total: projectsStats.south.total, fixed: projectsStats.south.fixed, asphaltRemaining: projectsStats.south.asphaltRemaining }
-  ];
-
-  const pieData = [
-    { name: 'المشروع الغربي', value: projectsStats.west.total },
-    { name: 'المشروع الشمالي', value: projectsStats.north.total },
-    { name: 'المشروع الجنوبي', value: projectsStats.south.total }
-  ];
+  // Admin يرى جميع المشاريع، باقي المستخدمين يرون مشاريعهم فقط
+  const getProjectChartData = () => {
+    const allData = [
+      { name: 'المشروع الغربي', total: projectsStats.west.total, fixed: projectsStats.west.fixed, asphaltRemaining: projectsStats.west.asphaltRemaining, key: PROJECT_NAMES.west },
+      { name: 'المشروع الشمالي', total: projectsStats.north.total, fixed: projectsStats.north.fixed, asphaltRemaining: projectsStats.north.asphaltRemaining, key: PROJECT_NAMES.north },
+      { name: 'المشروع الجنوبي', total: projectsStats.south.total, fixed: projectsStats.south.fixed, asphaltRemaining: projectsStats.south.asphaltRemaining, key: PROJECT_NAMES.south }
+    ];
+    
+    // إذا كان المستخدم لديه مشاريع محددة، عرض تلك المشاريع فقط
+    if (user.projects && user.projects.length > 0) {
+      return allData.filter(item => user.projects.includes(item.key));
+    }
+    
+    // Admin يرى كل شيء
+    return allData;
+  };
+  
+  const chartData = getProjectChartData();
+  const pieData = chartData.map(item => ({ name: item.name, value: item.total }));
 
   // حساب مؤشرات الأداء KPIs
   const totalReports = projectsStats.west.total + projectsStats.north.total + projectsStats.south.total;
