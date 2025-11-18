@@ -502,6 +502,21 @@ test_plan:
         agent: "main"
         comment: "User management already has robust features: 1) Toggle active/inactive status via PUT /api/users/{user_id}/toggle-active, 2) Bulk delete all users, 3) Edit username and all user fields, 4) Role-based visibility and permissions. All features already implemented and working."
 
+  - task: "New Improvements (Arabic Review Request)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented new improvements as requested in Arabic review: 1) User deletion permissions based on can_create_subusers field, 2) Removed date filters from reports search, 3) Dashboard charts filtering by user level, 4) Profile update improvements for name and password changes."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: All new improvements working perfectly. 14/14 tests passed (100% success rate). 1) can_create_subusers field correctly returned in login responses for all user levels (Admin=true, Midahat Level 2=true, Mohamed Shawqi Level 3=false, Amr Tawfik Level 3=false), 2) Reports endpoint works without date parameters (82 reports retrieved, search with other params works), 3) Dashboard stats correctly filtered by user hierarchy (Admin=82, Midahat=82, Mohamed Shawqi=82, Amr Tawfik=0), 4) Profile update works for both name-only and password updates via JSON format. All improvements are production-ready."
+
 agent_communication:
   - agent: "main"
     message: "Completed Phase 1 implementation: Removed registration from login, made report_date optional, removed 2MB image limit, and added watermark logos. Ready for backend testing."
