@@ -1102,8 +1102,8 @@ async def get_reports_stats(
 ):
     """الحصول على إحصائيات البلاغات بسرعة"""
     
-    # بناء الفلتر
-    query_filter = {}
+    # بناء الفلتر - يجب تضمين البلاغات غير المحذوفة فقط
+    query_filter = {"is_deleted": False}
     
     # تصفية حسب المشروع
     if project:
