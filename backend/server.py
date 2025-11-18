@@ -1515,13 +1515,17 @@ async def export_reports_pdf(
     
     query = {"is_deleted": False}
     
-    # فلترة حسب صلاحيات المشاريع
-    if current_user.role != "admin" or len(current_user.projects) > 0:
+    # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
+    if current_user.role != "admin":
+        # جلب جميع معرفات المستخدمين الفرعيين + المستخدم نفسه
+        allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+        query["created_by"] = {"$in": allowed_user_ids}
+        
+        # تصفية حسب صلاحيات المشاريع إذا كانت محددة
         if len(current_user.projects) > 0:
             query["project"] = {"$in": current_user.projects}
-    
-    # فلترة حسب صلاحيات المحافظات
-    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        
+        # تصفية حسب صلاحيات المحافظات إذا كانت محددة
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
     
