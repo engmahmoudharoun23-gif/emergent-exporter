@@ -118,11 +118,16 @@ function ReportForm({ user, onLogout }) {
           maxBodyLength: Infinity
         });
       } else {
-        // فحص البلاغات المتكررة قبل الإضافة
+        // فحص البلاغات المتكررة قبل الإضافة - مع فحص جميع البيانات
         try {
-          const checkResponse = await axios.get(`${API}/reports/check-duplicate?report_number=${formData.report_number}&project=${formData.project}`);
+          const checkUrl = `${API}/reports/check-duplicate?report_number=${formData.report_number}&project=${formData.project}&license_number=${formData.license_number}&report_type=${formData.report_type}`;
+          const checkResponse = await axios.get(checkUrl);
+          
           if (checkResponse.data.exists) {
-            if (!window.confirm(`⚠️ تنبيه: يوجد بلاغ بالرقم "${formData.report_number}" في نفس المشروع.\n\nهل تريد المتابعة بإضافة البلاغ؟`)) {
+            const dupInfo = checkResponse.data.duplicate_info;
+            const message = `⚠️ تحذير: رقم البلاغ موجود مسبقاً!\n\nرقم البلاغ: ${dupInfo.report_number}\nالمحافظة: ${dupInfo.governorate}\nالحالة: ${dupInfo.status}\n\nجميع البيانات متطابقة (رقم البلاغ + رقم الرخصة + نوع البلاغ)\n\nهل تريد المتابعة بإضافة البلاغ؟`;
+            
+            if (!window.confirm(message)) {
               setLoading(false);
               return;
             }
