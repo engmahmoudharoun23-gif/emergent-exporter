@@ -297,22 +297,6 @@ function Reports({ user, onLogout }) {
               <option value="تم الإصلاح">تم الإصلاح</option>
               <option value="تم الإصلاح-ومتبقي الأسفلت">تم الإصلاح-ومتبقي الأسفلت</option>
             </select>
-            
-            <input 
-              type="date" 
-              value={filters.date_from} 
-              onChange={(e) => setFilters({...filters, date_from: e.target.value})} 
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
-              placeholder="من تاريخ" 
-            />
-            
-            <input 
-              type="date" 
-              value={filters.date_to} 
-              onChange={(e) => setFilters({...filters, date_to: e.target.value})} 
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
-              placeholder="إلى تاريخ" 
-            />
           </div>
           
           <div className="mt-4 flex gap-2 flex-wrap">
