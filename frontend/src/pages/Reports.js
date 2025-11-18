@@ -241,30 +241,11 @@ function Reports({ user, onLogout }) {
               </select>
             </div>
             
-            {/* فلتر التاريخ للمسؤول */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">📅 من تاريخ</label>
-                <input 
-                  type="date" 
-                  value={filters.date_from} 
-                  onChange={(e) => setFilters({...filters, date_from: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">📅 إلى تاريخ</label>
-                <input 
-                  type="date" 
-                  value={filters.date_to} 
-                  onChange={(e) => setFilters({...filters, date_to: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              
+            {/* زر البحث */}
+            <div className="flex justify-end mt-4">
               <button 
                 onClick={handleSearch}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center justify-center mt-6"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center justify-center"
               >
                 <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
