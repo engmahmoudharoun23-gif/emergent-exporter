@@ -993,16 +993,35 @@ async def get_permanently_deleted_reports(current_user: User = Depends(get_curre
 @api_router.get("/reports/check-duplicate")
 async def check_duplicate_report(
     report_number: str = Query(...),
-    project: str = Query(...),
+    project: str = Query(None),
+    license_number: str = Query(None),
+    report_type: str = Query(None),
     current_user: User = Depends(get_current_user)
 ):
-    """فحص وجود بلاغ مكرر"""
-    existing = await db.reports.find_one({
+    """فحص وجود بلاغ مكرر - يفحص رقم البلاغ + المشروع + رقم الرخصة + نوع البلاغ"""
+    query = {
         "report_number": report_number,
-        "project": project
-    })
+        "is_deleted": False
+    }
     
-    return {"exists": existing is not None}
+    # إضافة فلاتر إضافية إذا كانت موجودة
+    if project:
+        query["project"] = project
+    if license_number:
+        query["license_number"] = license_number
+    if report_type:
+        query["report_type"] = report_type
+    
+    existing = await db.reports.find_one(query)
+    
+    return {
+        "exists": existing is not None,
+        "duplicate_info": {
+            "report_number": existing.get("report_number") if existing else None,
+            "governorate": existing.get("governorate") if existing else None,
+            "status": existing.get("status") if existing else None
+        } if existing else None
+    }
 
 
 @api_router.post("/reports/bulk-delete")
