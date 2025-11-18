@@ -1230,10 +1230,16 @@ async def get_dashboard_stats(
     """الحصول على إحصائيات لوحة التحكم"""
     query = {"is_deleted": False}
     
-    # تصفية حسب صلاحيات المستخدم
+    # التصفية الهرمية: عرض إحصائيات تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
+        # جلب جميع معرفات المستخدمين الفرعيين + المستخدم نفسه
+        allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+        query["created_by"] = {"$in": allowed_user_ids}
+        
+        # تصفية حسب صلاحيات المشاريع إذا كانت محددة
         if current_user.projects:
             query["project"] = {"$in": current_user.projects}
+        # تصفية حسب صلاحيات المحافظات إذا كانت محددة
         if current_user.governorates:
             query["governorate"] = {"$in": current_user.governorates}
     
