@@ -141,37 +141,62 @@ function Reports({ user, onLogout }) {
           {/* للمستخدمين: بحث مبسط - خانة واحدة */}
           {user.role !== 'admin' && user.projects && user.projects.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div className="mb-4">
                 <input 
                   type="text" 
                   placeholder="🔍 ابحث برقم البلاغ أو رقم الرخصة" 
                   value={filters.search} 
                   onChange={(e) => setFilters({...filters, search: e.target.value})}
                   onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                  className="px-4 py-3 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium" 
+                  className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium" 
                 />
-                
-                <select 
-                  value={filters.governorate} 
-                  onChange={(e) => setFilters({...filters, governorate: e.target.value})} 
-                  className="px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg"
-                >
-                  <option value="">جميع المحافظات</option>
-                  {user.governorates && user.governorates.map(gov => (
-                    <option key={gov} value={gov}>{gov}</option>
-                  ))}
-                </select>
-                
-                <select 
-                  value={filters.status} 
-                  onChange={(e) => setFilters({...filters, status: e.target.value})} 
-                  className="px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg"
-                >
-                  <option value="">جميع الحالات</option>
-                  <option value="تم الإصلاح">تم الإصلاح</option>
-                  <option value="بانتظار الأسفلت">بانتظار الأسفلت</option>
-                  <option value="لم يتم الإصلاح">لم يتم الإصلاح</option>
-                </select>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">المحافظة</label>
+                  <select 
+                    value={filters.governorate} 
+                    onChange={(e) => setFilters({...filters, governorate: e.target.value})} 
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">جميع المحافظات</option>
+                    {user.governorates && user.governorates.map(gov => (
+                      <option key={gov} value={gov}>{gov}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">نوع البلاغ</label>
+                  <select value={filters.report_type} onChange={(e) => setFilters({...filters, report_type: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">جميع الأنواع</option>
+                    <option value="ترابي">ترابي</option>
+                    <option value="بلاط">بلاط</option>
+                    <option value="أسفلت">أسفلت</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">الحالة</label>
+                  <select 
+                    value={filters.status} 
+                    onChange={(e) => setFilters({...filters, status: e.target.value})} 
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">جميع الحالات</option>
+                    <option value="تم الإصلاح">تم الإصلاح</option>
+                    <option value="بانتظار الأسفلت">بانتظار الأسفلت</option>
+                    <option value="لم يتم الإصلاح">لم يتم الإصلاح</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">📅 من تاريخ</label>
+                  <input 
+                    type="date" 
+                    value={filters.date_from} 
+                    onChange={(e) => setFilters({...filters, date_from: e.target.value})}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
               </div>
               
               {/* فلتر التاريخ */}
