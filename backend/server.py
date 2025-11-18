@@ -637,6 +637,10 @@ async def get_reports(
     
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
+    # Debug logging
+    import logging
+    logging.info(f"Reports query: {query}, Count: {len(reports)}")
+    
     for report in reports:
         if isinstance(report.get('report_date'), str):
             report['report_date'] = datetime.fromisoformat(report['report_date'])
