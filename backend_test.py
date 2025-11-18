@@ -2730,9 +2730,18 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
-            # NEW FEATURES TESTING (Current Focus)
+            # NEW IMPROVEMENTS TESTS (Arabic Review Request - Current Focus)
             print("\n" + "="*60)
-            print("🆕 TESTING NEW USER MANAGEMENT FEATURES")
+            print("🆕 TESTING NEW IMPROVEMENTS (Arabic Review Request)")
+            print("="*60)
+            self.test_can_create_subusers_field_in_login()
+            self.test_reports_without_date_filters()
+            self.test_dashboard_stats_by_user_level()
+            self.test_profile_update_comprehensive()
+            
+            # Previous Features Testing
+            print("\n" + "="*60)
+            print("🔧 TESTING USER MANAGEMENT FEATURES")
             print("="*60)
             self.test_user_creation_with_created_by()
             self.test_users_list_filtering_admin()
@@ -2775,7 +2784,7 @@ class WFMBackendTester:
             self.test_backward_compatibility()
             self.test_dashboard_performance()
             
-            # Bulk Delete Tests (Current Focus)
+            # Bulk Delete Tests
             print("\n" + "="*60)
             print("🗑️  TESTING BULK DELETE REPORTS FEATURE")
             print("="*60)
