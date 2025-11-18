@@ -138,7 +138,7 @@ function Reports({ user, onLogout }) {
             البحث والفلترة
           </h3>
           
-          {/* للمستخدمين: بحث مبسط - خانة واحدة */}
+          {/* للمستخدمين: بحث مبسط مع الفلاتر */}
           {user.role !== 'admin' && user.projects && user.projects.length > 0 ? (
             <>
               <div className="mb-4">
