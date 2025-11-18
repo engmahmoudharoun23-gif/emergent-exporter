@@ -277,6 +277,39 @@ async def get_current_admin_user(current_user: User = Depends(get_current_user))
     return current_user
 
 
+async def get_all_subordinate_user_ids(user_id: str, include_self: bool = True) -> List[str]:
+    """
+    الحصول على جميع المستخدمين الفرعيين بشكل هرمي
+    
+    Args:
+        user_id: معرف المستخدم
+        include_self: هل نضيف المستخدم نفسه في القائمة
+    
+    Returns:
+        قائمة بمعرفات جميع المستخدمين الفرعيين
+    """
+    user_ids = [user_id] if include_self else []
+    
+    # جلب المستخدمين الذين تم إنشاؤهم بواسطة هذا المستخدم
+    direct_subordinates = await db.users.find(
+        {"created_by": user_id},
+        {"_id": 0, "id": 1}
+    ).to_list(1000)
+    
+    # إضافة المستخدمين المباشرين
+    for sub in direct_subordinates:
+        sub_id = sub['id']
+        if sub_id not in user_ids:
+            user_ids.append(sub_id)
+            # البحث بشكل تكراري عن المستخدمين الفرعيين للمستخدمين الفرعيين
+            nested_ids = await get_all_subordinate_user_ids(sub_id, include_self=False)
+            for nested_id in nested_ids:
+                if nested_id not in user_ids:
+                    user_ids.append(nested_id)
+    
+    return user_ids
+
+
 # ============= AUTH ROUTES =============
 
 @api_router.post("/auth/register", response_model=UserResponse)
