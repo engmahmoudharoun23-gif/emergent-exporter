@@ -633,7 +633,7 @@ async def get_reports(
         if date_to:
             date_query["$lte"] = date_to
         if date_query:
-            query["report_date"] = date_query
+            query["created_at"] = date_query
     
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
@@ -1266,7 +1266,7 @@ async def export_reports_excel(
         if date_to:
             date_query["$lte"] = date_to
         if date_query:
-            query["report_date"] = date_query
+            query["created_at"] = date_query
     
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
