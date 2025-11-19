@@ -316,7 +316,7 @@ function Reports({ user, onLogout }) {
             {/* أزرار البحث وإعادة التعيين */}
             <div className="flex justify-end gap-3 mt-4">
               <button 
-                onClick={handleSearch}
+                onClick={fetchReports}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center justify-center"
               >
                 <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
