@@ -310,6 +310,46 @@ async def get_all_subordinate_user_ids(user_id: str, include_self: bool = True) 
     return user_ids
 
 
+# ربط المشاريع بالمحافظات (من الفرونت إند)
+PROJECT_GOVERNORATES = {
+    'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط': [
+        'الدوادمي', 'عفيف', 'شقراء', 'مرات', 'القصب', 'المزاحمية', 'ضرماء', 'القويعية', 'الرين'
+    ],
+    'مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط': [
+        'الزلفي', 'المجمعة', 'الغاط', 'رماح', 'ثادق', 'حريملاء'
+    ],
+    'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط': [
+        'وادي الدواسر', 'السليل', 'الأفلاج', 'الحريق', 'حوطة بني تميم', 'الخرج', 'الحوطة'
+    ]
+}
+
+
+def get_total_governorates_count_for_projects(projects: List[str]) -> int:
+    """
+    حساب إجمالي عدد المحافظات في المشاريع المحددة
+    
+    Args:
+        projects: قائمة المشاريع
+    
+    Returns:
+        إجمالي عدد المحافظات (بدون تكرار)
+    """
+    if not projects or len(projects) == 0:
+        # إذا لم يتم تحديد مشاريع، إرجاع جميع المحافظات
+        all_govs = []
+        for govs in PROJECT_GOVERNORATES.values():
+            all_govs.extend(govs)
+        return len(set(all_govs))
+    
+    # جمع المحافظات من المشاريع المحددة
+    governorates = []
+    for project in projects:
+        if project in PROJECT_GOVERNORATES:
+            governorates.extend(PROJECT_GOVERNORATES[project])
+    
+    return len(set(governorates))  # إزالة التكرار
+
+
 # ============= AUTH ROUTES =============
 
 @api_router.post("/auth/register", response_model=UserResponse)
