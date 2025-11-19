@@ -34,15 +34,6 @@ function Reports({ user, onLogout }) {
     fetchReports();
   }, []);
 
-  // البحث التلقائي عند تغيير حقول البحث
-  useEffect(() => {
-    const delaySearch = setTimeout(() => {
-      fetchReports();
-    }, 500); // تأخير 500ms لتجنب الطلبات الكثيرة
-    
-    return () => clearTimeout(delaySearch);
-  }, [filters.search, filters.license_number]);
-
   const fetchReports = async () => {
     setLoading(true);
     try {
@@ -59,6 +50,25 @@ function Reports({ user, onLogout }) {
 
   const handleSearch = () => {
     fetchReports();
+  };
+
+  // دالة للبحث الفوري عند الكتابة
+  const handleQuickSearch = (field, value) => {
+    setFilters({...filters, [field]: value});
+    
+    // إذا كان الحقل فارغ، جلب جميع البلاغات فوراً
+    if (!value) {
+      const newFilters = {...filters, [field]: ''};
+      const params = new URLSearchParams();
+      Object.entries(newFilters).forEach(([key, val]) => { if (val) params.append(key, val); });
+      axios.get(`${API}/reports?${params}`).then(response => setReports(response.data));
+    } else {
+      // البحث مباشرة
+      const newFilters = {...filters, [field]: value};
+      const params = new URLSearchParams();
+      Object.entries(newFilters).forEach(([key, val]) => { if (val) params.append(key, val); });
+      axios.get(`${API}/reports?${params}`).then(response => setReports(response.data));
+    }
   };
 
   const handleDelete = async (id) => {
