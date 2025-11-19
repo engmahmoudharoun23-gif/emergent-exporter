@@ -1621,6 +1621,116 @@ async def delete_team_member(member_id: str, current_user: User = Depends(get_cu
     return {"message": "تم حذف العضو بنجاح"}
 
 
+# ============= CONTRACTORS ROUTES =============
+
+@api_router.get("/contractors", response_model=List[ContractorResponse])
+async def get_contractors(
+    project: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    """جلب قائمة المقاولين، مع إمكانية الفلترة حسب المشروع"""
+    query = {}
+    
+    # فلترة حسب المشروع إذا تم تحديده
+    if project:
+        query["project"] = project
+    
+    contractors = await db.contractors.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    # تحويل التواريخ
+    for contractor in contractors:
+        if isinstance(contractor.get('created_at'), str):
+            contractor['created_at'] = datetime.fromisoformat(contractor['created_at'])
+    
+    return [ContractorResponse(**contractor) for contractor in contractors]
+
+
+@api_router.post("/contractors", response_model=ContractorResponse)
+async def create_contractor(
+    contractor_data: ContractorCreate,
+    current_user: User = Depends(get_current_user)
+):
+    """إضافة مقاول جديد"""
+    # التحقق من عدم وجود مقاول بنفس الاسم في نفس المشروع
+    existing = await db.contractors.find_one({
+        "name": contractor_data.name,
+        "project": contractor_data.project
+    })
+    
+    if existing:
+        raise HTTPException(
+            status_code=400, 
+            detail="يوجد مقاول بنفس الاسم في هذا المشروع"
+        )
+    
+    contractor = Contractor(
+        **contractor_data.model_dump(),
+        created_by=current_user.id
+    )
+    
+    doc = contractor.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.contractors.insert_one(doc)
+    
+    return ContractorResponse(**contractor.model_dump())
+
+
+@api_router.put("/contractors/{contractor_id}", response_model=ContractorResponse)
+async def update_contractor(
+    contractor_id: str,
+    contractor_data: ContractorCreate,
+    current_user: User = Depends(get_current_user)
+):
+    """تعديل بيانات مقاول"""
+    contractor = await db.contractors.find_one({"id": contractor_id}, {"_id": 0})
+    
+    if not contractor:
+        raise HTTPException(status_code=404, detail="المقاول غير موجود")
+    
+    # التحقق من عدم تكرار الاسم في نفس المشروع (باستثناء المقاول الحالي)
+    existing = await db.contractors.find_one({
+        "name": contractor_data.name,
+        "project": contractor_data.project,
+        "id": {"$ne": contractor_id}
+    })
+    
+    if existing:
+        raise HTTPException(
+            status_code=400,
+            detail="يوجد مقاول آخر بنفس الاسم في هذا المشروع"
+        )
+    
+    update_data = contractor_data.model_dump()
+    
+    await db.contractors.update_one(
+        {"id": contractor_id},
+        {"$set": update_data}
+    )
+    
+    # جلب البيانات المحدثة
+    updated_contractor = await db.contractors.find_one({"id": contractor_id}, {"_id": 0})
+    
+    if isinstance(updated_contractor.get('created_at'), str):
+        updated_contractor['created_at'] = datetime.fromisoformat(updated_contractor['created_at'])
+    
+    return ContractorResponse(**updated_contractor)
+
+
+@api_router.delete("/contractors/{contractor_id}")
+async def delete_contractor(
+    contractor_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """حذف مقاول"""
+    result = await db.contractors.delete_one({"id": contractor_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="المقاول غير موجود")
+    
+    return {"message": "تم حذف المقاول بنجاح"}
+
+
 @api_router.get("/reports/export/pdf")
 async def export_reports_pdf(
     search: Optional[str] = Query(None),
