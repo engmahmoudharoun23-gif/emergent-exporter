@@ -477,11 +477,21 @@ async def update_user(
     username: Optional[str] = None,
     full_name: Optional[str] = None,
     title: Optional[str] = None,
+    password: Optional[str] = None,
     current_user: User = Depends(get_current_user)
 ):
     """تحديث معلومات المستخدم"""
-    # السماح للمسؤول أو المستخدم نفسه بالتحديث
-    if current_user.role != "admin" and current_user.id != user_id:
+    # السماح للمسؤول أو المستوى 2 أو المستخدم نفسه بالتحديث
+    user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # التحقق من الصلاحيات
+    is_admin_or_level2 = current_user.role == "admin" or current_user.can_create_subusers
+    is_own_user = current_user.id == user_id
+    is_creator = user_doc.get('created_by') == current_user.id
+    
+    if not (is_admin_or_level2 or is_own_user or is_creator):
         raise HTTPException(status_code=403, detail="Not authorized")
     
     user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
