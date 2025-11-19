@@ -242,14 +242,46 @@ function ReportForm({ user, onLogout }) {
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">اسم المقاول *</label>
-                <select required value={formData.contractor} onChange={(e) => setFormData({...formData, contractor: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <label className="block text-sm font-medium text-gray-700">اسم المقاول *</label>
+                  <button
+                    type="button"
+                    onClick={() => window.open('/contractors', '_blank')}
+                    style={{
+                      backgroundColor: '#10b981',
+                      color: 'white',
+                      padding: '4px 12px',
+                      borderRadius: '6px',
+                      fontSize: '12px',
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    ➕ إضافة مقاول
+                  </button>
+                </div>
+                <select 
+                  required 
+                  value={formData.contractor} 
+                  onChange={(e) => setFormData({...formData, contractor: e.target.value})} 
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
                   <option value="">اختر المقاول</option>
-                  <option value="دار السمار للمقاولات">دار السمار للمقاولات</option>
-                  <option value="شركة الشرهان">شركة الشرهان</option>
-                  <option value="شركة جيتكو">شركة جيتكو</option>
-                  <option value="شركة الموسي">شركة الموسي</option>
+                  {contractors.length === 0 ? (
+                    <option value="" disabled>لا توجد مقاولين في هذا المشروع</option>
+                  ) : (
+                    contractors.map(contractor => (
+                      <option key={contractor.id} value={contractor.name}>
+                        {contractor.name}
+                      </option>
+                    ))
+                  )}
                 </select>
+                {contractors.length === 0 && (
+                  <p className="text-xs text-orange-600 mt-1">
+                    ⚠️ لم يتم إضافة مقاولين لهذا المشروع بعد. اضغط "➕ إضافة مقاول" للإضافة.
+                  </p>
+                )}
               </div>
               
               <div>
