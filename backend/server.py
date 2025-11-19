@@ -494,10 +494,6 @@ async def update_user(
     if not (is_admin_or_level2 or is_own_user or is_creator):
         raise HTTPException(status_code=403, detail="Not authorized")
     
-    user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
-    if not user_doc:
-        raise HTTPException(status_code=404, detail="User not found")
-    
     update_data = {}
     if username is not None:
         # التحقق من عدم وجود اسم مستخدم مكرر
@@ -511,6 +507,12 @@ async def update_user(
     
     if title is not None:
         update_data["title"] = title
+    
+    if password is not None:
+        # تحديث الباسورد
+        from passlib.context import CryptContext
+        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+        update_data["hashed_password"] = pwd_context.hash(password)
     
     if update_data:
         await db.users.update_one({"id": user_id}, {"$set": update_data})
