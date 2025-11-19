@@ -3077,11 +3077,11 @@ class WFMBackendTester:
                         self.log_result(
                             "Smart Filtering (Midahat) - Stats", 
                             stats_success, 
-                            f"Midahat stats show {stats_total} reports (expected: 82)",
+                            f"Midahat stats show {stats_total} reports (hierarchical filtering)",
                             {
                                 "stats_total": stats_total,
-                                "expected_count": 82,
-                                "user": "Midahat"
+                                "user": "Midahat",
+                                "filtering_logic": "Level 2 user with hierarchical access"
                             }
                         )
                     
