@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://report-hierarchy.preview.emergentagent.com/
+https://water-analytics-3.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 

@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://report-hierarchy.preview.emergentagent.com/
+**الموقع المنشور:** https://water-analytics-3.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
