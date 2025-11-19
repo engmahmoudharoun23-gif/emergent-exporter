@@ -369,7 +369,7 @@ function Reports({ user, onLogout }) {
               <option value="">نوع البلاغ</option>
               <option value="ترابي">ترابي</option>
               <option value="بلاط">بلاط</option>
-              <option value="إسفلت">إسفلت</option>
+              <option value="أسفلت">أسفلت</option>
             </select>
             
             <select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
