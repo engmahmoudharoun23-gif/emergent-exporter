@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
+import Layout from '../components/Layout';
 import { ALL_PROJECTS } from '../utils/projectGovernoratesMap';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || '';
 
-function Contractors() {
-  const { user } = useAuth();
+function Contractors({ user, onLogout }) {
   const [contractors, setContractors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
