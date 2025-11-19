@@ -338,7 +338,7 @@ function Reports({ user, onLogout }) {
             </h3>
             
             <div className="flex items-center gap-3 flex-wrap">
-              {/* اختيار المحافظة */}
+              {/* اختيار المحافظة حسب الصلاحيات */}
               <div className="flex items-center gap-2">
                 <label className="text-sm font-medium text-gray-700">🏛️ المحافظة:</label>
                 <select 
@@ -349,21 +349,33 @@ function Reports({ user, onLogout }) {
                   }}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[150px]"
                 >
-                  <option value="">جميع المحافظات</option>
-                  <option value="الرياض">الرياض</option>
-                  <option value="مرات">مرات</option>
-                  <option value="مكة">مكة</option>
-                  <option value="المدينة">المدينة</option>
-                  <option value="الشرقية">الشرقية</option>
-                  <option value="عسير">عسير</option>
-                  <option value="تبوك">تبوك</option>
-                  <option value="القصيم">القصيم</option>
-                  <option value="حائل">حائل</option>
-                  <option value="الحدود الشمالية">الحدود الشمالية</option>
-                  <option value="جازان">جازان</option>
-                  <option value="نجران">نجران</option>
-                  <option value="الباحة">الباحة</option>
-                  <option value="الجوف">الجوف</option>
+                  <option value="">
+                    {user?.governorates && user.governorates.length > 0 ? 'جميع المحافظات المسموح بها' : 'جميع المحافظات'}
+                  </option>
+                  {/* إذا كان المستخدم لديه صلاحيات محددة، عرض تلك المحافظات فقط */}
+                  {user?.governorates && user.governorates.length > 0 ? (
+                    user.governorates.map((gov) => (
+                      <option key={gov} value={gov}>{gov}</option>
+                    ))
+                  ) : (
+                    // إذا لم يكن لديه صلاحيات محددة (admin أو جميع الصلاحيات)، عرض جميع المحافظات
+                    <>
+                      <option value="الرياض">الرياض</option>
+                      <option value="مرات">مرات</option>
+                      <option value="مكة">مكة</option>
+                      <option value="المدينة">المدينة</option>
+                      <option value="الشرقية">الشرقية</option>
+                      <option value="عسير">عسير</option>
+                      <option value="تبوك">تبوك</option>
+                      <option value="القصيم">القصيم</option>
+                      <option value="حائل">حائل</option>
+                      <option value="الحدود الشمالية">الحدود الشمالية</option>
+                      <option value="جازان">جازان</option>
+                      <option value="نجران">نجران</option>
+                      <option value="الباحة">الباحة</option>
+                      <option value="الجوف">الجوف</option>
+                    </>
+                  )}
                 </select>
               </div>
               
