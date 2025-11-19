@@ -701,11 +701,16 @@ async def get_reports(
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
             
-            # إذا كان لديه محافظات محددة (ليس جميع المحافظات)
-            # عرض فقط بلاغاته + المستخدمين الفرعيين
-            if len(current_user.governorates) < 9:  # أقل من 9 محافظات = محدود
+            # حساب إجمالي عدد المحافظات في مشاريع المستخدم
+            total_govs = get_total_governorates_count_for_projects(current_user.projects)
+            
+            # إذا كان لديه جميع المحافظات أو معظمها (85% أو أكثر)
+            # لا نطبق فلتر created_by حتى يرى جميع البلاغات في محافظاته
+            if len(current_user.governorates) < (total_govs * 0.85):
+                # لديه محافظات محددة محدودة = عرض فقط بلاغاته + المستخدمين الفرعيين
                 allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
                 query["created_by"] = {"$in": allowed_user_ids}
+            # else: لديه جميع المحافظات أو معظمها = لا نطبق فلتر created_by
         else:
             # لديه صلاحية جميع المحافظات (قائمة فارغة) = لا نحدد المنشئ
             # سيرى جميع البلاغات في مشاريعه
