@@ -341,21 +341,6 @@ function Reports({ user, onLogout }) {
             </>
           )}
           
-          {/* زر البحث للمستخدمين */}
-          {user.role !== 'admin' && user.projects && user.projects.length > 0 && (
-            <div className="mt-4">
-              <button 
-                onClick={handleSearch}
-                className="w-full md:w-auto bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-3 rounded-lg font-bold text-lg transition-all shadow-lg hover:shadow-xl flex items-center justify-center"
-              >
-                <svg className="w-6 h-6 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                🔍 بحث
-              </button>
-            </div>
-          )}
-          
           <div className="hidden grid-cols-1 md:grid-cols-3 gap-4">
             <select value={filters.governorate} onChange={(e) => setFilters({...filters, governorate: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="">اختر المحافظة</option>
