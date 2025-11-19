@@ -303,7 +303,16 @@ function Users({ user, onLogout }) {
                   onChange={(e) => setFormData({...formData, title: e.target.value})} 
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
                 />
+                <input 
+                  type="password" 
+                  placeholder="كلمة المرور الجديدة (اختياري)" 
+                  value={formData.password} 
+                  onChange={(e) => setFormData({...formData, password: e.target.value})} 
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
               </div>
+              
+              <p className="text-sm text-gray-600">💡 اترك حقل كلمة المرور فارغاً إذا كنت لا تريد تغييرها</p>
               
               <div className="flex gap-2">
                 <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
