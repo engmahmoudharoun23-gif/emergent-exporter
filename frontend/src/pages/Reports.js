@@ -34,6 +34,15 @@ function Reports({ user, onLogout }) {
     fetchReports();
   }, []);
 
+  // البحث التلقائي عند تغيير حقول البحث
+  useEffect(() => {
+    const delaySearch = setTimeout(() => {
+      fetchReports();
+    }, 500); // تأخير 500ms لتجنب الطلبات الكثيرة
+    
+    return () => clearTimeout(delaySearch);
+  }, [filters.search, filters.license_number]);
+
   const fetchReports = async () => {
     setLoading(true);
     try {
