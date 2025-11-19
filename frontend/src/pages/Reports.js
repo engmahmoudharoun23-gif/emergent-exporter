@@ -106,7 +106,7 @@ function Reports({ user, onLogout }) {
   };
 
 
-  // البحث عن عدد البلاغات للتصدير
+  // البحث عن عدد البلاغات للتصدير وعرضها في الجدول
   const handleSearchExportCount = async () => {
     try {
       const params = new URLSearchParams();
@@ -115,7 +115,12 @@ function Reports({ user, onLogout }) {
       if (exportFilters.date_to) params.append('date_to', exportFilters.date_to);
       
       const response = await axios.get(`${API}/reports?${params}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      
+      // تحديث عدد البلاغات
       setExportCount(response.data.length);
+      
+      // عرض البلاغات في الجدول
+      setReports(response.data);
     } catch (error) {
       console.error('Failed to get export count:', error);
       alert('حدث خطأ في البحث');
