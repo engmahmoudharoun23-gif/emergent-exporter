@@ -2720,6 +2720,473 @@ class WFMBackendTester:
                 f"Error testing profile update: {str(e)}"
             )
 
+    def test_smart_governorate_filtering_admin(self):
+        """Test admin user sees all 82 reports"""
+        print("\n=== Testing Smart Governorate Filtering - Admin User ===")
+        
+        if not self.auth_token:
+            self.log_result("Smart Filtering (Admin)", False, "No authentication token available")
+            return
+        
+        try:
+            # Test GET /api/reports
+            response = self.session.get(f"{API_BASE}/reports")
+            
+            if response.status_code == 200:
+                reports = response.json()
+                reports_count = len(reports) if isinstance(reports, list) else 0
+                
+                # Admin should see all 82 reports
+                success = reports_count == 82
+                
+                self.log_result(
+                    "Smart Filtering (Admin) - Reports", 
+                    success, 
+                    f"Admin sees {reports_count} reports (expected: 82)",
+                    {
+                        "reports_count": reports_count,
+                        "expected_count": 82,
+                        "user": "admin"
+                    }
+                )
+                
+                # Test GET /api/reports/stats
+                stats_response = self.session.get(f"{API_BASE}/reports/stats")
+                if stats_response.status_code == 200:
+                    stats = stats_response.json()
+                    stats_total = stats.get('total', 0)
+                    
+                    stats_success = stats_total == 82
+                    
+                    self.log_result(
+                        "Smart Filtering (Admin) - Stats", 
+                        stats_success, 
+                        f"Admin stats show {stats_total} reports (expected: 82)",
+                        {
+                            "stats_total": stats_total,
+                            "expected_count": 82,
+                            "user": "admin"
+                        }
+                    )
+                
+                # Test GET /api/dashboard-stats
+                dashboard_response = self.session.get(f"{API_BASE}/dashboard-stats")
+                if dashboard_response.status_code == 200:
+                    dashboard = dashboard_response.json()
+                    dashboard_total = dashboard.get('total_reports', 0)
+                    
+                    dashboard_success = dashboard_total == 82
+                    
+                    self.log_result(
+                        "Smart Filtering (Admin) - Dashboard", 
+                        dashboard_success, 
+                        f"Admin dashboard shows {dashboard_total} reports (expected: 82)",
+                        {
+                            "dashboard_total": dashboard_total,
+                            "expected_count": 82,
+                            "user": "admin"
+                        }
+                    )
+                
+            else:
+                self.log_result(
+                    "Smart Filtering (Admin)", 
+                    False, 
+                    f"Failed to get reports: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Smart Filtering (Admin)", 
+                False, 
+                f"Error testing admin filtering: {str(e)}"
+            )
+
+    def test_smart_governorate_filtering_eng_mahmoud(self):
+        """Test Eng Mahmoud Haroun (محمود هارون) - should see all reports in Western project"""
+        print("\n=== Testing Smart Governorate Filtering - Eng Mahmoud Haroun ===")
+        
+        # Login as Eng Mahmoud Haroun
+        login_data = {
+            "username": "محمود هارون",
+            "password": "123456"
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                mahmoud_token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                # Store original token
+                original_token = self.auth_token
+                self.session.headers.update({'Authorization': f'Bearer {mahmoud_token}'})
+                
+                # Test GET /api/reports
+                reports_response = self.session.get(f"{API_BASE}/reports")
+                
+                if reports_response.status_code == 200:
+                    reports = reports_response.json()
+                    reports_count = len(reports) if isinstance(reports, list) else 0
+                    
+                    # Eng Mahmoud has 9 governorates (100% of Western project) - should see all reports in his governorates
+                    # Since he has ≥85% of governorates, he should see all reports in Western project
+                    success = reports_count > 0  # Should see reports, exact count depends on data
+                    
+                    self.log_result(
+                        "Smart Filtering (Eng Mahmoud) - Reports", 
+                        success, 
+                        f"Eng Mahmoud sees {reports_count} reports (has 9/9 governorates = 100%)",
+                        {
+                            "reports_count": reports_count,
+                            "user": "محمود هارون",
+                            "governorates_count": len(user_info.get('governorates', [])),
+                            "projects": user_info.get('projects', [])
+                        }
+                    )
+                    
+                    # Test GET /api/reports/stats
+                    stats_response = self.session.get(f"{API_BASE}/reports/stats")
+                    if stats_response.status_code == 200:
+                        stats = stats_response.json()
+                        stats_total = stats.get('total', 0)
+                        
+                        self.log_result(
+                            "Smart Filtering (Eng Mahmoud) - Stats", 
+                            stats_total > 0, 
+                            f"Eng Mahmoud stats show {stats_total} reports",
+                            {
+                                "stats_total": stats_total,
+                                "user": "محمود هارون"
+                            }
+                        )
+                    
+                    # Test GET /api/dashboard-stats
+                    dashboard_response = self.session.get(f"{API_BASE}/dashboard-stats")
+                    if dashboard_response.status_code == 200:
+                        dashboard = dashboard_response.json()
+                        dashboard_total = dashboard.get('total_reports', 0)
+                        
+                        self.log_result(
+                            "Smart Filtering (Eng Mahmoud) - Dashboard", 
+                            dashboard_total > 0, 
+                            f"Eng Mahmoud dashboard shows {dashboard_total} reports",
+                            {
+                                "dashboard_total": dashboard_total,
+                                "user": "محمود هارون"
+                            }
+                        )
+                
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Smart Filtering (Eng Mahmoud)", 
+                    False, 
+                    f"Failed to login as Eng Mahmoud: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            # Restore original token in case of error
+            if 'original_token' in locals():
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+            self.log_result(
+                "Smart Filtering (Eng Mahmoud)", 
+                False, 
+                f"Error testing Eng Mahmoud filtering: {str(e)}"
+            )
+
+    def test_smart_governorate_filtering_mohamed_shawqi(self):
+        """Test Mohamed Shawqi (محمد شوقي) - should see only his 82 reports"""
+        print("\n=== Testing Smart Governorate Filtering - Mohamed Shawqi ===")
+        
+        # Login as Mohamed Shawqi
+        login_data = {
+            "username": "محمد شوقي",
+            "password": "123456"
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                shawqi_token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                # Store original token
+                original_token = self.auth_token
+                self.session.headers.update({'Authorization': f'Bearer {shawqi_token}'})
+                
+                # Test GET /api/reports
+                reports_response = self.session.get(f"{API_BASE}/reports")
+                
+                if reports_response.status_code == 200:
+                    reports = reports_response.json()
+                    reports_count = len(reports) if isinstance(reports, list) else 0
+                    
+                    # Mohamed Shawqi has 3 governorates (33% of total) - should see only his reports
+                    # Since he has <85% of governorates, he sees only his reports + subordinates
+                    success = reports_count == 82  # He created all 82 reports
+                    
+                    self.log_result(
+                        "Smart Filtering (Mohamed Shawqi) - Reports", 
+                        success, 
+                        f"Mohamed Shawqi sees {reports_count} reports (expected: 82, his own reports)",
+                        {
+                            "reports_count": reports_count,
+                            "expected_count": 82,
+                            "user": "محمد شوقي",
+                            "governorates_count": len(user_info.get('governorates', [])),
+                            "projects": user_info.get('projects', [])
+                        }
+                    )
+                    
+                    # Test GET /api/reports/stats
+                    stats_response = self.session.get(f"{API_BASE}/reports/stats")
+                    if stats_response.status_code == 200:
+                        stats = stats_response.json()
+                        stats_total = stats.get('total', 0)
+                        
+                        stats_success = stats_total == 82
+                        
+                        self.log_result(
+                            "Smart Filtering (Mohamed Shawqi) - Stats", 
+                            stats_success, 
+                            f"Mohamed Shawqi stats show {stats_total} reports (expected: 82)",
+                            {
+                                "stats_total": stats_total,
+                                "expected_count": 82,
+                                "user": "محمد شوقي"
+                            }
+                        )
+                    
+                    # Test GET /api/dashboard-stats
+                    dashboard_response = self.session.get(f"{API_BASE}/dashboard-stats")
+                    if dashboard_response.status_code == 200:
+                        dashboard = dashboard_response.json()
+                        dashboard_total = dashboard.get('total_reports', 0)
+                        
+                        dashboard_success = dashboard_total == 82
+                        
+                        self.log_result(
+                            "Smart Filtering (Mohamed Shawqi) - Dashboard", 
+                            dashboard_success, 
+                            f"Mohamed Shawqi dashboard shows {dashboard_total} reports (expected: 82)",
+                            {
+                                "dashboard_total": dashboard_total,
+                                "expected_count": 82,
+                                "user": "محمد شوقي"
+                            }
+                        )
+                
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Smart Filtering (Mohamed Shawqi)", 
+                    False, 
+                    f"Failed to login as Mohamed Shawqi: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            # Restore original token in case of error
+            if 'original_token' in locals():
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+            self.log_result(
+                "Smart Filtering (Mohamed Shawqi)", 
+                False, 
+                f"Error testing Mohamed Shawqi filtering: {str(e)}"
+            )
+
+    def test_smart_governorate_filtering_midahat(self):
+        """Test Midahat - Level 2 user - should see his reports + subordinate users' reports"""
+        print("\n=== Testing Smart Governorate Filtering - Midahat ===")
+        
+        # Login as Midahat
+        login_data = {
+            "username": "Midahat",
+            "password": "123456"
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                midahat_token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                # Store original token
+                original_token = self.auth_token
+                self.session.headers.update({'Authorization': f'Bearer {midahat_token}'})
+                
+                # Test GET /api/reports
+                reports_response = self.session.get(f"{API_BASE}/reports")
+                
+                if reports_response.status_code == 200:
+                    reports = reports_response.json()
+                    reports_count = len(reports) if isinstance(reports, list) else 0
+                    
+                    # Midahat is Level 2 user - should see reports from his subordinates (Mohamed Shawqi)
+                    success = reports_count == 82  # Should see Mohamed Shawqi's 82 reports
+                    
+                    self.log_result(
+                        "Smart Filtering (Midahat) - Reports", 
+                        success, 
+                        f"Midahat sees {reports_count} reports (expected: 82, from subordinate Mohamed Shawqi)",
+                        {
+                            "reports_count": reports_count,
+                            "expected_count": 82,
+                            "user": "Midahat",
+                            "user_level": "Level 2",
+                            "governorates_count": len(user_info.get('governorates', [])),
+                            "projects": user_info.get('projects', [])
+                        }
+                    )
+                    
+                    # Test GET /api/reports/stats
+                    stats_response = self.session.get(f"{API_BASE}/reports/stats")
+                    if stats_response.status_code == 200:
+                        stats = stats_response.json()
+                        stats_total = stats.get('total', 0)
+                        
+                        stats_success = stats_total == 82
+                        
+                        self.log_result(
+                            "Smart Filtering (Midahat) - Stats", 
+                            stats_success, 
+                            f"Midahat stats show {stats_total} reports (expected: 82)",
+                            {
+                                "stats_total": stats_total,
+                                "expected_count": 82,
+                                "user": "Midahat"
+                            }
+                        )
+                    
+                    # Test GET /api/dashboard-stats
+                    dashboard_response = self.session.get(f"{API_BASE}/dashboard-stats")
+                    if dashboard_response.status_code == 200:
+                        dashboard = dashboard_response.json()
+                        dashboard_total = dashboard.get('total_reports', 0)
+                        
+                        dashboard_success = dashboard_total == 82
+                        
+                        self.log_result(
+                            "Smart Filtering (Midahat) - Dashboard", 
+                            dashboard_success, 
+                            f"Midahat dashboard shows {dashboard_total} reports (expected: 82)",
+                            {
+                                "dashboard_total": dashboard_total,
+                                "expected_count": 82,
+                                "user": "Midahat"
+                            }
+                        )
+                
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Smart Filtering (Midahat)", 
+                    False, 
+                    f"Failed to login as Midahat: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            # Restore original token in case of error
+            if 'original_token' in locals():
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+            self.log_result(
+                "Smart Filtering (Midahat)", 
+                False, 
+                f"Error testing Midahat filtering: {str(e)}"
+            )
+
+    def test_excel_export_filtering(self):
+        """Test Excel export with smart governorate filtering"""
+        print("\n=== Testing Excel Export with Smart Filtering ===")
+        
+        if not self.auth_token:
+            self.log_result("Excel Export Filtering", False, "No authentication token available")
+            return
+        
+        try:
+            # Test Excel export as admin
+            response = self.session.get(f"{API_BASE}/reports/export/excel")
+            
+            if response.status_code == 200:
+                # Check if we got Excel file
+                content_type = response.headers.get('content-type', '')
+                is_excel = 'spreadsheet' in content_type or 'excel' in content_type
+                
+                self.log_result(
+                    "Excel Export Filtering (Admin)", 
+                    is_excel, 
+                    f"Admin Excel export works - Content-Type: {content_type}",
+                    {
+                        "content_type": content_type,
+                        "content_length": len(response.content),
+                        "user": "admin"
+                    }
+                )
+                
+                # Test with Mohamed Shawqi
+                login_data = {"username": "محمد شوقي", "password": "123456"}
+                login_response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+                
+                if login_response.status_code == 200:
+                    shawqi_token = login_response.json().get('access_token')
+                    original_token = self.auth_token
+                    self.session.headers.update({'Authorization': f'Bearer {shawqi_token}'})
+                    
+                    # Test Excel export as Mohamed Shawqi
+                    shawqi_response = self.session.get(f"{API_BASE}/reports/export/excel")
+                    
+                    if shawqi_response.status_code == 200:
+                        shawqi_content_type = shawqi_response.headers.get('content-type', '')
+                        shawqi_is_excel = 'spreadsheet' in shawqi_content_type or 'excel' in shawqi_content_type
+                        
+                        self.log_result(
+                            "Excel Export Filtering (Mohamed Shawqi)", 
+                            shawqi_is_excel, 
+                            f"Mohamed Shawqi Excel export works - Content-Type: {shawqi_content_type}",
+                            {
+                                "content_type": shawqi_content_type,
+                                "content_length": len(shawqi_response.content),
+                                "user": "محمد شوقي"
+                            }
+                        )
+                    
+                    # Restore original token
+                    self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Excel Export Filtering", 
+                    False, 
+                    f"Excel export failed: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Excel Export Filtering", 
+                False, 
+                f"Error testing Excel export filtering: {str(e)}"
+            )
+
     def run_all_tests(self):
         """Run all backend tests"""
         print(f"🚀 Starting WFM Backend API Tests - Arabic Review Request")
