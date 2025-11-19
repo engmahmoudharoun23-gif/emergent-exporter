@@ -247,10 +247,9 @@ function Reports({ user, onLogout }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <input 
                 type="text" 
-                placeholder="🔍 ابحث برقم البلاغ أو رقم الرخصة" 
+                placeholder="🔍 ابحث برقم البلاغ أو رقم الرخصة (فوري)" 
                 value={filters.search} 
-                onChange={(e) => setFilters({...filters, search: e.target.value})}
-                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                onChange={(e) => handleQuickSearch('search', e.target.value)}
                 className="px-4 py-3 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium" 
               />
               
