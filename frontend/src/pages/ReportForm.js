@@ -242,7 +242,32 @@ function ReportForm({ user, onLogout }) {
               
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">خط العرض (Latitude)</label>
-                <input type="text" placeholder="24.7136" value={formData.latitude} onChange={(e) => setFormData({...formData, latitude: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <div className="flex gap-2">
+                  <input type="text" placeholder="24.7136" value={formData.latitude} onChange={(e) => setFormData({...formData, latitude: e.target.value})} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                          (position) => {
+                            setFormData({
+                              ...formData,
+                              latitude: position.coords.latitude.toString(),
+                              longitude: position.coords.longitude.toString()
+                            });
+                          },
+                          (error) => alert('لم نتمكن من الحصول على الموقع: ' + error.message)
+                        );
+                      } else {
+                        alert('المتصفح لا يدعم تحديد الموقع');
+                      }
+                    }}
+                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors whitespace-nowrap"
+                    title="الحصول على الموقع الحالي"
+                  >
+                    📍 الموقع الحالي
+                  </button>
+                </div>
                 <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري</p>
               </div>
               
