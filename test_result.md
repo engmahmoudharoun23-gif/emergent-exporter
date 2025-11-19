@@ -532,6 +532,18 @@ test_plan:
         agent: "testing"
         comment: "✅ COMPREHENSIVE TESTING COMPLETE: Smart Governorate-Based Filtering system tested extensively as requested in Arabic review. All 15 tests passed (100% success rate). Key findings: 1) Login System - All 4 users (admin, Eng Mahmoud Haroun, Mohamed Shawqi, Midahat) successfully login with password 123456, 2) Smart Filtering Logic - Perfect implementation verified through backend query logs: Admin (no filtering), Eng Mahmoud Haroun (9/9 governorates = 100% coverage, no created_by filter), Mohamed Shawqi (3/9 governorates = 33% coverage, created_by filter applied), Midahat (9/9 governorates = 100% coverage, no created_by filter), 3) All Endpoints Working - GET /api/reports, GET /api/reports/stats, GET /api/dashboard-stats all correctly implement smart governorate filtering with proper query construction, 4) Export Functionality - Excel exports work perfectly with smart filtering for all users. Backend logs confirm filtering queries are constructed correctly based on governorate coverage percentage (≥85% vs <85%). The smart governorate-based filtering system is fully functional and ready for production use."
 
+  - task: "Contractors Management System"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py, /app/frontend/src/pages/Contractors.js, /app/frontend/src/pages/ReportForm.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented complete contractors management system. Backend: Added Contractor, ContractorCreate, ContractorResponse models. Created CRUD endpoints: GET /api/contractors (with project filter), POST /api/contractors, PUT /api/contractors/{id}, DELETE /api/contractors/{id}. Frontend: Created Contractors.js page with table view, add/edit modal, project filter, and full CRUD operations. Updated ReportForm.js to dynamically load contractors based on selected project with '➕ إضافة مقاول' button. Added contractors link to sidebar in Layout.js. Integration: When user selects a project in report form, contractor dropdown automatically updates to show only contractors for that project. Simple design with name + project fields only."
+
 agent_communication:
   - agent: "main"
     message: "🔧 SMART GOVERNORATE FILTERING IMPLEMENTED: Enhanced hierarchical filtering logic to automatically detect users with full governorate access. Implementation: 1) ✅ Added PROJECT_GOVERNORATES mapping (Western: 9 governorates, Northern: 6 governorates, Southern: 7 governorates), 2) ✅ Created get_total_governorates_count_for_projects() function to calculate total governorates in user's projects, 3) ✅ Updated filtering logic: Users with ≥85% of project governorates see ALL reports in their governorates (no created_by filter), Users with <85% see only their reports + subordinates, 4) ✅ Applied to all endpoints: /api/reports, /api/reports/stats, /dashboard-stats, /reports/export/excel, /reports/export/pdf. Files modified: /app/backend/server.py. This fixes the issue where Eng Mahmoud Haroun (with 9 governorates) couldn't see all reports in his project. Now users with comprehensive governorate access can see all reports from Level 3 users in those governorates, regardless of who created them. Ready for testing."
