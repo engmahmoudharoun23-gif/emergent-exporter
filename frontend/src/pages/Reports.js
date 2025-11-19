@@ -97,14 +97,31 @@ function Reports({ user, onLogout }) {
   };
 
 
+  // البحث عن عدد البلاغات للتصدير
+  const handleSearchExportCount = async () => {
+    try {
+      const params = new URLSearchParams();
+      if (exportFilters.governorate) params.append('governorate', exportFilters.governorate);
+      if (exportFilters.date_from) params.append('date_from', exportFilters.date_from);
+      if (exportFilters.date_to) params.append('date_to', exportFilters.date_to);
+      
+      const response = await axios.get(`${API}/reports?${params}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      setExportCount(response.data.length);
+    } catch (error) {
+      console.error('Failed to get export count:', error);
+      alert('حدث خطأ في البحث');
+    }
+  };
+
   const handleExport = async (format) => {
     try {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
       
-      // إضافة التواريخ إذا كانت موجودة
-      if (exportDateFrom) params.append('date_from', exportDateFrom);
-      if (exportDateTo) params.append('date_to', exportDateTo);
+      // إضافة فلاتر التصدير
+      if (exportFilters.governorate) params.append('governorate', exportFilters.governorate);
+      if (exportFilters.date_from) params.append('date_from', exportFilters.date_from);
+      if (exportFilters.date_to) params.append('date_to', exportFilters.date_to);
       
       const response = await axios.get(`${API}/reports/export/${format}?${params}`, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([response.data]));
