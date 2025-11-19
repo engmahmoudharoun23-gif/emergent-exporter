@@ -56,6 +56,16 @@ function ReportForm({ user, onLogout }) {
     if (id) fetchReport();
   }, [id]);
 
+  const fetchContractors = async (project) => {
+    try {
+      const response = await axios.get(`${API}/contractors?project=${encodeURIComponent(project)}`);
+      setContractors(response.data);
+    } catch (error) {
+      console.error('Failed to fetch contractors:', error);
+      setContractors([]);
+    }
+  };
+
   const fetchReport = async () => {
     try {
       const response = await axios.get(`${API}/reports/${id}`);
