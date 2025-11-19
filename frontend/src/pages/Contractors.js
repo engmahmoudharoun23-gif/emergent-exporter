@@ -356,7 +356,8 @@ function Contractors({ user, onLogout }) {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </Layout>
   );
 }
 
