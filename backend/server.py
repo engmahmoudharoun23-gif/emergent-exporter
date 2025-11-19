@@ -508,7 +508,7 @@ async def update_user(
     if title is not None:
         update_data["title"] = title
     
-    if password is not None:
+    if password is not None and password.strip():
         # تحديث الباسورد
         from passlib.context import CryptContext
         pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
