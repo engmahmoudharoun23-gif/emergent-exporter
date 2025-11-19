@@ -2919,7 +2919,7 @@ class WFMBackendTester:
         
         # Login as Mohamed Shawqi
         login_data = {
-            "username": "محمد شوقي",
+            "username": "Mohamed Shawqi",
             "password": "123456"
         }
         
