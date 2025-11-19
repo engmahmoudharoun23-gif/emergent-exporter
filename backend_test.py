@@ -3154,7 +3154,7 @@ class WFMBackendTester:
                 )
                 
                 # Test with Mohamed Shawqi
-                login_data = {"username": "محمد شوقي", "password": "123456"}
+                login_data = {"username": "Mohamed Shawqi", "password": "123456"}
                 login_response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
                 
                 if login_response.status_code == 200:
