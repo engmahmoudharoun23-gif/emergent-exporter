@@ -803,7 +803,6 @@ async def get_reports_stats(
                     }
                 ],
                 'by_type': [
-                    {'$match': {'status': 'تم الإصلاح'}},
                     {
                         '$group': {
                             '_id': '$report_type',
