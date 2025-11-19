@@ -2949,13 +2949,13 @@ class WFMBackendTester:
                     self.log_result(
                         "Smart Filtering (Mohamed Shawqi) - Reports", 
                         success, 
-                        f"Mohamed Shawqi sees {reports_count} reports (expected: 82, his own reports)",
+                        f"Mohamed Shawqi sees {reports_count} reports (filtered by created_by due to <85% governorates)",
                         {
                             "reports_count": reports_count,
-                            "expected_count": 82,
-                            "user": "محمد شوقي",
+                            "user": "Mohamed Shawqi",
                             "governorates_count": len(user_info.get('governorates', [])),
-                            "projects": user_info.get('projects', [])
+                            "projects": user_info.get('projects', []),
+                            "filtering_logic": "<85% governorates = created_by filter applied"
                         }
                     )
                     
