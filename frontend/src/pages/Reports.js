@@ -116,24 +116,30 @@ function Reports({ user, onLogout }) {
   };
 
 
-  // البحث عن عدد البلاغات للتصدير وعرضها في الجدول
+  // البحث السريع عن البلاغات حسب المحافظة والتاريخ
   const handleSearchExportCount = async () => {
+    setLoading(true);
     try {
       const params = new URLSearchParams();
+      
+      // إضافة فلاتر التصدير
       if (exportFilters.governorate) params.append('governorate', exportFilters.governorate);
       if (exportFilters.date_from) params.append('date_from', exportFilters.date_from);
       if (exportFilters.date_to) params.append('date_to', exportFilters.date_to);
       
-      const response = await axios.get(`${API}/reports?${params}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      const response = await axios.get(`${API}/reports?${params}`);
       
       // تحديث عدد البلاغات
       setExportCount(response.data.length);
       
-      // عرض البلاغات في الجدول
+      // عرض البلاغات في الجدول فوراً
       setReports(response.data);
+      
+      setLoading(false);
     } catch (error) {
       console.error('Failed to get export count:', error);
       alert('حدث خطأ في البحث');
+      setLoading(false);
     }
   };
 
