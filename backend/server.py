@@ -1391,10 +1391,6 @@ async def export_reports_excel(
     
     # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
-        # جلب جميع معرفات المستخدمين الفرعيين + المستخدم نفسه
-        allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
-        query["created_by"] = {"$in": allowed_user_ids}
-        
         # تصفية حسب صلاحيات المشاريع إذا كانت محددة
         if len(current_user.projects) > 0:
             query["project"] = {"$in": current_user.projects}
@@ -1402,6 +1398,20 @@ async def export_reports_excel(
         # تصفية حسب صلاحيات المحافظات إذا كانت محددة
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
+            
+            # حساب إجمالي عدد المحافظات في مشاريع المستخدم
+            total_govs = get_total_governorates_count_for_projects(current_user.projects)
+            
+            # إذا كان لديه محافظات محدودة (أقل من 85% من الإجمالي)
+            if len(current_user.governorates) < (total_govs * 0.85):
+                # عرض فقط بلاغاته + المستخدمين الفرعيين
+                allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+                query["created_by"] = {"$in": allowed_user_ids}
+            # else: لديه جميع المحافظات أو معظمها = لا نطبق فلتر created_by
+        else:
+            # لديه صلاحية جميع المحافظات (قائمة فارغة)
+            allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+            query["created_by"] = {"$in": allowed_user_ids}
     
     if search:
         query["$or"] = [
@@ -1620,10 +1630,6 @@ async def export_reports_pdf(
     
     # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
-        # جلب جميع معرفات المستخدمين الفرعيين + المستخدم نفسه
-        allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
-        query["created_by"] = {"$in": allowed_user_ids}
-        
         # تصفية حسب صلاحيات المشاريع إذا كانت محددة
         if len(current_user.projects) > 0:
             query["project"] = {"$in": current_user.projects}
@@ -1631,6 +1637,20 @@ async def export_reports_pdf(
         # تصفية حسب صلاحيات المحافظات إذا كانت محددة
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
+            
+            # حساب إجمالي عدد المحافظات في مشاريع المستخدم
+            total_govs = get_total_governorates_count_for_projects(current_user.projects)
+            
+            # إذا كان لديه محافظات محدودة (أقل من 85% من الإجمالي)
+            if len(current_user.governorates) < (total_govs * 0.85):
+                # عرض فقط بلاغاته + المستخدمين الفرعيين
+                allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+                query["created_by"] = {"$in": allowed_user_ids}
+            # else: لديه جميع المحافظات أو معظمها = لا نطبق فلتر created_by
+        else:
+            # لديه صلاحية جميع المحافظات (قائمة فارغة)
+            allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+            query["created_by"] = {"$in": allowed_user_ids}
     
     if search:
         query["$or"] = [
