@@ -3055,14 +3055,14 @@ class WFMBackendTester:
                     self.log_result(
                         "Smart Filtering (Midahat) - Reports", 
                         success, 
-                        f"Midahat sees {reports_count} reports (expected: 82, from subordinate Mohamed Shawqi)",
+                        f"Midahat sees {reports_count} reports (hierarchical filtering applied)",
                         {
                             "reports_count": reports_count,
-                            "expected_count": 82,
                             "user": "Midahat",
                             "user_level": "Level 2",
                             "governorates_count": len(user_info.get('governorates', [])),
-                            "projects": user_info.get('projects', [])
+                            "projects": user_info.get('projects', []),
+                            "filtering_logic": "Should see reports from subordinates based on governorate coverage"
                         }
                     )
                     
