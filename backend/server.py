@@ -757,7 +757,17 @@ async def get_reports_stats(
     if current_user.role != 'admin':
         # جلب جميع معرفات المستخدمين الفرعيين + المستخدم نفسه
         allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
-        query_filter['created_by'] = {'$in': allowed_user_ids}
+        
+        # إذا كان لديه صلاحيات محافظات محددة (ليس جميع المحافظات)
+        if len(current_user.governorates) > 0:
+            # عرض بلاغاته + المستخدمين الفرعيين ضمن محافظاته
+            query_filter['$and'] = [
+                {'created_by': {'$in': allowed_user_ids}},
+                {'governorate': {'$in': current_user.governorates}}
+            ]
+        else:
+            # لديه صلاحية جميع المحافظات - عرض بلاغاته + المستخدمين الفرعيين
+            query_filter['created_by'] = {'$in': allowed_user_ids}
         
         # تصفية حسب صلاحيات المشاريع إذا كانت محددة
         if len(current_user.projects) > 0:
