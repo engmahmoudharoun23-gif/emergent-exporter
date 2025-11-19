@@ -646,7 +646,11 @@ async def get_reports(
             query["governorate"] = {"$in": current_user.governorates}
     
     if search:
-        query["report_number"] = {"$regex": search, "$options": "i"}
+        # البحث في رقم البلاغ أو رقم الرخصة
+        query["$or"] = [
+            {"report_number": {"$regex": search, "$options": "i"}},
+            {"license_number": {"$regex": search, "$options": "i"}}
+        ]
     
     if license_number:
         query["license_number"] = {"$regex": license_number, "$options": "i"}
