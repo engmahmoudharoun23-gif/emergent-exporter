@@ -21,10 +21,10 @@ function ReportForm({ user, onLogout }) {
   const [images, setImages] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
   
-  // المحافظات المتاحة حسب مشاريع المستخدم
-  const availableGovernorates = user.projects && user.projects.length > 0 
-    ? getGovernoratesByProjects(user.projects)
-    : Object.values(PROJECT_GOVERNORATES).flat(); // إذا لم يكن له مشاريع محددة (admin)، يرى كل المحافظات
+  // المحافظات المتاحة حسب صلاحيات المستخدم
+  const availableGovernorates = user.governorates && user.governorates.length > 0 
+    ? user.governorates // المحافظات المحددة للمستخدم
+    : Object.values(PROJECT_GOVERNORATES).flat(); // إذا لم يكن له محافظات محددة (admin أو جميع المحافظات)، يرى كل المحافظات
   
   const deleteExistingImage = async (index) => {
     if (!id) {
