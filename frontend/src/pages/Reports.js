@@ -348,8 +348,8 @@ function Reports({ user, onLogout }) {
           </div>
           
           {/* زر الحذف الجماعي */}
-          <div className="mt-4 flex gap-2 flex-wrap">
-            {selectedReports.length > 0 && (
+          {selectedReports.length > 0 && (
+            <div className="mt-4 flex gap-2 flex-wrap">
               <button 
                 onClick={handleBulkDelete} 
                 className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center"
@@ -359,8 +359,8 @@ function Reports({ user, onLogout }) {
                 </svg>
                 حذف المحدد ({selectedReports.length})
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
         
         <div className="bg-white rounded-lg shadow overflow-hidden">
