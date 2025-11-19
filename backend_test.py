@@ -2404,15 +2404,26 @@ class WFMBackendTester:
             )
 
     def run_arabic_review_tests(self):
-        """Run specific tests requested in Arabic review"""
-        print("🚀 Starting Arabic Review Testing...")
+        """Run specific tests requested in Arabic review - Smart Governorate-Based Filtering"""
+        print("🚀 Starting Arabic Review Testing - Smart Governorate-Based Filtering...")
         print(f"Backend URL: {BACKEND_URL}")
         print(f"API Base: {API_BASE}")
         print("=" * 60)
         
-        # Test Arabic review requirements
-        self.test_arabic_review_admin_reports()
-        self.test_arabic_review_mohamed_shawki_reports()
+        # Authentication test (required for other tests)
+        if not self.test_authentication():
+            print("\n❌ Authentication failed - cannot proceed with other tests")
+            return self.print_test_summary()
+        
+        # SMART GOVERNORATE-BASED FILTERING TESTS (Current Focus - Arabic Review Request)
+        print("\n" + "="*60)
+        print("🎯 TESTING SMART GOVERNORATE-BASED FILTERING (Arabic Review Request)")
+        print("="*60)
+        self.test_smart_governorate_filtering_admin()
+        self.test_smart_governorate_filtering_eng_mahmoud()
+        self.test_smart_governorate_filtering_mohamed_shawqi()
+        self.test_smart_governorate_filtering_midahat()
+        self.test_excel_export_filtering()
         
         return self.print_test_summary()
     
