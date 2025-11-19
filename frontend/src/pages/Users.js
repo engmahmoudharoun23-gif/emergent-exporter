@@ -93,15 +93,23 @@ function Users({ user, onLogout }) {
   const handleEditUser = async (e) => {
     e.preventDefault();
     try {
-      await axios.put(`${API}/users/${editingUser.id}`, {
+      const updateData = {
         username: formData.username,
         full_name: formData.full_name,
         title: formData.title
-      });
+      };
+      
+      // إضافة الباسورد فقط إذا تم إدخاله
+      if (formData.password && formData.password.trim()) {
+        updateData.password = formData.password;
+      }
+      
+      await axios.put(`${API}/users/${editingUser.id}`, updateData);
       setShowEditUser(false);
       setEditingUser(null);
       setFormData({ username: '', full_name: '', title: '', password: '', role: 'user' });
       fetchUsers();
+      alert('تم تحديث المستخدم بنجاح');
     } catch (error) {
       console.error('Failed to update user:', error);
       alert(error.response?.data?.detail || 'حدث خطأ في تحديث المستخدم');
