@@ -653,10 +653,6 @@ async def get_reports(
     
     # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
-        # جلب جميع معرفات المستخدمين الفرعيين + المستخدم نفسه
-        allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
-        query["created_by"] = {"$in": allowed_user_ids}
-        
         # فلترة حسب صلاحيات المشاريع إذا كانت محددة
         if len(current_user.projects) > 0:
             query["project"] = {"$in": current_user.projects}
@@ -664,6 +660,16 @@ async def get_reports(
         # فلترة حسب صلاحيات المحافظات إذا كانت محددة
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
+            
+            # إذا كان لديه محافظات محددة (ليس جميع المحافظات)
+            # عرض فقط بلاغاته + المستخدمين الفرعيين
+            if len(current_user.governorates) < 9:  # أقل من 9 محافظات = محدود
+                allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+                query["created_by"] = {"$in": allowed_user_ids}
+        else:
+            # لديه صلاحية جميع المحافظات (قائمة فارغة) = لا نحدد المنشئ
+            # سيرى جميع البلاغات في مشاريعه
+            pass
     
     if search:
         # البحث في رقم البلاغ أو رقم الرخصة
