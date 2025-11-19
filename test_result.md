@@ -517,6 +517,18 @@ test_plan:
         agent: "testing"
         comment: "✅ TESTED: All new improvements working perfectly. 14/14 tests passed (100% success rate). 1) can_create_subusers field correctly returned in login responses for all user levels (Admin=true, Midahat Level 2=true, Mohamed Shawqi Level 3=false, Amr Tawfik Level 3=false), 2) Reports endpoint works without date parameters (82 reports retrieved, search with other params works), 3) Dashboard stats correctly filtered by user hierarchy (Admin=82, Midahat=82, Mohamed Shawqi=82, Amr Tawfik=0), 4) Profile update works for both name-only and password updates via JSON format. All improvements are production-ready."
 
+  - task: "Smart Governorate-Based Filtering"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "critical"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented smart governorate filtering to fix issue where users with full governorate access (like Eng Mahmoud Haroun) couldn't see all reports. Added PROJECT_GOVERNORATES mapping and get_total_governorates_count_for_projects() function. Updated logic: Users with ≥85% of project governorates see ALL reports in their governorates without created_by filter. Users with <85% see only their reports + subordinates. Applied to all endpoints: /api/reports, /api/reports/stats, /dashboard-stats, Excel export, PDF export. This allows project-wide visibility for users with comprehensive governorate permissions."
+
 agent_communication:
   - agent: "main"
     message: "🔧 SMART GOVERNORATE FILTERING IMPLEMENTED: Enhanced hierarchical filtering logic to automatically detect users with full governorate access. Implementation: 1) ✅ Added PROJECT_GOVERNORATES mapping (Western: 9 governorates, Northern: 6 governorates, Southern: 7 governorates), 2) ✅ Created get_total_governorates_count_for_projects() function to calculate total governorates in user's projects, 3) ✅ Updated filtering logic: Users with ≥85% of project governorates see ALL reports in their governorates (no created_by filter), Users with <85% see only their reports + subordinates, 4) ✅ Applied to all endpoints: /api/reports, /api/reports/stats, /dashboard-stats, /reports/export/excel, /reports/export/pdf. Files modified: /app/backend/server.py. This fixes the issue where Eng Mahmoud Haroun (with 9 governorates) couldn't see all reports in his project. Now users with comprehensive governorate access can see all reports from Level 3 users in those governorates, regardless of who created them. Ready for testing."
