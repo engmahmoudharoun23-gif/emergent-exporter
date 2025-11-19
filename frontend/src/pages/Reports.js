@@ -54,21 +54,20 @@ function Reports({ user, onLogout }) {
 
   // دالة للبحث الفوري عند الكتابة
   const handleQuickSearch = (field, value) => {
-    setFilters({...filters, [field]: value});
+    // تحديث الفلتر أولاً
+    const newFilters = {...filters, [field]: value};
+    setFilters(newFilters);
     
-    // إذا كان الحقل فارغ، جلب جميع البلاغات فوراً
-    if (!value) {
-      const newFilters = {...filters, [field]: ''};
-      const params = new URLSearchParams();
-      Object.entries(newFilters).forEach(([key, val]) => { if (val) params.append(key, val); });
-      axios.get(`${API}/reports?${params}`).then(response => setReports(response.data));
-    } else {
-      // البحث مباشرة
-      const newFilters = {...filters, [field]: value};
-      const params = new URLSearchParams();
-      Object.entries(newFilters).forEach(([key, val]) => { if (val) params.append(key, val); });
-      axios.get(`${API}/reports?${params}`).then(response => setReports(response.data));
-    }
+    // بناء الـ query parameters
+    const params = new URLSearchParams();
+    Object.entries(newFilters).forEach(([key, val]) => { 
+      if (val && val.trim()) params.append(key, val); 
+    });
+    
+    // جلب البلاغات فوراً
+    axios.get(`${API}/reports?${params}`)
+      .then(response => setReports(response.data))
+      .catch(error => console.error('Search error:', error));
   };
 
   const handleDelete = async (id) => {
