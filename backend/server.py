@@ -169,6 +169,27 @@ class TeamMemberResponse(BaseModel):
     created_at: datetime
 
 
+class Contractor(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    project: str
+    created_by: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class ContractorCreate(BaseModel):
+    name: str
+    project: str
+
+
+class ContractorResponse(BaseModel):
+    id: str
+    name: str
+    project: str
+    created_by: Optional[str] = None
+    created_at: datetime
+
+
 class ReportCreate(BaseModel):
     report_number: str
     report_date: Optional[datetime] = None
