@@ -2730,7 +2730,17 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
-            # NEW IMPROVEMENTS TESTS (Arabic Review Request - Current Focus)
+            # SMART GOVERNORATE-BASED FILTERING TESTS (Current Focus - Arabic Review Request)
+            print("\n" + "="*60)
+            print("🎯 TESTING SMART GOVERNORATE-BASED FILTERING (Arabic Review Request)")
+            print("="*60)
+            self.test_smart_governorate_filtering_admin()
+            self.test_smart_governorate_filtering_eng_mahmoud()
+            self.test_smart_governorate_filtering_mohamed_shawqi()
+            self.test_smart_governorate_filtering_midahat()
+            self.test_excel_export_filtering()
+            
+            # NEW IMPROVEMENTS TESTS (Arabic Review Request - Previous Focus)
             print("\n" + "="*60)
             print("🆕 TESTING NEW IMPROVEMENTS (Arabic Review Request)")
             print("="*60)
