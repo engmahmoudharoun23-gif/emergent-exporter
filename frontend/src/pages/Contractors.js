@@ -119,16 +119,17 @@ function Contractors({ user, onLogout }) {
   }
 
   return (
-    <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '20px'
-      }}>
-        <h1 style={{ fontSize: '28px', fontWeight: 'bold', color: '#1e40af' }}>
-          📋 إدارة المقاولين
-        </h1>
+    <Layout user={user} onLogout={onLogout}>
+      <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          marginBottom: '20px'
+        }}>
+          <h1 style={{ fontSize: '28px', fontWeight: 'bold', color: '#1e40af' }}>
+            📋 إدارة المقاولين
+          </h1>
         <button
           onClick={handleAddNew}
           style={{
