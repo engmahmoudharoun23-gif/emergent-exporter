@@ -2753,11 +2753,11 @@ class WFMBackendTester:
                 self.log_result(
                     "Smart Filtering (Admin) - Reports", 
                     success, 
-                    f"Admin sees {reports_count} reports (expected: 82)",
+                    f"Admin sees {reports_count} reports (should see all reports in system)",
                     {
                         "reports_count": reports_count,
-                        "expected_count": 82,
-                        "user": "admin"
+                        "user": "admin",
+                        "note": "Admin should see all reports without filtering"
                     }
                 )
                 
