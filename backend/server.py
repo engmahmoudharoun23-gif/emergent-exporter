@@ -873,7 +873,8 @@ async def get_reports_stats(
     by_type = {item['_id']: item['count'] for item in data['by_type']}
     terrestrial = by_type.get('ترابي', 0)
     tile = by_type.get('بلاط', 0)
-    asphalt = by_type.get('أسفلت', 0)
+    # دعم كل من "أسفلت" و "إسفلت"
+    asphalt = by_type.get('أسفلت', 0) + by_type.get('إسفلت', 0) + by_type.get('اسفلت', 0)
     
     return {
         'total': total,
