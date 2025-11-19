@@ -3177,7 +3177,7 @@ class WFMBackendTester:
                             {
                                 "content_type": shawqi_content_type,
                                 "content_length": len(shawqi_response.content),
-                                "user": "محمد شوقي"
+                                "user": "Mohamed Shawqi"
                             }
                         )
                     
