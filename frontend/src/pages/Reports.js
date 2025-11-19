@@ -97,6 +97,11 @@ function Reports({ user, onLogout }) {
     try {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
+      
+      // إضافة التواريخ إذا كانت موجودة
+      if (exportDateFrom) params.append('date_from', exportDateFrom);
+      if (exportDateTo) params.append('date_to', exportDateTo);
+      
       const response = await axios.get(`${API}/reports/export/${format}?${params}`, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
