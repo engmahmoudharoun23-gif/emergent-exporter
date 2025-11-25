@@ -397,22 +397,23 @@ function NewDashboard({ user, onLogout }) {
         </div>
 
         {/* Projects Statistics */}
+        {/* Admin & Level 1 يروا جميع المشاريع، Level 2 & 3 يروا مشروعهم فقط */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {(user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.west)) && (
+          {(user.role === 'admin' || (user.projects && (user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.west)))) && (
             <ProjectCard 
               title="مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"
               stats={projectsStats.west}
               projectKey="west"
             />
           )}
-          {(user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.north)) && (
+          {(user.role === 'admin' || (user.projects && (user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.north)))) && (
             <ProjectCard 
               title="مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط"
               stats={projectsStats.north}
               projectKey="north"
             />
           )}
-          {(user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.south)) && (
+          {(user.role === 'admin' || (user.projects && (user.projects.length === 0 || user.projects.includes(PROJECT_NAMES.south)))) && (
             <ProjectCard 
               title="مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط"
               stats={projectsStats.south}
