@@ -1399,6 +1399,61 @@ async def get_dashboard_stats(
     }
 
 
+@api_router.get("/reports/last-24-hours")
+async def get_reports_last_24_hours(
+    current_user: User = Depends(get_current_user)
+):
+    """الحصول على عدد البلاغات خلال 24 ساعة لكل محافظة"""
+    from datetime import timedelta
+    
+    # حساب الوقت قبل 24 ساعة
+    twenty_four_hours_ago = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+    
+    query = {
+        "is_deleted": False,
+        "created_at": {"$gte": twenty_four_hours_ago}
+    }
+    
+    # التصفية الهرمية حسب الصلاحيات
+    if current_user.role != "admin":
+        # تصفية حسب صلاحيات المشاريع
+        if current_user.projects:
+            query["project"] = {"$in": current_user.projects}
+        
+        # تصفية حسب صلاحيات المحافظات
+        if current_user.governorates:
+            query["governorate"] = {"$in": current_user.governorates}
+            
+            # حساب إجمالي عدد المحافظات في مشاريع المستخدم
+            total_govs = get_total_governorates_count_for_projects(current_user.projects)
+            
+            # إذا كان لديه محافظات محدودة
+            if len(current_user.governorates) < (total_govs * 0.85):
+                allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+                query["created_by"] = {"$in": allowed_user_ids}
+        else:
+            allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+            query["created_by"] = {"$in": allowed_user_ids}
+    
+    # جمع البلاغات وتجميعها حسب المحافظة
+    pipeline = [
+        {"$match": query},
+        {
+            "$group": {
+                "_id": "$governorate",
+                "count": {"$sum": 1}
+            }
+        }
+    ]
+    
+    result = await db.reports.aggregate(pipeline).to_list(100)
+    
+    # تحويل النتيجة إلى dictionary
+    governorate_counts = {item['_id']: item['count'] for item in result}
+    
+    return governorate_counts
+
+
 @api_router.get("/reports/export/excel")
 async def export_reports_excel(
     search: Optional[str] = Query(None),
