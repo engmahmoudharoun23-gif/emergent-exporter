@@ -84,6 +84,8 @@ function NewDashboard({ user, onLogout }) {
         asphaltRemaining: westRes.asphalt_remaining || 0,
         licensed: westRes.licensed || 0,
         unlicensed: westRes.unlicensed || 0,
+        tile_licensed: westRes.tile_licensed || 0,
+        tile_unlicensed: westRes.tile_unlicensed || 0,
         terrestrial: westRes.terrestrial || 0,
         tile: westRes.tile || 0,
         asphalt: westRes.asphalt || 0
@@ -95,6 +97,8 @@ function NewDashboard({ user, onLogout }) {
         asphaltRemaining: northRes.asphalt_remaining || 0,
         licensed: northRes.licensed || 0,
         unlicensed: northRes.unlicensed || 0,
+        tile_licensed: northRes.tile_licensed || 0,
+        tile_unlicensed: northRes.tile_unlicensed || 0,
         terrestrial: northRes.terrestrial || 0,
         tile: northRes.tile || 0,
         asphalt: northRes.asphalt || 0
@@ -106,6 +110,8 @@ function NewDashboard({ user, onLogout }) {
         asphaltRemaining: southRes.asphalt_remaining || 0,
         licensed: southRes.licensed || 0,
         unlicensed: southRes.unlicensed || 0,
+        tile_licensed: southRes.tile_licensed || 0,
+        tile_unlicensed: southRes.tile_unlicensed || 0,
         terrestrial: southRes.terrestrial || 0,
         tile: southRes.tile || 0,
         asphalt: southRes.asphalt || 0
