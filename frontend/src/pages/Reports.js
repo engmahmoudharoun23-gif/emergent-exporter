@@ -52,6 +52,7 @@ function Reports({ user, onLogout }) {
   const [exportFilters, setExportFilters] = useState({
     governorate: '',
     report_type: '',
+    status: '',
     date_from: '',
     date_to: ''
   });
