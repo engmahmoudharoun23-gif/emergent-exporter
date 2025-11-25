@@ -710,6 +710,7 @@ async def get_reports(
     status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None),
     date_to: Optional[str] = Query(None),
+    limit: Optional[int] = Query(None),
     current_user: User = Depends(get_current_user)
 ):
     query = {"is_deleted": False}
