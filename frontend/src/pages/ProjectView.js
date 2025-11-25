@@ -36,7 +36,8 @@ function ProjectView({ user, onLogout }) {
   const fetchReports = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API}/reports?project=${encodeURIComponent(projectName)}`);
+      // جلب أول 50 بلاغ فقط لتسريع التحميل
+      const response = await axios.get(`${API}/reports?project=${encodeURIComponent(projectName)}&limit=50`);
       setReports(response.data);
     } catch (error) {
       console.error('Error fetching reports:', error);
