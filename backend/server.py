@@ -235,6 +235,7 @@ class ReportResponse(BaseModel):
     latitude: Optional[str]
     longitude: Optional[str]
     asphalt_license_issued: bool
+    wfm_closed: bool = False
     images: List[str]
     created_by: str
     created_by_name: Optional[str] = None
