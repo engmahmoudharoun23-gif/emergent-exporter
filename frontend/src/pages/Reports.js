@@ -28,11 +28,22 @@ function Reports({ user, onLogout }) {
   const [showImagesModal, setShowImagesModal] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
   const [selectedReports, setSelectedReports] = useState([]);
+  const [last24HoursCounts, setLast24HoursCounts] = useState({});
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchReports();
+    fetchLast24HoursCounts();
   }, []);
+
+  const fetchLast24HoursCounts = async () => {
+    try {
+      const response = await axios.get(`${API}/reports/last-24-hours`);
+      setLast24HoursCounts(response.data);
+    } catch (error) {
+      console.error('Error fetching 24 hours counts:', error);
+    }
+  };
 
   const fetchReports = async () => {
     setLoading(true);
