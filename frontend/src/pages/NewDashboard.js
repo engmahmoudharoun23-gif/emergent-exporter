@@ -429,6 +429,27 @@ function NewDashboard({ user, onLogout }) {
           </div>
         </div>
 
+        {/* 24 Hour Counter per Governorate - للمستوى 1 والمستوى 3 الذين لديهم جميع المحافظات */}
+        {(user.role === 'admin' || (user.governorates && user.governorates.length >= 6)) && Object.keys(last24HoursCounts).length > 0 && (
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <span className="text-red-600">🔴</span>
+              البلاغات المضافة خلال 24 ساعة لكل محافظة
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+              {Object.entries(last24HoursCounts).sort((a, b) => b[1] - a[1]).map(([gov, count]) => (
+                count > 0 && (
+                  <div key={gov} className="bg-red-50 border border-red-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+                    <div className="text-sm font-medium text-gray-700 mb-1">{gov}</div>
+                    <div className="text-2xl font-bold text-red-600">{count}</div>
+                    <div className="text-xs text-gray-500 mt-1">بلاغ جديد</div>
+                  </div>
+                )
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Projects Statistics */}
         {/* Admin & Level 1 يروا جميع المشاريع، Level 2 & 3 يروا مشروعهم فقط */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
