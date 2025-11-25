@@ -429,23 +429,66 @@ function NewDashboard({ user, onLogout }) {
           </div>
         </div>
 
-        {/* 24 Hour Counter per Governorate - للمستوى 1 والمستوى 3 الذين لديهم جميع المحافظات */}
-        {(user.role === 'admin' || (user.governorates && user.governorates.length >= 6)) && Object.keys(last24HoursCounts).length > 0 && (
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              <span className="text-red-600">🔴</span>
-              البلاغات المضافة خلال 24 ساعة لكل محافظة
-            </h3>
+        {/* 24 Hour Counter per Governorate */}
+        {/* يظهر للـ: Admin، المستوى الأول، المستوى الثالث (محمود هارون) الذين لديهم صلاحيات جميع المحافظات */}
+        {(
+          user.role === 'admin' || 
+          user.level === '1' || 
+          user.level === 1 ||
+          (user.governorates && user.governorates.length >= 6) ||
+          user.name === 'Eng Mahmoud Haroun' ||
+          user.name === 'محمود هارون'
+        ) && Object.keys(last24HoursCounts).length > 0 && (
+          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                <span className="text-red-600">🔴</span>
+                البلاغات المضافة خلال 24 ساعة لكل محافظة
+              </h3>
+              <div className="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-lg">
+                📅 {new Date().toLocaleDateString('ar-SA', { 
+                  year: 'numeric', 
+                  month: 'long', 
+                  day: 'numeric',
+                  weekday: 'long'
+                })}
+              </div>
+            </div>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+              <p className="text-sm text-blue-800">
+                ⏰ يعرض البلاغات المضافة من تاريخ <strong>{new Date(Date.now() - 24*60*60*1000).toLocaleString('ar-SA', { 
+                  year: 'numeric', 
+                  month: 'numeric', 
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })}</strong> حتى الآن
+              </p>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-              {Object.entries(last24HoursCounts).sort((a, b) => b[1] - a[1]).map(([gov, count]) => (
-                count > 0 && (
-                  <div key={gov} className="bg-red-50 border border-red-200 rounded-lg p-3 hover:shadow-md transition-shadow">
-                    <div className="text-sm font-medium text-gray-700 mb-1">{gov}</div>
-                    <div className="text-2xl font-bold text-red-600">{count}</div>
-                    <div className="text-xs text-gray-500 mt-1">بلاغ جديد</div>
-                  </div>
-                )
-              ))}
+              {Object.entries(last24HoursCounts).length === 0 ? (
+                <div className="col-span-full text-center py-8 text-gray-500">
+                  لا توجد بلاغات جديدة خلال آخر 24 ساعة
+                </div>
+              ) : (
+                Object.entries(last24HoursCounts)
+                  .filter(([gov, count]) => count > 0)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([gov, count]) => (
+                    <div key={gov} className="bg-gradient-to-br from-red-50 to-pink-50 border-2 border-red-300 rounded-lg p-4 hover:shadow-lg transition-all transform hover:scale-105">
+                      <div className="text-xs font-bold text-gray-600 mb-1">🏛️</div>
+                      <div className="text-sm font-bold text-gray-800 mb-2">{gov}</div>
+                      <div className="flex items-baseline gap-1">
+                        <div className="text-3xl font-bold text-red-600">{count}</div>
+                        <div className="text-xs text-gray-600">بلاغ</div>
+                      </div>
+                      <div className="text-xs text-red-600 mt-1 font-medium">جديد خلال 24 ساعة</div>
+                    </div>
+                  ))
+              )}
+            </div>
+            <div className="mt-4 text-xs text-gray-500 text-center">
+              آخر تحديث: {new Date().toLocaleTimeString('ar-SA')}
             </div>
           </div>
         )}
