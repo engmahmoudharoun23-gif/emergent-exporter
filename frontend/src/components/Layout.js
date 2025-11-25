@@ -4,9 +4,15 @@ import { Link, useLocation } from 'react-router-dom';
 function Layout({ children, user, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
   const isActive = (path) => location.pathname === path;
+  
+  // Check if mobile view
+  const isMobileView = () => {
+    return document.body.classList.contains('mobile-view');
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
