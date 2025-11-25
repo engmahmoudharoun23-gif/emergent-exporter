@@ -23,7 +23,16 @@ function ProjectView({ user, onLogout }) {
   
   const projectName = PROJECT_NAMES[projectId] || '';
 
+  // التحقق من صلاحيات المستخدم للمشروع
   useEffect(() => {
+    // إذا لم يكن Admin وليس لديه صلاحيات للمشروع، ارجع للرئيسية
+    if (user.role !== 'admin' && user.projects && user.projects.length > 0) {
+      if (!user.projects.includes(projectName)) {
+        navigate('/');
+        return;
+      }
+    }
+    
     if (activeTab === 'reports') {
       fetchReports();
     } else if (activeTab === 'trash') {
@@ -31,7 +40,7 @@ function ProjectView({ user, onLogout }) {
     } else if (activeTab === 'dashboard') {
       fetchStats();
     }
-  }, [activeTab, projectId]);
+  }, [activeTab, projectId, user, projectName, navigate]);
 
   const fetchReports = async () => {
     setLoading(true);
