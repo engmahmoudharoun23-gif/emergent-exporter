@@ -201,7 +201,7 @@ function ProjectView({ user, onLogout }) {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            {new Date(report.created_at).toLocaleDateString('ar-SA')}
+                            {new Date(report.created_at).toLocaleDateString('en-GB')}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <button
