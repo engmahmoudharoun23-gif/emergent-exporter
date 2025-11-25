@@ -506,6 +506,24 @@ function Reports({ user, onLogout }) {
                 </select>
               </div>
               
+              {/* الحالة */}
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium text-gray-700">✅ الحالة:</label>
+                <select 
+                  value={exportFilters.status || ''} 
+                  onChange={(e) => {
+                    setExportFilters({...exportFilters, status: e.target.value});
+                    setExportCount(null);
+                  }}
+                  className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[150px]"
+                >
+                  <option value="">جميع الحالات</option>
+                  <option value="تم الإصلاح">تم الإصلاح</option>
+                  <option value="بانتظار الأسفلت">بانتظار الأسفلت</option>
+                  <option value="لم يتم الإصلاح">لم يتم الإصلاح</option>
+                </select>
+              </div>
+              
               {/* حقول التاريخ */}
               <div className="flex items-center gap-2">
                 <label className="text-sm font-medium text-gray-700">📅 من تاريخ:</label>
