@@ -762,7 +762,9 @@ async def get_reports(
         if date_query:
             query["created_at"] = date_query
     
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    # استخدام limit إذا تم تحديده، وإلا 1000
+    max_limit = limit if limit and limit > 0 else 1000
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(max_limit)
     
     # Debug logging
     import logging
