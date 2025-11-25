@@ -682,7 +682,7 @@ function Reports({ user, onLogout }) {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
                         {report.wfm_closed ? (
                           <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
-                            ✓ مقفلة
+                            نعم
                           </span>
                         ) : (
                           <span className="text-gray-400 text-xs">-</span>
