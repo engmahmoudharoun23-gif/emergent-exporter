@@ -891,6 +891,21 @@ async def get_reports_stats(
                         }
                     }
                 ],
+                'tile_reports': [
+                    {'$match': {'report_type': 'بلاط'}},
+                    {
+                        '$group': {
+                            '_id': None,
+                            'total': {'$sum': 1},
+                            'licensed': {
+                                '$sum': {'$cond': [{'$eq': ['$asphalt_license_issued', True]}, 1, 0]}
+                            },
+                            'unlicensed': {
+                                '$sum': {'$cond': [{'$ne': ['$asphalt_license_issued', True]}, 1, 0]}
+                            }
+                        }
+                    }
+                ],
                 'by_type': [
                     {
                         '$group': {
