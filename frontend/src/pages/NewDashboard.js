@@ -182,6 +182,22 @@ function NewDashboard({ user, onLogout }) {
           </div>
         </div>
 
+        {/* الرخص الصادرة للبلاط */}
+        <div className="bg-teal-50 rounded-lg p-4">
+          <div className="flex justify-between items-center">
+            <span className="text-sm font-medium text-gray-700">عدد الرخص الصادرة لبلاغات البلاط</span>
+            <span className="text-2xl font-bold text-teal-600">{stats.tile_licensed}</span>
+          </div>
+        </div>
+
+        {/* الرخص غير الصادرة للبلاط */}
+        <div className="bg-orange-50 rounded-lg p-4">
+          <div className="flex justify-between items-center">
+            <span className="text-sm font-medium text-gray-700">عدد الرخص الغير صادرة لبلاغات البلاط</span>
+            <span className="text-2xl font-bold text-orange-600">{stats.tile_unlicensed}</span>
+          </div>
+        </div>
+
         {/* البلاغات المصلحة حسب النوع - دائماً */}
         <div className="col-span-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mt-4 border-2 border-blue-200">
           <p className="text-lg font-bold text-gray-800 mb-4 text-center">📊 عدد البلاغات التي تم إصلاحها حسب النوع</p>
