@@ -14,6 +14,84 @@ const PROJECT_NAMES = {
   south: 'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط'
 };
 
+// Project Card Component
+const ProjectCard = ({ title, stats, projectKey }) => (
+  <div className="bg-white rounded-xl shadow-lg p-6 border-t-4 border-blue-600">
+    <h3 className="text-xl font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200">
+      {title}
+    </h3>
+    
+    <div className="space-y-4">
+      {/* إجمالي البلاغات */}
+      <div className="bg-blue-50 rounded-lg p-4">
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-medium text-gray-700">إجمالي البلاغات</span>
+          <span className="text-2xl font-bold text-blue-600">{stats.total}</span>
+        </div>
+      </div>
+
+      {/* البلاغات المتبقي الأسفلت */}
+      <div className="bg-yellow-50 rounded-lg p-4">
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-medium text-gray-700">عدد البلاغات بانتظار الأسفلت</span>
+          <span className="text-2xl font-bold text-yellow-600">{stats.asphaltRemaining}</span>
+        </div>
+      </div>
+
+      {/* الرخص الصادرة */}
+      <div className="bg-green-50 rounded-lg p-4">
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-medium text-gray-700">عدد الرخص الصادرة لبلاغات الأسفلت</span>
+          <span className="text-2xl font-bold text-green-600">{stats.licensed}</span>
+        </div>
+      </div>
+
+      {/* الرخص غير الصادرة */}
+      <div className="bg-red-50 rounded-lg p-4">
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-medium text-gray-700">عدد الرخص الغير صادرة لبلاغات الأسفلت</span>
+          <span className="text-2xl font-bold text-red-600">{stats.unlicensed}</span>
+        </div>
+      </div>
+
+      {/* الرخص الصادرة للبلاط */}
+      <div className="bg-teal-50 rounded-lg p-4">
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-medium text-gray-700">عدد الرخص الصادرة لبلاغات البلاط</span>
+          <span className="text-2xl font-bold text-teal-600">{stats.tile_licensed}</span>
+        </div>
+      </div>
+
+      {/* الرخص غير الصادرة للبلاط */}
+      <div className="bg-orange-50 rounded-lg p-4">
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-medium text-gray-700">عدد الرخص الغير صادرة لبلاغات البلاط</span>
+          <span className="text-2xl font-bold text-orange-600">{stats.tile_unlicensed}</span>
+        </div>
+      </div>
+
+      {/* البلاغات المصلحة حسب النوع - دائماً */}
+      <div className="mt-6 pt-4 border-t border-gray-200">
+        <h4 className="text-lg font-semibold text-gray-800 mb-4">البلاغات المصلحة حسب النوع</h4>
+        <div className="grid grid-cols-3 gap-3">
+          <div className="bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg p-3 text-center">
+            <div className="text-sm font-medium text-gray-600 mb-2">ترابي</div>
+            <div className="text-xl font-bold text-amber-800">{stats.terrestrial}</div>
+          </div>
+          <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg p-3 text-center">
+            <div className="text-sm font-medium text-gray-600 mb-2">بلاط</div>
+            <div className="text-xl font-bold text-purple-800">{stats.tile}</div>
+          </div>
+          <div className="bg-gradient-to-br from-gray-700 to-gray-900 rounded-lg p-3 text-center">
+            <div className="text-sm font-medium text-white mb-2">أسفلت</div>
+            <div className="text-xl font-bold text-white">{stats.asphalt}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 function NewDashboard({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [projectsStats, setProjectsStats] = useState({
