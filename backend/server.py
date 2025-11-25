@@ -943,6 +943,10 @@ async def get_reports_stats(
     licensed = asphalt_stats.get('licensed', 0)
     unlicensed = asphalt_stats.get('unlicensed', 0)
     
+    tile_stats = data['tile_reports'][0] if data['tile_reports'] else {}
+    tile_licensed = tile_stats.get('licensed', 0)
+    tile_unlicensed = tile_stats.get('unlicensed', 0)
+    
     # حساب الأنواع
     by_type = {item['_id']: item['count'] for item in data['by_type']}
     terrestrial = by_type.get('ترابي', 0)
@@ -956,6 +960,8 @@ async def get_reports_stats(
         'asphalt_remaining': asphalt_remaining,
         'licensed': licensed,
         'unlicensed': unlicensed,
+        'tile_licensed': tile_licensed,
+        'tile_unlicensed': tile_unlicensed,
         'terrestrial': terrestrial,
         'tile': tile,
         'asphalt': asphalt
