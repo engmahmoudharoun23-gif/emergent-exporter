@@ -204,6 +204,7 @@ class ReportCreate(BaseModel):
     latitude: Optional[str] = None
     longitude: Optional[str] = None
     asphalt_license_issued: bool = False
+    wfm_closed: bool = False
 
 
 class ReportUpdate(BaseModel):
