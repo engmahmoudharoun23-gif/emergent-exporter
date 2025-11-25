@@ -16,6 +16,7 @@ function ReportForm({ user, onLogout }) {
     status: 'تم الإصلاح', governorate: '', project: 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط', 
     depth_meters: '', diameter_mm: '', contractor: 'شركة الشرهان', 
     latitude: '', longitude: '', asphalt_license_issued: false,
+    wfm_closed: false,
     created_at: '', closed_at: ''
   });
   const [images, setImages] = useState([]);
