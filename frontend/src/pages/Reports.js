@@ -265,6 +265,14 @@ function Reports({ user, onLogout }) {
                       </option>
                     ))}
                   </select>
+                  {/* عرض عداد 24 ساعة للمحافظة المختارة */}
+                  {filters.governorate && last24HoursCounts[filters.governorate] > 0 && (
+                    <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded-lg">
+                      <p className="text-xs text-red-700 font-bold flex items-center gap-1">
+                        🔴 {last24HoursCounts[filters.governorate]} بلاغ جديد خلال 24 ساعة
+                      </p>
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">نوع البلاغ</label>
