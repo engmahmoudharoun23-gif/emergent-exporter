@@ -243,6 +243,40 @@ function Layout({ children, user, onLogout }) {
           </nav>
         </aside>
 
+        {/* Mobile Menu Button */}
+        <button 
+          className="mobile-menu-btn"
+          onClick={() => {
+            setSidebarOpen(!sidebarOpen);
+            const sidebar = document.querySelector('aside');
+            const overlay = document.querySelector('.sidebar-overlay');
+            if (sidebar) {
+              sidebar.classList.toggle('sidebar-open');
+            }
+            if (overlay) {
+              overlay.classList.toggle('active');
+            }
+          }}
+        >
+          ☰
+        </button>
+
+        {/* Sidebar Overlay for Mobile */}
+        <div 
+          className="sidebar-overlay"
+          onClick={() => {
+            setSidebarOpen(false);
+            const sidebar = document.querySelector('aside');
+            const overlay = document.querySelector('.sidebar-overlay');
+            if (sidebar) {
+              sidebar.classList.remove('sidebar-open');
+            }
+            if (overlay) {
+              overlay.classList.remove('active');
+            }
+          }}
+        ></div>
+
         {/* Main Content */}
         <main className="flex-1 p-8">
           {children}
