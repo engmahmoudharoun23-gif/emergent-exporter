@@ -1579,6 +1579,7 @@ async def export_reports_excel(
             report.get('latitude', ''),
             report.get('longitude', ''),
             'نعم' if report.get('asphalt_license_issued') else 'لا',
+            'نعم' if report.get('wfm_closed') else 'لا',
             created_at.strftime('%Y-%m-%d %H:%M') if created_at else '',
             closed_at.strftime('%Y-%m-%d %H:%M') if closed_at else '',
             images_count,
