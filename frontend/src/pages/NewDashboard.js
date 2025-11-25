@@ -17,9 +17,9 @@ const PROJECT_NAMES = {
 function NewDashboard({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [projectsStats, setProjectsStats] = useState({
-    west: { total: 0, fixed: 0, asphaltRemaining: 0, licensed: 0, unlicensed: 0 },
-    north: { total: 0, fixed: 0, asphaltRemaining: 0, licensed: 0, unlicensed: 0 },
-    south: { total: 0, fixed: 0, asphaltRemaining: 0, licensed: 0, unlicensed: 0 }
+    west: { total: 0, fixed: 0, asphaltRemaining: 0, licensed: 0, unlicensed: 0, tile_licensed: 0, tile_unlicensed: 0 },
+    north: { total: 0, fixed: 0, asphaltRemaining: 0, licensed: 0, unlicensed: 0, tile_licensed: 0, tile_unlicensed: 0 },
+    south: { total: 0, fixed: 0, asphaltRemaining: 0, licensed: 0, unlicensed: 0, tile_licensed: 0, tile_unlicensed: 0 }
   });
   const [selectedMonth, setSelectedMonth] = useState('');
   const [monthlyStats, setMonthlyStats] = useState({
@@ -27,10 +27,21 @@ function NewDashboard({ user, onLogout }) {
     north: { terrestrial: 0, tile: 0, asphalt: 0 },
     south: { terrestrial: 0, tile: 0, asphalt: 0 }
   });
+  const [last24HoursCounts, setLast24HoursCounts] = useState({});
 
   useEffect(() => {
     fetchProjectsData();
+    fetchLast24HoursCounts();
   }, [selectedMonth]);
+
+  const fetchLast24HoursCounts = async () => {
+    try {
+      const response = await axios.get(`${API}/reports/last-24-hours`);
+      setLast24HoursCounts(response.data);
+    } catch (error) {
+      console.error('Error fetching 24 hours counts:', error);
+    }
+  };
 
   const fetchProjectsData = async () => {
     setLoading(true);
