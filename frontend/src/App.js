@@ -67,6 +67,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <DeviceViewSelector onViewSelected={(view) => setDeviceView(view)} />
       <Routes>
         <Route
           path="/login"
