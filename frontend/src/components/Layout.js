@@ -70,6 +70,39 @@ function Layout({ children, user, onLogout }) {
                   مسؤول
                 </span>
               )}
+              {/* زر تبديل العرض */}
+              <button
+                onClick={() => {
+                  const currentView = localStorage.getItem('deviceView') || 'desktop';
+                  const newView = currentView === 'mobile' ? 'desktop' : 'mobile';
+                  localStorage.setItem('deviceView', newView);
+                  
+                  // تطبيق العرض الجديد
+                  let viewport = document.querySelector('meta[name="viewport"]');
+                  if (!viewport) {
+                    viewport = document.createElement('meta');
+                    viewport.name = 'viewport';
+                    document.head.appendChild(viewport);
+                  }
+                  
+                  if (newView === 'mobile') {
+                    viewport.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                    document.body.classList.add('mobile-view');
+                    document.body.classList.remove('desktop-view');
+                  } else {
+                    viewport.content = 'width=1200';
+                    document.body.classList.add('desktop-view');
+                    document.body.classList.remove('mobile-view');
+                  }
+                  
+                  window.location.reload();
+                }}
+                className="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+                title="تبديل العرض"
+              >
+                {(localStorage.getItem('deviceView') || 'desktop') === 'mobile' ? '🖥️' : '📱'}
+              </button>
+              
               <button
                 onClick={onLogout}
                 className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
