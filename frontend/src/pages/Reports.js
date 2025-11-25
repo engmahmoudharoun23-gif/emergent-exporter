@@ -244,7 +244,15 @@ function Reports({ user, onLogout }) {
                   placeholder="🔍 ابحث برقم البلاغ أو رقم الرخصة (فوري)" 
                   value={filters.search} 
                   onChange={(e) => handleQuickSearch('search', e.target.value)}
+                  onPaste={(e) => {
+                    // السماح بالنسخ واللصق والبحث الفوري
+                    setTimeout(() => {
+                      handleQuickSearch('search', e.target.value);
+                    }, 10);
+                  }}
                   className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-medium" 
+                  autoComplete="off"
+                  spellCheck="false"
                 />
               </div>
               
