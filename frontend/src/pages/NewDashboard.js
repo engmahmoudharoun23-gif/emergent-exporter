@@ -278,30 +278,30 @@ function NewDashboard({ user, onLogout }) {
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90">نسبة الإنجاز</p>
-                <p className="text-3xl font-bold mt-2">{completionRate}%</p>
+                <p className="text-sm opacity-90">إجمالي بلاغات المشروع الغربي</p>
+                <p className="text-3xl font-bold mt-2">{projectsStats.west.total}</p>
               </div>
-              <div className="text-5xl opacity-20">✅</div>
+              <div className="text-5xl opacity-20">🏛️</div>
             </div>
           </div>
           
           <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg shadow-lg p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90">متبقي الأسفلت</p>
-                <p className="text-3xl font-bold mt-2">{totalAsphaltRemaining}</p>
+                <p className="text-sm opacity-90">إجمالي بلاغات المشروع الشمالي</p>
+                <p className="text-3xl font-bold mt-2">{projectsStats.north.total}</p>
               </div>
-              <div className="text-5xl opacity-20">⚠️</div>
+              <div className="text-5xl opacity-20">🏛️</div>
             </div>
           </div>
           
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90">نسبة الرخص</p>
-                <p className="text-3xl font-bold mt-2">{licenseRate}%</p>
+                <p className="text-sm opacity-90">إجمالي بلاغات المشروع الجنوبي</p>
+                <p className="text-3xl font-bold mt-2">{projectsStats.south.total}</p>
               </div>
-              <div className="text-5xl opacity-20">📄</div>
+              <div className="text-5xl opacity-20">🏛️</div>
             </div>
           </div>
         </div>
