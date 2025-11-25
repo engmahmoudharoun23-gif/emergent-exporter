@@ -228,7 +228,10 @@ function Reports({ user, onLogout }) {
                   >
                     <option value="">جميع المحافظات</option>
                     {user.governorates && user.governorates.map(gov => (
-                      <option key={gov} value={gov}>{gov}</option>
+                      <option key={gov} value={gov}>
+                        {gov}
+                        {last24HoursCounts[gov] > 0 && ` (${last24HoursCounts[gov]} خلال 24 ساعة)`}
+                      </option>
                     ))}
                   </select>
                 </div>
