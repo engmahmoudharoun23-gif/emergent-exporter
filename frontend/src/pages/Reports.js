@@ -471,24 +471,29 @@ function Reports({ user, onLogout }) {
                       <option key={gov} value={gov}>{gov}</option>
                     ))
                   ) : (
-                    // إذا لم يكن لديه صلاحيات محددة (admin أو جميع الصلاحيات)، عرض جميع المحافظات
-                    <>
-                      <option value="الرياض">الرياض</option>
-                      <option value="مرات">مرات</option>
-                      <option value="مكة">مكة</option>
-                      <option value="المدينة">المدينة</option>
-                      <option value="الشرقية">الشرقية</option>
-                      <option value="عسير">عسير</option>
-                      <option value="تبوك">تبوك</option>
-                      <option value="القصيم">القصيم</option>
-                      <option value="حائل">حائل</option>
-                      <option value="الحدود الشمالية">الحدود الشمالية</option>
-                      <option value="جازان">جازان</option>
-                      <option value="نجران">نجران</option>
-                      <option value="الباحة">الباحة</option>
-                      <option value="الجوف">الجوف</option>
-                    </>
+                    // استخدام getAvailableGovernorates() للحصول على المحافظات المناسبة
+                    getAvailableGovernorates().map((gov) => (
+                      <option key={gov} value={gov}>{gov}</option>
+                    ))
                   )}
+                </select>
+              </div>
+              
+              {/* نوع البلاغ */}
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium text-gray-700">📋 نوع البلاغ:</label>
+                <select 
+                  value={exportFilters.report_type || ''} 
+                  onChange={(e) => {
+                    setExportFilters({...exportFilters, report_type: e.target.value});
+                    setExportCount(null);
+                  }}
+                  className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[120px]"
+                >
+                  <option value="">جميع الأنواع</option>
+                  <option value="ترابي">ترابي</option>
+                  <option value="بلاط">بلاط</option>
+                  <option value="أسفلت">أسفلت</option>
                 </select>
               </div>
               
