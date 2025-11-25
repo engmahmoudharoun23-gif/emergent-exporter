@@ -328,7 +328,7 @@ function ReportForm({ user, onLogout }) {
                 <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري</p>
               </div>
               
-              <div className="md:col-span-2">
+              <div className="md:col-span-2 grid grid-cols-2 gap-4">
                 <label className="flex items-center space-x-2 space-x-reverse cursor-pointer">
                   <input 
                     type="checkbox" 
@@ -337,6 +337,15 @@ function ReportForm({ user, onLogout }) {
                     className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                   />
                   <span className="text-sm font-medium text-gray-700">تم إصدار رخصة الأسفلت</span>
+                </label>
+                <label className="flex items-center space-x-2 space-x-reverse cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    checked={formData.wfm_closed} 
+                    onChange={(e) => setFormData({...formData, wfm_closed: e.target.checked})} 
+                    className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                  />
+                  <span className="text-sm font-medium text-gray-700">مقفلة WFM</span>
                 </label>
               </div>
               
