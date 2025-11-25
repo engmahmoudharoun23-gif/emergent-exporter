@@ -16,9 +16,7 @@ function Reports({ user, onLogout }) {
     project: '', 
     governorate: '', 
     report_type: '', 
-    status: '',
-    date_from: '',
-    date_to: ''
+    status: ''
   });
   
   // حساب المحافظات المتاحة حسب المشروع المختار
