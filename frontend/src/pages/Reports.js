@@ -257,7 +257,7 @@ function Reports({ user, onLogout }) {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">جميع المحافظات</option>
-                    {user.governorates && user.governorates.map(gov => (
+                    {getAvailableGovernorates().map(gov => (
                       <option key={gov} value={gov}>
                         {gov}
                         {last24HoursCounts[gov] > 0 && ` (🔴 ${last24HoursCounts[gov]})`}
