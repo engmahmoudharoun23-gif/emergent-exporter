@@ -246,7 +246,7 @@ function ProjectView({ user, onLogout }) {
                           <td className="px-6 py-4 whitespace-nowrap">{report.report_number}</td>
                           <td className="px-6 py-4 whitespace-nowrap">{report.governorate}</td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            {report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('ar-SA') : '-'}
+                            {report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('en-GB') : '-'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <button
