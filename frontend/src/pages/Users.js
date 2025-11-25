@@ -256,6 +256,35 @@ function Users({ user, onLogout }) {
                     المحافظات المحددة: {selectedGovernorates.join(', ')}
                   </div>
                 )}
+                
+                {/* إضافة محافظة يدوياً */}
+                <div className="mt-3 p-3 bg-gray-50 rounded-lg">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    إضافة محافظة يدوياً (إذا لم تكن في القائمة)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="اسم المحافظة"
+                      id="newGovernorate"
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const input = document.getElementById('newGovernorate');
+                        const newGov = input.value.trim();
+                        if (newGov && !selectedGovernorates.includes(newGov)) {
+                          setSelectedGovernorates([...selectedGovernorates, newGov]);
+                          input.value = '';
+                        }
+                      }}
+                      className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                    >
+                      ➕ إضافة
+                    </button>
+                  </div>
+                </div>
               </div>
               
               <div className="flex gap-2">
