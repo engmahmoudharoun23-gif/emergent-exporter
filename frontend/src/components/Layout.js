@@ -43,7 +43,9 @@ function Layout({ children, user, onLogout }) {
           <div className="flex justify-between items-center py-4 px-32">
             <div className="flex flex-col space-y-1">
               <h1 className="text-2xl font-bold text-white">نظام إدارة البلاغات المستلمة من WFM</h1>
-              <p className="text-sm text-white/90">الإستشاري - مكتب بيت الخبرة للإستشارات الهندسية</p>
+              <p className="text-sm text-white/90">الإستشاري - شركة بيت الخبرة للإستشارات الهندسية</p>
+              <p className="text-xs text-white/80">م/ أحمد عبيدات</p>
+              <p className="text-xs text-white/70">أ/ أحمد حافظ - منسق المشاريع</p>
             </div>
             <div className="flex items-center space-x-4 space-x-reverse">
               {/* الصورة الشخصية */}
