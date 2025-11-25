@@ -44,3 +44,68 @@ body {
 .animate-spin {
   animation: spin 1s linear infinite;
 }
+
+/* Mobile View Styles */
+body.mobile-view {
+  font-size: 14px;
+}
+
+body.mobile-view table {
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.mobile-view th,
+body.mobile-view td {
+  padding: 8px 10px !important;
+  font-size: 12px !important;
+}
+
+body.mobile-view button {
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+}
+
+body.mobile-view h1 {
+  font-size: 20px !important;
+}
+
+body.mobile-view h2 {
+  font-size: 18px !important;
+}
+
+body.mobile-view input,
+body.mobile-view select,
+body.mobile-view textarea {
+  font-size: 14px !important;
+  padding: 10px !important;
+}
+
+body.mobile-view .sidebar {
+  width: 100%;
+  position: relative;
+}
+
+body.mobile-view .main-content {
+  margin-right: 0;
+  padding: 10px;
+}
+
+/* Desktop View Styles */
+body.desktop-view {
+  min-width: 1200px;
+}
+
+/* Responsive Tables for Mobile */
+@media screen and (max-width: 768px) {
+  body.mobile-view table {
+    font-size: 11px;
+  }
+  
+  body.mobile-view th,
+  body.mobile-view td {
+    padding: 6px 8px !important;
+  }
+}
