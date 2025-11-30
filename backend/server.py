@@ -643,6 +643,7 @@ async def create_report(
     latitude: Optional[str] = Form(None),
     longitude: Optional[str] = Form(None),
     asphalt_license_issued: Optional[str] = Form("false"),
+    wfm_closed: Optional[str] = Form("false"),
     created_at: Optional[str] = Form(None),
     closed_at: Optional[str] = Form(None),
     images: List[UploadFile] = File(default=[]),
