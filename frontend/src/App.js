@@ -11,6 +11,8 @@ import Settings from './pages/Settings';
 import ProjectView from './pages/ProjectView';
 import TeamManagement from './pages/TeamManagement';
 import Contractors from './pages/Contractors';
+import Extracts from './pages/Extracts';
+import ExtractForm from './pages/ExtractForm';
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
