@@ -99,6 +99,8 @@ function ReportForm({ user, onLogout }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMessage(''); // مسح أي رسالة خطأ سابقة
+
     try {
       const form = new FormData();
       
@@ -140,6 +142,7 @@ function ReportForm({ user, onLogout }) {
           maxBodyLength: Infinity
         });
         alert('✅ تم تحديث البلاغ بنجاح!');
+        navigate('/reports');
       } else {
         await axios.post(`${API}/reports`, form, { 
           headers: { 'Content-Type': 'multipart/form-data' },
@@ -147,19 +150,20 @@ function ReportForm({ user, onLogout }) {
           maxBodyLength: Infinity
         });
         alert('✅ تم إضافة البلاغ بنجاح!');
+        navigate('/reports');
       }
-      navigate('/reports');
     } catch (error) {
       console.error('Failed to save report:', error);
+      console.error('Error response:', error.response);
       
-      // عرض رسالة الخطأ بشكل واضح
-      const errorMessage = error.response?.data?.detail || error.message || 'حدث خطأ غير معروف';
+      // الحصول على رسالة الخطأ
+      const errorMsg = error.response?.data?.detail || error.message || 'حدث خطأ غير معروف';
       
-      // إنشاء رسالة منبثقة واضحة
-      alert(`❌ فشل في حفظ البلاغ!\n\n${errorMessage}\n\nالرجاء التحقق من البيانات والمحاولة مرة أخرى.`);
+      // عرض الرسالة في الصفحة وفي alert
+      setErrorMessage(errorMsg);
+      alert(`❌ فشل في حفظ البلاغ!\n\n${errorMsg}\n\nالرجاء التحقق من البيانات والمحاولة مرة أخرى.`);
       
       setLoading(false);
-      return; // إيقاف التنفيذ هنا
     } finally {
       setLoading(false);
     }
