@@ -1064,6 +1064,8 @@ async def update_report(
         update_data["diameter_mm"] = diameter_mm
     if contractor is not None:
         update_data["contractor"] = contractor
+    if wfm_closed is not None:
+        update_data["wfm_closed"] = (wfm_closed.lower() == "true" if wfm_closed else False)
     if created_at is not None:
         update_data["created_at"] = datetime.fromisoformat(created_at).isoformat()
     if closed_at is not None:
