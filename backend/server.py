@@ -1800,6 +1800,200 @@ async def delete_contractor(
     return {"message": "تم حذف المقاول بنجاح"}
 
 
+# ============= EXTRACTS (المستخلصات) ENDPOINTS =============
+
+@api_router.get("/extracts", response_model=List[ExtractResponse])
+async def get_extracts(
+    project: Optional[str] = None,
+    current_user: User = Depends(get_current_user)
+):
+    """الحصول على قائمة المستخلصات مع فلترة حسب المشروع"""
+    query = {"is_deleted": False}
+    
+    # فلترة حسب المشروع إذا تم تحديده
+    if project:
+        query["project"] = project
+    
+    # فلترة حسب صلاحيات المستخدم
+    # يظهر فقط لـ: admin, level 2, أو المستخدمين الذين لديهم جميع المحافظات
+    if current_user.role != "admin":
+        # للمستوى الثاني والمستخدمين الذين لديهم جميع المحافظات
+        if not current_user.governorates or len(current_user.governorates) == 0:
+            # لديه جميع المحافظات - يرى كل شيء
+            pass
+        else:
+            # فلترة حسب المشاريع المخصصة
+            if current_user.projects and len(current_user.projects) > 0:
+                query["project"] = {"$in": current_user.projects}
+    
+    extracts = await db.extracts.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    # تحويل التواريخ
+    for extract in extracts:
+        if isinstance(extract.get('created_at'), str):
+            extract['created_at'] = datetime.fromisoformat(extract['created_at'])
+        if isinstance(extract.get('updated_at'), str):
+            extract['updated_at'] = datetime.fromisoformat(extract['updated_at'])
+    
+    return [ExtractResponse(**extract) for extract in extracts]
+
+
+@api_router.post("/extracts", response_model=ExtractResponse)
+async def create_extract(
+    project: str = Form(...),
+    month: int = Form(...),
+    year: int = Form(...),
+    images: List[UploadFile] = File(...),
+    current_user: User = Depends(get_current_user)
+):
+    """إنشاء مستخلص شهري جديد"""
+    # التحقق من الشهر
+    if month < 1 or month > 12:
+        raise HTTPException(status_code=400, detail="الشهر يجب أن يكون بين 1 و 12")
+    
+    # التحقق من وجود مستخلص آخر لنفس المشروع والشهر والسنة
+    existing = await db.extracts.find_one({
+        "project": project,
+        "month": month,
+        "year": year,
+        "is_deleted": False
+    })
+    
+    if existing:
+        raise HTTPException(
+            status_code=400,
+            detail=f"يوجد مستخلص آخر لمشروع {project} في شهر {month}/{year}"
+        )
+    
+    # معالجة الصور
+    image_data = []
+    for image in images:
+        if image.filename:
+            content = await image.read()
+            encoded = base64.b64encode(content).decode('utf-8')
+            image_data.append(f"data:{image.content_type};base64,{encoded}")
+    
+    # إنشاء المستخلص
+    extract = Extract(
+        project=project,
+        month=month,
+        year=year,
+        images=image_data,
+        status="pending",
+        created_by=current_user.id,
+        created_by_name=current_user.full_name
+    )
+    
+    extract_dict = extract.model_dump()
+    extract_dict['created_at'] = extract.created_at.isoformat()
+    extract_dict['updated_at'] = extract.updated_at.isoformat()
+    
+    await db.extracts.insert_one(extract_dict)
+    
+    return ExtractResponse(**extract.model_dump())
+
+
+@api_router.get("/extracts/{extract_id}", response_model=ExtractResponse)
+async def get_extract(
+    extract_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """الحصول على تفاصيل مستخلص محدد"""
+    extract = await db.extracts.find_one(
+        {"id": extract_id, "is_deleted": False},
+        {"_id": 0}
+    )
+    
+    if not extract:
+        raise HTTPException(status_code=404, detail="المستخلص غير موجود")
+    
+    # تحويل التواريخ
+    if isinstance(extract.get('created_at'), str):
+        extract['created_at'] = datetime.fromisoformat(extract['created_at'])
+    if isinstance(extract.get('updated_at'), str):
+        extract['updated_at'] = datetime.fromisoformat(extract['updated_at'])
+    
+    return ExtractResponse(**extract)
+
+
+@api_router.put("/extracts/{extract_id}", response_model=ExtractResponse)
+async def update_extract(
+    extract_id: str,
+    project: Optional[str] = Form(None),
+    month: Optional[int] = Form(None),
+    year: Optional[int] = Form(None),
+    status: Optional[str] = Form(None),
+    images: List[UploadFile] = File(default=[]),
+    current_user: User = Depends(get_current_user)
+):
+    """تحديث مستخلص"""
+    extract = await db.extracts.find_one(
+        {"id": extract_id, "is_deleted": False},
+        {"_id": 0}
+    )
+    
+    if not extract:
+        raise HTTPException(status_code=404, detail="المستخلص غير موجود")
+    
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    
+    if project is not None:
+        update_data["project"] = project
+    if month is not None:
+        if month < 1 or month > 12:
+            raise HTTPException(status_code=400, detail="الشهر يجب أن يكون بين 1 و 12")
+        update_data["month"] = month
+    if year is not None:
+        update_data["year"] = year
+    if status is not None:
+        update_data["status"] = status
+    
+    # إضافة صور جديدة
+    if images and images[0].filename:
+        existing_images = extract.get('images', [])
+        new_image_data = []
+        for image in images:
+            content = await image.read()
+            encoded = base64.b64encode(content).decode('utf-8')
+            new_image_data.append(f"data:{image.content_type};base64,{encoded}")
+        update_data["images"] = existing_images + new_image_data
+    
+    await db.extracts.update_one(
+        {"id": extract_id},
+        {"$set": update_data}
+    )
+    
+    # الحصول على البيانات المحدثة
+    updated_extract = await db.extracts.find_one(
+        {"id": extract_id},
+        {"_id": 0}
+    )
+    
+    if isinstance(updated_extract.get('created_at'), str):
+        updated_extract['created_at'] = datetime.fromisoformat(updated_extract['created_at'])
+    if isinstance(updated_extract.get('updated_at'), str):
+        updated_extract['updated_at'] = datetime.fromisoformat(updated_extract['updated_at'])
+    
+    return ExtractResponse(**updated_extract)
+
+
+@api_router.delete("/extracts/{extract_id}")
+async def delete_extract(
+    extract_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """حذف مستخلص (soft delete)"""
+    result = await db.extracts.update_one(
+        {"id": extract_id},
+        {"$set": {"is_deleted": True}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="المستخلص غير موجود")
+    
+    return {"message": "تم حذف المستخلص بنجاح"}
+
+
 @api_router.get("/reports/export/pdf")
 async def export_reports_pdf(
     search: Optional[str] = Query(None),
