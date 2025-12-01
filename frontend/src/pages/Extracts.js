@@ -1,0 +1,227 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Link, useNavigate } from 'react-router-dom';
+import Layout from '../components/Layout';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const PROJECTS = [
+  'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
+  'مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط',
+  'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط'
+];
+
+const MONTHS = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+];
+
+function Extracts({ user, onLogout }) {
+  const [extracts, setExtracts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedProject, setSelectedProject] = useState('');
+  const [showImagesModal, setShowImagesModal] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchExtracts();
+  }, [selectedProject]);
+
+  const fetchExtracts = async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (selectedProject) {
+        params.append('project', selectedProject);
+      }
+      const response = await axios.get(`${API}/extracts?${params}`);
+      setExtracts(response.data);
+    } catch (error) {
+      console.error('Failed to fetch extracts:', error);
+      alert('فشل في تحميل المستخلصات');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (extractId) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذا المستخلص؟')) {
+      return;
+    }
+
+    try {
+      await axios.delete(`${API}/extracts/${extractId}`);
+      alert('تم حذف المستخلص بنجاح');
+      fetchExtracts();
+    } catch (error) {
+      console.error('Failed to delete extract:', error);
+      alert('فشل في حذف المستخلص');
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const styles = {
+      pending: 'bg-yellow-100 text-yellow-800',
+      approved: 'bg-green-100 text-green-800',
+      rejected: 'bg-red-100 text-red-800'
+    };
+
+    const labels = {
+      pending: 'تم رفع المستخلص لاعتماده',
+      approved: 'معتمد',
+      rejected: 'مرفوض'
+    };
+
+    return (
+      <span className={`px-3 py-1 rounded-full text-xs sm:text-sm font-semibold ${styles[status] || styles.pending}`}>
+        {labels[status] || status}
+      </span>
+    );
+  };
+
+  return (
+    <Layout user={user} onLogout={onLogout}>
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">المستخلصات الشهرية</h1>
+          <Link
+            to="/extracts/new"
+            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-colors text-center"
+          >
+            + إضافة مستخلص جديد
+          </Link>
+        </div>
+
+        {/* فلتر المشروع */}
+        <div className="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-6">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            تصفية حسب المشروع
+          </label>
+          <select
+            value={selectedProject}
+            onChange={(e) => setSelectedProject(e.target.value)}
+            className="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
+          >
+            <option value="">جميع المشاريع</option>
+            {PROJECTS.map((project) => (
+              <option key={project} value={project}>
+                {project}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* قائمة المستخلصات */}
+        {loading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+        ) : extracts.length === 0 ? (
+          <div className="bg-white rounded-lg shadow-md p-8 text-center">
+            <p className="text-gray-500 text-lg">لا توجد مستخلصات</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {extracts.map((extract) => (
+              <div key={extract.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                <div className="p-4 sm:p-6">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">
+                        مستخلص شهر {MONTHS[extract.month - 1]} {extract.year}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-gray-600 mb-2">
+                        {extract.project}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    {getStatusBadge(extract.status)}
+                  </div>
+
+                  <div className="flex items-center gap-2 mb-4 text-xs sm:text-sm text-gray-500">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>{extract.images.length} صورة</span>
+                  </div>
+
+                  <div className="text-xs text-gray-400 mb-4">
+                    تم الإنشاء بواسطة: {extract.created_by_name || 'غير معروف'}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() => {
+                        setSelectedImages(extract.images);
+                        setShowImagesModal(true);
+                      }}
+                      className="flex-1 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
+                    >
+                      عرض الصور
+                    </button>
+                    <Link
+                      to={`/extracts/edit/${extract.id}`}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors text-center"
+                    >
+                      تعديل
+                    </Link>
+                    <button
+                      onClick={() => handleDelete(extract.id)}
+                      className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
+                    >
+                      حذف
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Modal عرض الصور */}
+        {showImagesModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-4 sm:p-6">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-900">صور المستخلص</h3>
+                  <button
+                    onClick={() => setShowImagesModal(false)}
+                    className="text-gray-500 hover:text-gray-700 text-2xl font-bold"
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {selectedImages.map((image, index) => (
+                    <div key={index} className="border rounded-lg overflow-hidden">
+                      <img
+                        src={image}
+                        alt={`صورة ${index + 1}`}
+                        className="w-full h-auto object-contain"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-6 flex justify-center">
+                  <button
+                    onClick={() => setShowImagesModal(false)}
+                    className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                  >
+                    إغلاق
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </Layout>
+  );
+}
+
+export default Extracts;
