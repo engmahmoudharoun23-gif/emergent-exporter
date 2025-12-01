@@ -52,9 +52,76 @@ function Trash({ user, onLogout }) {
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50"><tr><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم البلاغ</th><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم الرخصة</th><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظة</th><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الحذف</th><th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th></tr></thead>
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم البلاغ</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم الرخصة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تم الحذف بواسطة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ ووقت الحذف</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th>
+                </tr>
+              </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {loading ? <tr><td colSpan="5" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr> : reports.length === 0 ? <tr><td colSpan="5" className="px-6 py-4 text-center text-gray-500">سلة المحذوفات فارغة</td></tr> : reports.map(report => <tr key={report.id}><td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.report_number}</td><td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.license_number}</td><td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.governorate}</td><td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('ar-SA') : '-'}</td><td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 space-x-reverse"><button onClick={() => handleRestore(report.id)} className="text-green-600 hover:text-green-900">استرداد</button><button onClick={() => handlePermanentDelete(report.id)} className="text-red-600 hover:text-red-900">حذف نهائي</button></td></tr>)}
+                {loading ? (
+                  <tr>
+                    <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
+                      جاري التحميل...
+                    </td>
+                  </tr>
+                ) : reports.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
+                      سلة المحذوفات فارغة
+                    </td>
+                  </tr>
+                ) : (
+                  reports.map(report => (
+                    <tr key={report.id}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {report.report_number}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {report.license_number}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {report.governorate}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                        <div className="flex items-center">
+                          <svg className="w-4 h-4 ml-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
+                          {report.deleted_by_name || report.deleted_by || 'غير معروف'}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <div className="flex flex-col">
+                          <span className="font-medium">
+                            {report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('ar-SA') : '-'}
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {report.deleted_at ? new Date(report.deleted_at).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) : ''}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 space-x-reverse">
+                        <button 
+                          onClick={() => handleRestore(report.id)} 
+                          className="text-green-600 hover:text-green-900 mr-2"
+                        >
+                          استرداد
+                        </button>
+                        <button 
+                          onClick={() => handlePermanentDelete(report.id)} 
+                          className="text-red-600 hover:text-red-900"
+                        >
+                          حذف نهائي
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
