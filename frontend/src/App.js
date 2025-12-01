@@ -112,6 +112,18 @@ function App() {
           path="/contractors"
           element={user ? <Contractors user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
         />
+        <Route
+          path="/extracts"
+          element={user ? <Extracts user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/extracts/new"
+          element={user ? <ExtractForm user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/extracts/edit/:id"
+          element={user ? <ExtractForm user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+        />
 
       </Routes>
     </BrowserRouter>
