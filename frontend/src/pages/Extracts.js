@@ -189,28 +189,57 @@ function Extracts({ user, onLogout }) {
                     تم الإنشاء بواسطة: {extract.created_by_name || 'غير معروف'}
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() => {
-                        setSelectedImages(extract.images);
-                        setShowImagesModal(true);
-                      }}
-                      className="flex-1 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
-                    >
-                      عرض الصور
-                    </button>
-                    <Link
-                      to={`/extracts/edit/${extract.id}`}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors text-center"
-                    >
-                      تعديل
-                    </Link>
-                    <button
-                      onClick={() => handleDelete(extract.id)}
-                      className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
-                    >
-                      حذف
-                    </button>
+                  <div className="flex flex-col gap-2">
+                    {/* أزرار الاعتماد/الرفض للـ Admin فقط */}
+                    {user.role === 'admin' && extract.status === 'pending' && (
+                      <div className="flex gap-2 pb-2 border-b border-gray-200">
+                        <button
+                          onClick={() => handleApprove(extract.id)}
+                          className="flex-1 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                          </svg>
+                          اعتماد
+                        </button>
+                        <button
+                          onClick={() => handleReject(extract.id)}
+                          className="flex-1 bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                          رفض
+                        </button>
+                      </div>
+                    )}
+
+                    {/* الأزرار العادية */}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => {
+                          setSelectedImages(extract.images);
+                          setShowImagesModal(true);
+                        }}
+                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
+                      >
+                        عرض الصور
+                      </button>
+                      <Link
+                        to={`/extracts/edit/${extract.id}`}
+                        className="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors text-center"
+                      >
+                        تعديل
+                      </Link>
+                      {user.role === 'admin' && (
+                        <button
+                          onClick={() => handleDelete(extract.id)}
+                          className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
+                        >
+                          حذف
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
