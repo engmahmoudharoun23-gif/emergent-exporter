@@ -174,6 +174,26 @@ function ReportForm({ user, onLogout }) {
       <div className="max-w-4xl mx-auto">
         <div className="bg-white rounded-lg shadow p-8">
           <h2 className="text-3xl font-bold text-gray-900 mb-6">{id ? 'تعديل بلاغ' : 'إضافة بلاغ جديد'}</h2>
+          
+          {/* عرض رسالة الخطأ */}
+          {errorMessage && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <span className="text-red-400 text-xl">❌</span>
+                </div>
+                <div className="mr-3">
+                  <h3 className="text-sm font-medium text-red-800">
+                    فشل في حفظ البلاغ
+                  </h3>
+                  <div className="mt-2 text-sm text-red-700">
+                    {errorMessage}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
