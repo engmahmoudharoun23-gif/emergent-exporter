@@ -679,6 +679,30 @@ async def create_report(
     images: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user)
 ):
+    # التحقق من تكرار رقم البلاغ
+    existing_report = await db.reports.find_one({
+        "report_number": report_number,
+        "is_deleted": False
+    })
+    
+    if existing_report:
+        raise HTTPException(
+            status_code=400,
+            detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
+        )
+    
+    # التحقق من تكرار رقم الرخصة
+    existing_license = await db.reports.find_one({
+        "license_number": license_number,
+        "is_deleted": False
+    })
+    
+    if existing_license:
+        raise HTTPException(
+            status_code=400,
+            detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing_license.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
+        )
+    
     image_data = []
     for image in images:
         content = await image.read()
