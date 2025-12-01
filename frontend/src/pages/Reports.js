@@ -557,7 +557,7 @@ function Reports({ user, onLogout }) {
               {/* زر إعادة تعيين */}
               <button 
                 onClick={() => {
-                  setExportFilters({ governorate: '', date_from: '', date_to: '' });
+                  setExportFilters({ governorate: '', report_type: '', status: '', date_from: '', date_to: '' });
                   setExportCount(null);
                   fetchReports(); // إرجاع جميع البلاغات
                 }}
