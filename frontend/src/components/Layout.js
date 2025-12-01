@@ -8,6 +8,24 @@ function Layout({ children, user, onLogout }) {
 
   const isActive = (path) => location.pathname === path;
 
+  // التحقق من صلاحيات عرض المستخلصات
+  const canViewExtracts = () => {
+    // 1. Admin (المستوى الأول)
+    if (user.role === 'admin') return true;
+    
+    // 2. المستوى الثاني - نفترض أن المستوى الثاني لديه governorates محددة وليس كل المحافظات
+    // أو يمكن التحقق من created_by للتأكد أنه تم إنشاؤه من admin
+    if (user.created_by && user.can_create_subusers) return true;
+    
+    // 3. المهندس محمود هارون أو أي مستخدم لديه جميع المحافظات
+    if (user.full_name && user.full_name.includes('محمود هارون')) return true;
+    
+    // 4. المستخدمين الذين لديهم جميع المحافظات (قائمة فارغة = جميع المحافظات)
+    if (!user.governorates || user.governorates.length === 0) return true;
+    
+    return false;
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header - Fully Responsive */}
