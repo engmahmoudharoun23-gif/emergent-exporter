@@ -156,14 +156,16 @@ function Reports({ user, onLogout }) {
   };
 
 
-  // البحث السريع عن البلاغات حسب المحافظة والتاريخ
+  // البحث السريع عن البلاغات حسب جميع الفلاتر
   const handleSearchExportCount = async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
       
-      // إضافة فلاتر التصدير
+      // إضافة جميع فلاتر التصدير
       if (exportFilters.governorate) params.append('governorate', exportFilters.governorate);
+      if (exportFilters.report_type) params.append('report_type', exportFilters.report_type);
+      if (exportFilters.status) params.append('status', exportFilters.status);
       if (exportFilters.date_from) params.append('date_from', exportFilters.date_from);
       if (exportFilters.date_to) params.append('date_to', exportFilters.date_to);
       
