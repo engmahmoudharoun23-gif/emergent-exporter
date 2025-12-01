@@ -312,10 +312,40 @@ function Layout({ children, user, onLogout }) {
         </aside>
 
         {/* Main Content - Responsive */}
-        <main className="flex-1 p-3 sm:p-4 md:p-6 lg:p-8 w-full">
+        <main className="flex-1 p-3 sm:p-4 md:p-6 lg:p-8 w-full min-h-[calc(100vh-200px)]">
           {children}
         </main>
       </div>
+
+      {/* Footer - يظهر في جميع الصفحات */}
+      <footer className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-4 sm:py-6 mt-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+            {/* معلومات المطور */}
+            <div className="text-center sm:text-right">
+              <p className="text-xs sm:text-sm font-medium mb-1">
+                تم إنشاء هذه المنصة بواسطة
+              </p>
+              <p className="text-sm sm:text-base font-bold">
+                م/ محمود محمد هارون
+              </p>
+              <p className="text-xs sm:text-sm text-blue-200">
+                مهندس نظم المعلومات
+              </p>
+            </div>
+
+            {/* الشعار أو معلومات إضافية */}
+            <div className="text-center sm:text-left">
+              <p className="text-xs sm:text-sm text-blue-100">
+                © 2025 نظام إدارة البلاغات المستلمة من WFM
+              </p>
+              <p className="text-xs text-blue-200">
+                جميع الحقوق محفوظة
+              </p>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
