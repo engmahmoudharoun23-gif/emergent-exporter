@@ -298,7 +298,7 @@ function ReportForm({ user, onLogout }) {
                 </select>
                 {contractors.length === 0 && (
                   <p className="text-xs text-orange-600 mt-1">
-                    ⚠️ لم يتم إضافة مقاولين لهذا المشروع بعد. اضغط "➕ إضافة مقاول" للإضافة.
+                    ⚠️ لم يتم إضافة مقاولين لهذا المشروع بعد. اضغط &quot;➕ إضافة مقاول&quot; للإضافة.
                   </p>
                 )}
               </div>
