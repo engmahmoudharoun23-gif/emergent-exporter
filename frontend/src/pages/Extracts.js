@@ -61,6 +61,42 @@ function Extracts({ user, onLogout }) {
     }
   };
 
+  const handleApprove = async (extractId) => {
+    if (!window.confirm('هل أنت متأكد من اعتماد هذا المستخلص؟')) {
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('status', 'approved');
+
+      await axios.put(`${API}/extracts/${extractId}`, formData);
+      alert('✅ تم اعتماد المستخلص بنجاح');
+      fetchExtracts();
+    } catch (error) {
+      console.error('Failed to approve extract:', error);
+      alert('فشل في اعتماد المستخلص');
+    }
+  };
+
+  const handleReject = async (extractId) => {
+    if (!window.confirm('هل أنت متأكد من رفض هذا المستخلص؟')) {
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('status', 'rejected');
+
+      await axios.put(`${API}/extracts/${extractId}`, formData);
+      alert('❌ تم رفض المستخلص');
+      fetchExtracts();
+    } catch (error) {
+      console.error('Failed to reject extract:', error);
+      alert('فشل في رفض المستخلص');
+    }
+  };
+
   const getStatusBadge = (status) => {
     const styles = {
       pending: 'bg-yellow-100 text-yellow-800',
