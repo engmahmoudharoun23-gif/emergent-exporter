@@ -303,6 +303,80 @@ function Settings({ user, onLogout }) {
             <li>سيتم تسجيل خروجك تلقائياً بعد تغيير كلمة المرور (سجل دخول مرة أخرى)</li>
           </ul>
         </div>
+
+        {/* معلومات المطور */}
+        <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl shadow-2xl p-6 sm:p-8 text-white">
+          <div className="flex flex-col items-center text-center space-y-4">
+            {/* أيقونة */}
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center backdrop-blur-sm">
+              <svg className="w-10 h-10 sm:w-12 sm:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+            </div>
+
+            {/* العنوان */}
+            <div className="space-y-2">
+              <h3 className="text-xl sm:text-2xl font-bold">
+                تم إنشاء هذه المنصة بواسطة
+              </h3>
+              <div className="h-1 w-32 bg-white bg-opacity-50 rounded-full mx-auto"></div>
+            </div>
+
+            {/* معلومات المطور */}
+            <div className="space-y-3 py-4">
+              <h4 className="text-2xl sm:text-3xl font-black tracking-wide">
+                م/ محمود محمد هارون
+              </h4>
+              <p className="text-lg sm:text-xl font-semibold text-blue-100">
+                مهندس نظم المعلومات
+              </p>
+            </div>
+
+            {/* معلومات إضافية */}
+            <div className="w-full max-w-md pt-6 border-t border-white border-opacity-30">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div className="bg-white bg-opacity-10 rounded-lg p-3 backdrop-blur-sm">
+                  <p className="text-blue-100 text-xs mb-1">التخصص</p>
+                  <p className="font-semibold">نظم المعلومات</p>
+                </div>
+                <div className="bg-white bg-opacity-10 rounded-lg p-3 backdrop-blur-sm">
+                  <p className="text-blue-100 text-xs mb-1">سنة الإنشاء</p>
+                  <p className="font-semibold">2025</p>
+                </div>
+              </div>
+            </div>
+
+            {/* شكر */}
+            <div className="pt-4">
+              <p className="text-sm text-blue-100">
+                🌟 شكراً لاستخدامك نظام إدارة البلاغات 🌟
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* معلومات النظام */}
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+          <h4 className="text-sm font-bold text-gray-900 mb-3">ℹ️ معلومات النظام:</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div className="flex justify-between">
+              <span className="text-gray-600">الإصدار:</span>
+              <span className="font-semibold text-gray-900">1.0.0</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-600">نوع النظام:</span>
+              <span className="font-semibold text-gray-900">Full Stack</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-600">التقنيات:</span>
+              <span className="font-semibold text-gray-900">React + FastAPI</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-600">قاعدة البيانات:</span>
+              <span className="font-semibold text-gray-900">MongoDB</span>
+            </div>
+          </div>
+        </div>
       </div>
     </Layout>
   );
