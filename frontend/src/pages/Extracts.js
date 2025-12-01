@@ -161,7 +161,18 @@ function Extracts({ user, onLogout }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {extracts.map((extract) => (
-              <div key={extract.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+              <div 
+                key={extract.id} 
+                className={`bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow ${
+                  extract.status === 'pending' ? 'ring-2 ring-yellow-400' : ''
+                }`}
+              >
+                {/* شريط ملون حسب الحالة */}
+                <div className={`h-2 ${
+                  extract.status === 'pending' ? 'bg-yellow-400' : 
+                  extract.status === 'approved' ? 'bg-green-500' : 
+                  'bg-red-500'
+                }`}></div>
                 <div className="p-4 sm:p-6">
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex-1">
