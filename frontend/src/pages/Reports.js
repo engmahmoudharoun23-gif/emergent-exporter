@@ -19,15 +19,20 @@ function Reports({ user, onLogout }) {
     status: ''
   });
   
-  // حساب المحافظات المتاحة حسب المشروع المختار
+  // حساب المحافظات المتاحة حسب صلاحيات المستخدم
   const getAvailableGovernorates = () => {
+    // المستوى الثالث (لديه محافظات محددة) - يرى محافظاته فقط
+    if (user.governorates && user.governorates.length > 0) {
+      return user.governorates;
+    }
+    
+    // المستوى الثاني أو Admin (ليس لديه محافظات محددة)
     // إذا كان هناك مشروع محدد في الفلتر
     if (filters.project && PROJECT_GOVERNORATES[filters.project]) {
       return PROJECT_GOVERNORATES[filters.project];
     }
     
-    // إذا كان المستخدم admin أو level 1 بدون مشروع محدد
-    // يرى المحافظات حسب مشاريعه
+    // إذا كان المستخدم له مشاريع محددة - جمع محافظات مشاريعه
     if (user.projects && user.projects.length > 0) {
       const govs = [];
       user.projects.forEach(project => {
@@ -38,13 +43,8 @@ function Reports({ user, onLogout }) {
       return [...new Set(govs)]; // إزالة التكرار
     }
     
-    // للمستخدمين الآخرين - حسب صلاحياتهم
-    if (user.governorates && user.governorates.length > 0) {
-      return user.governorates;
-    }
-    
-    // افتراضياً - جميع المحافظات
-    return Object.values(PROJECT_GOVERNORATES).flat();
+    // افتراضياً (Admin بدون مشاريع) - جميع المحافظات
+    return [...new Set(Object.values(PROJECT_GOVERNORATES).flat())];
   };
   // حقول التصدير منفصلة
   const [exportFilters, setExportFilters] = useState({
