@@ -21,6 +21,7 @@ function Extracts({ user, onLogout }) {
   const [extracts, setExtracts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedProject, setSelectedProject] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [showImagesModal, setShowImagesModal] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
   const navigate = useNavigate();
@@ -28,6 +29,12 @@ function Extracts({ user, onLogout }) {
   useEffect(() => {
     fetchExtracts();
   }, [selectedProject]);
+
+  // فلترة المستخلصات حسب الحالة
+  const filteredExtracts = extracts.filter(extract => {
+    if (statusFilter === 'all') return true;
+    return extract.status === statusFilter;
+  });
 
   const fetchExtracts = async () => {
     setLoading(true);
@@ -130,23 +137,59 @@ function Extracts({ user, onLogout }) {
           </Link>
         </div>
 
-        {/* فلتر المشروع */}
+        {/* الفلاتر */}
         <div className="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            تصفية حسب المشروع
-          </label>
-          <select
-            value={selectedProject}
-            onChange={(e) => setSelectedProject(e.target.value)}
-            className="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-          >
-            <option value="">جميع المشاريع</option>
-            {PROJECTS.map((project) => (
-              <option key={project} value={project}>
-                {project}
-              </option>
-            ))}
-          </select>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* فلتر المشروع */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                تصفية حسب المشروع
+              </label>
+              <select
+                value={selectedProject}
+                onChange={(e) => setSelectedProject(e.target.value)}
+                className="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
+              >
+                <option value="">جميع المشاريع</option>
+                {PROJECTS.map((project) => (
+                  <option key={project} value={project}>
+                    {project}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* فلتر الحالة - للـ Admin فقط */}
+            {user.role === 'admin' && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  تصفية حسب الحالة
+                </label>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
+                >
+                  <option value="all">جميع الحالات</option>
+                  <option value="pending">⏳ معلقة (تحتاج اعتماد)</option>
+                  <option value="approved">✅ معتمدة</option>
+                  <option value="rejected">❌ مرفوضة</option>
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* عداد المستخلصات المعلقة للـ Admin */}
+          {user.role === 'admin' && (
+            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <p className="text-sm font-medium text-yellow-800">
+                📋 المستخلصات المعلقة التي تحتاج اعتمادك: 
+                <span className="text-lg font-bold mr-2">
+                  {extracts.filter(e => e.status === 'pending').length}
+                </span>
+              </p>
+            </div>
+          )}
         </div>
 
         {/* قائمة المستخلصات */}
@@ -154,13 +197,13 @@ function Extracts({ user, onLogout }) {
           <div className="flex justify-center items-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
-        ) : extracts.length === 0 ? (
+        ) : filteredExtracts.length === 0 ? (
           <div className="bg-white rounded-lg shadow-md p-8 text-center">
             <p className="text-gray-500 text-lg">لا توجد مستخلصات</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {extracts.map((extract) => (
+            {filteredExtracts.map((extract) => (
               <div 
                 key={extract.id} 
                 className={`bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow ${
