@@ -680,6 +680,7 @@ async def create_report(
         latitude=latitude,
         longitude=longitude,
         asphalt_license_issued=(asphalt_license_issued.lower() == "true" if asphalt_license_issued else False),
+        wfm_closed=(wfm_closed.lower() == "true" if wfm_closed else False),
         images=image_data,
         created_by=current_user.id,
         created_at=created_at_dt,
