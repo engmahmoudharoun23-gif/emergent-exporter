@@ -9,21 +9,19 @@ function Layout({ children, user, onLogout }) {
   const isActive = (path) => location.pathname === path;
 
   // التحقق من صلاحيات عرض المستخلصات
-  // تظهر فقط لـ: Admin (المستوى الأول)، المستوى الثاني (لديهم جميع المحافظات)، والمهندس محمود هارون
+  // تظهر لـ: Admin، المستوى الثاني، محمود هارون
+  // تُخفى فقط من المستوى الثالث (الذين لديهم محافظات محددة فقط)
   const canViewExtracts = () => {
-    // 1. Admin (المستوى الأول)
+    // 1. Admin (المستوى الأول) - دائماً يظهر
     if (user.role === 'admin') return true;
     
-    // 2. المهندس محمود هارون
+    // 2. المهندس محمود هارون - دائماً يظهر
     if (user.full_name && user.full_name.includes('محمود هارون')) return true;
     
-    // 3. المستوى الثاني - المستخدمين الذين لديهم جميع المحافظات (governorates فارغة أو غير موجودة)
+    // 3. إذا كان user ولا يوجد لديه محافظات محددة = المستوى الثاني - يظهر
     if (user.role === 'user' && (!user.governorates || user.governorates.length === 0)) return true;
     
-    // 4. المستخدمين الذين يمكنهم إنشاء مستخدمين فرعيين (المستوى الثاني)
-    if (user.role === 'user' && user.can_create_subusers === true && user.created_by) return true;
-    
-    // المستوى الثالث (لديهم محافظات محددة) = false
+    // 4. المستوى الثالث فقط (لديهم governorates محددة > 0) = لا يظهر
     return false;
   };
 
