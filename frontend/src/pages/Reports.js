@@ -188,10 +188,11 @@ function Reports({ user, onLogout }) {
   const handleExport = async (format) => {
     try {
       const params = new URLSearchParams();
-      Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
       
-      // إضافة فلاتر التصدير
+      // إضافة جميع فلاتر التصدير
       if (exportFilters.governorate) params.append('governorate', exportFilters.governorate);
+      if (exportFilters.report_type) params.append('report_type', exportFilters.report_type);
+      if (exportFilters.status) params.append('status', exportFilters.status);
       if (exportFilters.date_from) params.append('date_from', exportFilters.date_from);
       if (exportFilters.date_to) params.append('date_to', exportFilters.date_to);
       
