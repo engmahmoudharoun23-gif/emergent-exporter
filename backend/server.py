@@ -245,6 +245,36 @@ class ReportResponse(BaseModel):
     is_deleted: bool
 
 
+class Extract(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    project: str
+    month: int  # 1-12
+    year: int  # 2025, 2026, etc.
+    images: List[str] = []
+    status: str = "pending"  # pending, approved, rejected
+    created_by: str
+    created_by_name: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_deleted: bool = False
+
+
+class ExtractResponse(BaseModel):
+    id: str
+    project: str
+    month: int
+    year: int
+    images: List[str]
+    status: str
+    created_by: str
+    created_by_name: Optional[str]
+    created_at: datetime
+    updated_at: datetime
+    is_deleted: bool
+
+
 # ============= HELPER FUNCTIONS =============
 
 def verify_password(plain_password, hashed_password):
