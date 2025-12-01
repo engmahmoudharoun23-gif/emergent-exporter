@@ -1259,6 +1259,16 @@ async def get_deleted_reports(current_user: User = Depends(get_current_user)):
     
     reports = await db.reports.find(query, {"_id": 0}).sort("deleted_at", -1).to_list(1000)
     
+    # جلب أسماء المستخدمين الذين حذفوا البلاغات
+    deleted_by_ids = [r.get('deleted_by') for r in reports if r.get('deleted_by')]
+    deleted_by_users = {}
+    if deleted_by_ids:
+        users = await db.users.find(
+            {'id': {'$in': list(set(deleted_by_ids))}},
+            {'_id': 0, 'id': 1, 'full_name': 1}
+        ).to_list(1000)
+        deleted_by_users = {u['id']: u.get('full_name', 'غير معروف') for u in users}
+    
     for report in reports:
         if isinstance(report.get('report_date'), str):
             report['report_date'] = datetime.fromisoformat(report['report_date'])
@@ -1268,6 +1278,11 @@ async def get_deleted_reports(current_user: User = Depends(get_current_user)):
             report['updated_at'] = datetime.fromisoformat(report['updated_at'])
         if report.get('deleted_at') and isinstance(report['deleted_at'], str):
             report['deleted_at'] = datetime.fromisoformat(report['deleted_at'])
+        # إضافة اسم من حذف البلاغ
+        if report.get('deleted_by'):
+            report['deleted_by_name'] = deleted_by_users.get(report['deleted_by'], 'غير معروف')
+        else:
+            report['deleted_by_name'] = 'غير معروف'
         # Ensure closed_at field exists (for backward compatibility)
         if 'closed_at' not in report:
             report['closed_at'] = None
