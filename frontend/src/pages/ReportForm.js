@@ -138,36 +138,27 @@ function ReportForm({ user, onLogout }) {
           maxContentLength: Infinity,
           maxBodyLength: Infinity
         });
+        alert('✅ تم تحديث البلاغ بنجاح!');
       } else {
-        // فحص البلاغات المتكررة قبل الإضافة - مع فحص جميع البيانات
-        try {
-          const checkUrl = `${API}/reports/check-duplicate?report_number=${formData.report_number}&project=${formData.project}&license_number=${formData.license_number}&report_type=${formData.report_type}`;
-          const checkResponse = await axios.get(checkUrl);
-          
-          if (checkResponse.data.exists) {
-            const dupInfo = checkResponse.data.duplicate_info;
-            const message = `⚠️ تحذير: رقم البلاغ موجود مسبقاً!\n\nرقم البلاغ: ${dupInfo.report_number}\nالمحافظة: ${dupInfo.governorate}\nالحالة: ${dupInfo.status}\n\nجميع البيانات متطابقة (رقم البلاغ + رقم الرخصة + نوع البلاغ)\n\nهل تريد المتابعة بإضافة البلاغ؟`;
-            
-            if (!window.confirm(message)) {
-              setLoading(false);
-              return;
-            }
-          }
-        } catch (error) {
-          // إذا فشل الفحص، نتابع الإضافة
-          console.warn('Duplicate check failed:', error);
-        }
-        
         await axios.post(`${API}/reports`, form, { 
           headers: { 'Content-Type': 'multipart/form-data' },
           maxContentLength: Infinity,
           maxBodyLength: Infinity
         });
+        alert('✅ تم إضافة البلاغ بنجاح!');
       }
       navigate('/reports');
     } catch (error) {
       console.error('Failed to save report:', error);
-      alert('حدث خطأ في حفظ البلاغ: ' + (error.response?.data?.detail || error.message));
+      
+      // عرض رسالة الخطأ بشكل واضح
+      const errorMessage = error.response?.data?.detail || error.message || 'حدث خطأ غير معروف';
+      
+      // إنشاء رسالة منبثقة واضحة
+      alert(`❌ فشل في حفظ البلاغ!\n\n${errorMessage}\n\nالرجاء التحقق من البيانات والمحاولة مرة أخرى.`);
+      
+      setLoading(false);
+      return; // إيقاف التنفيذ هنا
     } finally {
       setLoading(false);
     }
