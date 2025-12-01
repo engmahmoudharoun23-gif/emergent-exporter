@@ -9,21 +9,22 @@ function Layout({ children, user, onLogout }) {
   const isActive = (path) => location.pathname === path;
 
   // التحقق من صلاحيات عرض المستخلصات
+  // تظهر للجميع ما عدا المستوى الأخير (الذين لا يمكنهم إنشاء مستخدمين ولديهم محافظات محددة)
   const canViewExtracts = () => {
     // 1. Admin - دائماً يظهر
     if (user.role === 'admin') return true;
     
-    // 2. محمود هارون - دائماً يظهر (بالاسم)
-    if (user.full_name && (user.full_name.includes('محمود') || user.full_name.includes('هارون'))) return true;
-    
-    // 3. المستوى الثاني - المستخدمين الذين يمكنهم إنشاء مستخدمين فرعيين
+    // 2. أي مستخدم يمكنه إنشاء مستخدمين فرعيين - يظهر
     if (user.can_create_subusers === true) return true;
     
-    // 4. أي مستخدم آخر تم إنشاؤه مباشرة بواسطة Admin
-    if (user.created_by && (user.created_by === 'admin-id' || user.created_by.includes('admin'))) return true;
+    // 3. المستوى الأخير فقط (لا يمكنه إنشاء مستخدمين ولديه محافظات محددة) - لا يظهر
+    // الباقي يظهر
+    if (user.can_create_subusers === false && user.governorates && user.governorates.length > 0) {
+      return false;
+    }
     
-    // الباقي لا يظهر
-    return false;
+    // الجميع الآخرين يظهر لهم
+    return true;
   };
 
   return (
