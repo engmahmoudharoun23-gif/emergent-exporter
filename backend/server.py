@@ -1099,6 +1099,34 @@ async def update_report(
     if not report_doc:
         raise HTTPException(status_code=404, detail="Report not found")
     
+    # التحقق من تكرار رقم البلاغ (إذا تم تغييره)
+    if report_number is not None and report_number != report_doc.get('report_number'):
+        existing_report = await db.reports.find_one({
+            "report_number": report_number,
+            "is_deleted": False,
+            "id": {"$ne": report_id}  # استثناء البلاغ الحالي
+        })
+        
+        if existing_report:
+            raise HTTPException(
+                status_code=400,
+                detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
+            )
+    
+    # التحقق من تكرار رقم الرخصة (إذا تم تغييره)
+    if license_number is not None and license_number != report_doc.get('license_number'):
+        existing_license = await db.reports.find_one({
+            "license_number": license_number,
+            "is_deleted": False,
+            "id": {"$ne": report_id}  # استثناء البلاغ الحالي
+        })
+        
+        if existing_license:
+            raise HTTPException(
+                status_code=400,
+                detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing_license.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
+            )
+    
     update_data = {}
     if report_number is not None:
         update_data["report_number"] = report_number
