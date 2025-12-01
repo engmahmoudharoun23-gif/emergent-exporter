@@ -2,79 +2,69 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 function Layout({ children, user, onLogout }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
   const isActive = (path) => location.pathname === path;
-  
-  // Check if mobile view
-  const isMobileView = () => {
-    return document.body.classList.contains('mobile-view');
-  };
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header with Logos */}
-      <header className="bg-blue-600 shadow-md relative">
-        {/* Watermark Logos */}
-        <div className="absolute inset-0 flex justify-between items-center px-12 pointer-events-none">
-          {/* Logo بيت الخبرة - Right Side */}
-          <div className="transition-opacity duration-300 mr-16">
-            <img 
-              src="/bayt-alkhibra-logo.png" 
-              alt="بيت الخبرة للإستشارات الهندسية" 
-              className="h-20 w-auto object-contain"
-            />
-          </div>
-          {/* Logo شركة المياة الوطنية - Left Side */}
-          <div className="transition-opacity duration-300 ml-16">
-            <img 
-              src="/nwc-logo.png" 
-              alt="شركة المياة الوطنية" 
-              className="h-20 w-auto object-contain"
-            />
-          </div>
-        </div>
-        
-        {/* Header Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="flex justify-between items-center py-4 px-32">
-            <div className="flex flex-col space-y-1">
-              <h1 className="text-2xl font-bold text-white">نظام إدارة البلاغات المستلمة من WFM</h1>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      {/* Header - Fully Responsive */}
+      <header className="bg-blue-600 shadow-md">
+        <div className="mx-auto px-2 sm:px-4 lg:px-8">
+          <div className="flex justify-between items-center py-2 sm:py-3 lg:py-4">
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="lg:hidden text-white p-2 rounded-lg hover:bg-blue-700 transition-colors"
+              aria-label="Toggle menu"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+
+            {/* Title - Responsive */}
+            <div className="flex-1 mx-2 sm:mx-4">
+              <h1 className="text-xs sm:text-sm md:text-lg lg:text-xl xl:text-2xl font-bold text-white leading-tight">
+                نظام إدارة البلاغات المستلمة من WFM
+              </h1>
+              <div className="hidden sm:flex items-center gap-2 md:gap-3 mt-1 flex-wrap">
+                <div className="flex items-center gap-1">
+                  <svg className="w-3 h-3 md:w-4 md:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  <p className="text-sm text-white/90">م/ أحمد عبيدات - مدير المشاريع</p>
+                  <p className="text-[10px] md:text-xs text-white/90">م/ أحمد عبيدات - مدير المشاريع</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="flex items-center gap-1">
+                  <svg className="w-3 h-3 md:w-4 md:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  <p className="text-sm text-white/90">أ/ أحمد حافظ - منسق المشاريع</p>
+                  <p className="text-[10px] md:text-xs text-white/90">أ/ أحمد حافظ - منسق المشاريع</p>
                 </div>
               </div>
             </div>
-            <div className="flex items-center space-x-4 space-x-reverse">
-              {/* الصورة الشخصية */}
+
+            {/* User Info & Actions - Responsive */}
+            <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
+              {/* Profile Picture */}
               {user.profile_picture ? (
                 <img 
                   src={user.profile_picture} 
                   alt="Profile" 
-                  className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-lg"
+                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-white shadow-lg"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white text-lg font-bold border-2 border-white shadow-lg">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 flex items-center justify-center text-white text-sm sm:text-lg font-bold border-2 border-white shadow-lg">
                   {user.full_name?.charAt(0) || user.username?.charAt(0) || '👤'}
                 </div>
               )}
               
-              <span className="text-white font-medium flex items-center gap-2">
+              {/* User Name - Hidden on small screens */}
+              <span className="hidden md:flex text-white font-medium items-center gap-2 text-sm lg:text-base">
                 {user.title && (
-                  <span className="text-2xl" title={user.title}>
+                  <span className="text-lg lg:text-2xl" title={user.title}>
                     {user.title.includes('مهندس') || user.title.includes('المهندس') ? '👨‍💼' : 
                      user.title.includes('دكتور') || user.title.includes('الدكتور') ? '👨‍⚕️' :
                      user.title.includes('أستاذ') || user.title.includes('الأستاذ') ? '👨‍🏫' :
@@ -84,64 +74,83 @@ function Layout({ children, user, onLogout }) {
                 )}
                 <span>{user.full_name}</span>
               </span>
+              
+              {/* Admin Badge */}
               {user.role === 'admin' && (
-                <span className="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                <span className="hidden sm:inline-block bg-purple-100 text-purple-800 text-[10px] sm:text-xs font-semibold px-1.5 sm:px-2.5 py-0.5 rounded">
                   مسؤول
                 </span>
               )}
-              {/* زر تبديل العرض */}
-              <button
-                onClick={() => {
-                  const currentView = localStorage.getItem('deviceView') || 'desktop';
-                  const newView = currentView === 'mobile' ? 'desktop' : 'mobile';
-                  localStorage.setItem('deviceView', newView);
-                  
-                  // تطبيق العرض الجديد
-                  let viewport = document.querySelector('meta[name="viewport"]');
-                  if (!viewport) {
-                    viewport = document.createElement('meta');
-                    viewport.name = 'viewport';
-                    document.head.appendChild(viewport);
-                  }
-                  
-                  if (newView === 'mobile') {
-                    viewport.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
-                    document.body.classList.add('mobile-view');
-                    document.body.classList.remove('desktop-view');
-                  } else {
-                    viewport.content = 'width=1200';
-                    document.body.classList.add('desktop-view');
-                    document.body.classList.remove('mobile-view');
-                  }
-                  
-                  window.location.reload();
-                }}
-                className="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
-                title="تبديل العرض"
-              >
-                {(localStorage.getItem('deviceView') || 'desktop') === 'mobile' ? '🖥️' : '📱'}
-              </button>
               
+              {/* Logout Button - Responsive */}
               <button
                 onClick={onLogout}
-                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                className="bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 sm:px-3 sm:py-2 lg:px-4 rounded-lg text-xs sm:text-sm font-medium transition-colors"
               >
-                تسجيل الخروج
+                <span className="hidden sm:inline">تسجيل الخروج</span>
+                <span className="sm:hidden">خروج</span>
               </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Logos - Responsive, hidden on mobile */}
+        <div className="hidden md:block absolute top-2 lg:top-4 left-0 right-0 pointer-events-none">
+          <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
+            <div className="opacity-30 hover:opacity-100 transition-opacity">
+              <img 
+                src="/bayt-alkhibra-logo.png" 
+                alt="بيت الخبرة" 
+                className="h-12 lg:h-16 xl:h-20 w-auto object-contain"
+              />
+            </div>
+            <div className="opacity-30 hover:opacity-100 transition-opacity">
+              <img 
+                src="/nwc-logo.png" 
+                alt="شركة المياة الوطنية" 
+                className="h-12 lg:h-16 xl:h-20 w-auto object-contain"
+              />
             </div>
           </div>
         </div>
       </header>
 
-      <div className="flex">
-        {/* Sidebar */}
-        <aside className="w-64 bg-white shadow-md min-h-screen">
-          <nav className="p-4 space-y-2">
+      <div className="flex relative">
+        {/* Overlay for mobile sidebar */}
+        {sidebarOpen && (
+          <div 
+            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          ></div>
+        )}
+
+        {/* Sidebar - Responsive */}
+        <aside className={`
+          fixed lg:static inset-y-0 right-0 z-50
+          w-64 bg-white shadow-md min-h-screen
+          transform transition-transform duration-300 ease-in-out
+          ${sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}
+        `}>
+          {/* Close button for mobile */}
+          <div className="lg:hidden flex justify-between items-center p-4 border-b">
+            <h2 className="text-lg font-bold text-gray-800">القائمة</h2>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="text-gray-600 hover:text-gray-800 p-1"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <nav className="p-3 sm:p-4 space-y-2">
             <Link
               to="/"
-              className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              onClick={() => setSidebarOpen(false)}
+              className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
               </svg>
               لوحة التحكم
@@ -151,30 +160,32 @@ function Layout({ children, user, onLogout }) {
             <div>
               <button
                 onClick={() => setProjectsOpen(!projectsOpen)}
-                className="w-full block px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-100 text-right"
+                className="w-full block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-100 text-right text-sm sm:text-base"
               >
-                <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
                 المشاريع
-                <svg className={`inline-block w-4 h-4 mr-2 transition-transform ${projectsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={`inline-block w-3 h-3 sm:w-4 sm:h-4 mr-2 transition-transform ${projectsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
               
               {projectsOpen && (
-                <div className="mr-4 mt-1 space-y-1">
+                <div className="mr-3 sm:mr-4 mt-1 space-y-1">
                   {(user.projects.length === 0 || user.projects.includes('مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط')) && (
                     <>
                       <Link
                         to="/project/west"
-                        className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname === '/project/west' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`block px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition-colors ${location.pathname === '/project/west' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
                       >
                         📊 المحافظات الغربية
                       </Link>
                       <Link
                         to="/reports?project=مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"
-                        className={`block px-4 py-2 mr-4 rounded-lg text-xs transition-colors ${location.search.includes('القطاع الأوسط') && location.search.includes('الغربية') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:bg-gray-50'}`}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`block px-3 sm:px-4 py-2 mr-3 sm:mr-4 rounded-lg text-[10px] sm:text-xs transition-colors ${location.search.includes('القطاع الأوسط') && location.search.includes('الغربية') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:bg-gray-50'}`}
                       >
                         📋 البلاغات
                       </Link>
@@ -184,13 +195,15 @@ function Layout({ children, user, onLogout }) {
                     <>
                       <Link
                         to="/project/north"
-                        className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname === '/project/north' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`block px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition-colors ${location.pathname === '/project/north' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
                       >
                         📊 المحافظات الشمالية
                       </Link>
                       <Link
                         to="/reports?project=مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط"
-                        className={`block px-4 py-2 mr-4 rounded-lg text-xs transition-colors ${location.search.includes('القطاع الأوسط') && location.search.includes('الشمالية') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:bg-gray-50'}`}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`block px-3 sm:px-4 py-2 mr-3 sm:mr-4 rounded-lg text-[10px] sm:text-xs transition-colors ${location.search.includes('القطاع الأوسط') && location.search.includes('الشمالية') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:bg-gray-50'}`}
                       >
                         📋 البلاغات
                       </Link>
@@ -200,13 +213,15 @@ function Layout({ children, user, onLogout }) {
                     <>
                       <Link
                         to="/project/south"
-                        className={`block px-4 py-2 rounded-lg text-sm transition-colors ${location.pathname === '/project/south' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`block px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition-colors ${location.pathname === '/project/south' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
                       >
                         📊 المحافظات الجنوبية
                       </Link>
                       <Link
                         to="/reports?project=مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط"
-                        className={`block px-4 py-2 mr-4 rounded-lg text-xs transition-colors ${location.search.includes('القطاع الأوسط') && location.search.includes('الجنوبية') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:bg-gray-50'}`}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`block px-3 sm:px-4 py-2 mr-3 sm:mr-4 rounded-lg text-[10px] sm:text-xs transition-colors ${location.search.includes('القطاع الأوسط') && location.search.includes('الجنوبية') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:bg-gray-50'}`}
                       >
                         📋 البلاغات
                       </Link>
@@ -215,39 +230,46 @@ function Layout({ children, user, onLogout }) {
                 </div>
               )}
             </div>
-            {/* تم حذف أيقونة البلاغات الرئيسية - البلاغات تحت كل مشروع فقط */}
+            
             <Link
               to="/team"
-              className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/team') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              onClick={() => setSidebarOpen(false)}
+              className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/team') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
               فريق العمل
             </Link>
+            
             <Link
               to="/contractors"
-              className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/contractors') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              onClick={() => setSidebarOpen(false)}
+              className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/contractors') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
               المقاولون
             </Link>
+            
             <Link
               to="/users"
-              className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/users') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              onClick={() => setSidebarOpen(false)}
+              className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/users') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
               إدارة المستخدمين
             </Link>
+            
             <Link
               to="/settings"
-              className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/settings') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              onClick={() => setSidebarOpen(false)}
+              className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/settings') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              <svg className="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
@@ -256,8 +278,8 @@ function Layout({ children, user, onLogout }) {
           </nav>
         </aside>
 
-        {/* Main Content */}
-        <main className="flex-1 p-8">
+        {/* Main Content - Responsive */}
+        <main className="flex-1 p-3 sm:p-4 md:p-6 lg:p-8 w-full">
           {children}
         </main>
       </div>
