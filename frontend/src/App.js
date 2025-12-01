@@ -11,8 +11,6 @@ import Settings from './pages/Settings';
 import ProjectView from './pages/ProjectView';
 import TeamManagement from './pages/TeamManagement';
 import Contractors from './pages/Contractors';
-import DeviceViewSelector from './components/DeviceViewSelector';
-import { observeMobileTables } from './utils/mobileTableHelper';
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -21,7 +19,6 @@ const API = `${BACKEND_URL}/api`;
 function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [deviceView, setDeviceView] = useState(localStorage.getItem('deviceView') || null);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -31,15 +28,6 @@ function App() {
     } else {
       setLoading(false);
     }
-    
-    // Initialize mobile table observer
-    const tableObserver = observeMobileTables();
-    
-    return () => {
-      if (tableObserver) {
-        tableObserver.disconnect();
-      }
-    };
   }, []);
 
   const fetchUser = async () => {
@@ -77,7 +65,6 @@ function App() {
 
   return (
     <BrowserRouter>
-      <DeviceViewSelector onViewSelected={(view) => setDeviceView(view)} />
       <Routes>
         <Route
           path="/login"
