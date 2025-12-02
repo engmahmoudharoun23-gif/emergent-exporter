@@ -2480,39 +2480,39 @@ async def startup_db():
         # Most selective field first (is_deleted), then other filters, then sort field last
         
         # For main reports queries (filtered by is_deleted + other fields, sorted by created_at)
-        await db.reports.create_index([
+        await create_index_safe(db.reports, [
             ("is_deleted", 1),
             ("project", 1),
             ("governorate", 1),
             ("created_at", -1)
         ], name="idx_reports_main_query")
         
-        await db.reports.create_index([
+        await create_index_safe(db.reports, [
             ("is_deleted", 1),
             ("contractor", 1),
             ("status", 1),
             ("created_at", -1)
         ], name="idx_reports_contractor_status")
         
-        await db.reports.create_index([
+        await create_index_safe(db.reports, [
             ("is_deleted", 1),
             ("report_type", 1),
             ("created_at", -1)
         ], name="idx_reports_type")
         
         # For search queries (report_number and license_number)
-        await db.reports.create_index([
+        await create_index_safe(db.reports, [
             ("is_deleted", 1),
             ("report_number", 1)
         ], name="idx_reports_search_number")
         
-        await db.reports.create_index([
+        await create_index_safe(db.reports, [
             ("is_deleted", 1),
             ("license_number", 1)
         ], name="idx_reports_search_license")
         
         # For 24-hour reports query
-        await db.reports.create_index([
+        await create_index_safe(db.reports, [
             ("is_deleted", 1),
             ("created_at", -1),
             ("governorate", 1),
@@ -2520,7 +2520,7 @@ async def startup_db():
         ], name="idx_reports_24h")
         
         # For deleted reports (trash)
-        await db.reports.create_index([
+        await create_index_safe(db.reports, [
             ("is_deleted", 1),
             ("deleted_at", -1)
         ], name="idx_reports_trash")
