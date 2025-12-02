@@ -2452,9 +2452,10 @@ async def startup_db():
         # ============= REPORTS COLLECTION INDEXES =============
         
         # Primary indexes - Single field
-        await db.reports.create_index("id", unique=True)
-        await db.reports.create_index("report_number", unique=True)
-        await db.reports.create_index("license_number")
+        # Using custom names to avoid conflicts with existing indexes
+        await db.reports.create_index("id", unique=True, name="idx_id_unique")
+        await db.reports.create_index("report_number", unique=True, name="idx_report_number_unique")
+        await db.reports.create_index("license_number", name="idx_license_number")
         await db.reports.create_index("governorate")
         await db.reports.create_index("project")
         await db.reports.create_index("contractor")
