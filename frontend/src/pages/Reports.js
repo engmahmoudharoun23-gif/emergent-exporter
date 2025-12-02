@@ -398,6 +398,19 @@ function Reports({ user, onLogout }) {
             </select>
               
               {/* الفلاتر الإضافية للمسؤول */}
+              <select 
+                value={filters.contractor} 
+                onChange={(e) => setFilters({...filters, contractor: e.target.value})} 
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">جميع المقاولين</option>
+                {contractors.map(contractor => (
+                  <option key={contractor.id} value={contractor.name}>
+                    {contractor.name}
+                  </option>
+                ))}
+              </select>
+              
               <select value={filters.report_type} onChange={(e) => setFilters({...filters, report_type: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="">جميع الأنواع</option>
                 <option value="ترابي">ترابي</option>
