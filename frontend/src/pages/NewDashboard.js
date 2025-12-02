@@ -421,11 +421,11 @@ function NewDashboard({ user, onLogout }) {
                   <select
                     value={selectedGovernorate24h}
                     onChange={(e) => setSelectedGovernorate24h(e.target.value)}
-                    disabled={!selectedProject24h}
+                    disabled={!selectedProject24h || availableGovernorates.length === 0}
                     className="w-full px-2 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
                   >
                     <option value="">اختر المحافظة</option>
-                    {getAvailableGovernorates().map(gov => (
+                    {availableGovernorates.map(gov => (
                       <option key={gov} value={gov}>{gov}</option>
                     ))}
                   </select>
