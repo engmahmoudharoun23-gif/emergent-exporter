@@ -3362,6 +3362,299 @@ class WFMBackendTester:
                 f"Error testing governorates permissions: {str(e)}"
             )
 
+    def test_governorate_permissions_mohamed_shawqi(self):
+        """Test Mohamed Shawqi (Level 3 - 3 governorates): Should see ["القصب", "شقراء", "مرات"] only"""
+        print("\n=== Testing Mohamed Shawqi Governorate Permissions ===")
+        
+        try:
+            # Login as Mohamed Shawqi
+            login_data = {
+                "username": "Mohamed Shawqi",
+                "password": "123456"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                # Update session with Mohamed Shawqi's token
+                original_token = self.auth_token
+                self.session.headers.update({'Authorization': f'Bearer {token}'})
+                
+                # Test governorates endpoint
+                project_name = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+                response = self.session.get(f"{API_BASE}/governorates", params={'project': project_name})
+                
+                if response.status_code == 200:
+                    governorates = response.json()
+                    expected_governorates = ["القصب", "شقراء", "مرات"]
+                    
+                    # Check if returned governorates match expected (3 governorates)
+                    success = (len(governorates) == 3 and 
+                              all(gov in expected_governorates for gov in governorates) and
+                              all(gov in governorates for gov in expected_governorates))
+                    
+                    self.log_result(
+                        "Mohamed Shawqi Governorates", 
+                        success, 
+                        f"Mohamed Shawqi sees correct governorates: {governorates}",
+                        {
+                            "user": "Mohamed Shawqi",
+                            "level": "Level 3",
+                            "expected_count": 3,
+                            "actual_count": len(governorates),
+                            "expected_governorates": expected_governorates,
+                            "actual_governorates": governorates,
+                            "user_info": user_info
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Mohamed Shawqi Governorates", 
+                        False, 
+                        f"Failed to get governorates: {response.status_code}",
+                        {"response": response.text}
+                    )
+                
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Mohamed Shawqi Governorates", 
+                    False, 
+                    f"Failed to login as Mohamed Shawqi: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Mohamed Shawqi Governorates", 
+                False, 
+                f"Error testing Mohamed Shawqi permissions: {str(e)}"
+            )
+
+    def test_governorate_permissions_eng_mahmoud_haroun(self):
+        """Test Eng Mahmoud Haroun (Level 3 - all governorates): Should see all 9 governorates"""
+        print("\n=== Testing Eng Mahmoud Haroun Governorate Permissions ===")
+        
+        try:
+            # Login as Eng Mahmoud Haroun
+            login_data = {
+                "username": "Eng Mahmoud Haroun",
+                "password": "123456"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                # Update session with Eng Mahmoud Haroun's token
+                original_token = self.auth_token
+                self.session.headers.update({'Authorization': f'Bearer {token}'})
+                
+                # Test governorates endpoint
+                project_name = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+                response = self.session.get(f"{API_BASE}/governorates", params={'project': project_name})
+                
+                if response.status_code == 200:
+                    governorates = response.json()
+                    expected_count = 9  # All governorates for Western project
+                    
+                    # Check if returned governorates are all 9 governorates
+                    success = len(governorates) == expected_count
+                    
+                    self.log_result(
+                        "Eng Mahmoud Haroun Governorates", 
+                        success, 
+                        f"Eng Mahmoud Haroun sees all governorates: {len(governorates)} governorates",
+                        {
+                            "user": "Eng Mahmoud Haroun",
+                            "level": "Level 3 (All Governorates)",
+                            "expected_count": expected_count,
+                            "actual_count": len(governorates),
+                            "actual_governorates": governorates,
+                            "user_info": user_info
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Eng Mahmoud Haroun Governorates", 
+                        False, 
+                        f"Failed to get governorates: {response.status_code}",
+                        {"response": response.text}
+                    )
+                
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Eng Mahmoud Haroun Governorates", 
+                    False, 
+                    f"Failed to login as Eng Mahmoud Haroun: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Eng Mahmoud Haroun Governorates", 
+                False, 
+                f"Error testing Eng Mahmoud Haroun permissions: {str(e)}"
+            )
+
+    def test_governorate_permissions_midahat(self):
+        """Test Midahat (Level 2 - all governorates): Should see all 9 governorates"""
+        print("\n=== Testing Midahat Governorate Permissions ===")
+        
+        try:
+            # Login as Midahat
+            login_data = {
+                "username": "Midahat",
+                "password": "123456"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                # Update session with Midahat's token
+                original_token = self.auth_token
+                self.session.headers.update({'Authorization': f'Bearer {token}'})
+                
+                # Test governorates endpoint
+                project_name = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+                response = self.session.get(f"{API_BASE}/governorates", params={'project': project_name})
+                
+                if response.status_code == 200:
+                    governorates = response.json()
+                    expected_count = 9  # All governorates for Western project
+                    
+                    # Check if returned governorates are all 9 governorates
+                    success = len(governorates) == expected_count
+                    
+                    self.log_result(
+                        "Midahat Governorates", 
+                        success, 
+                        f"Midahat sees all governorates: {len(governorates)} governorates",
+                        {
+                            "user": "Midahat",
+                            "level": "Level 2",
+                            "expected_count": expected_count,
+                            "actual_count": len(governorates),
+                            "actual_governorates": governorates,
+                            "user_info": user_info
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Midahat Governorates", 
+                        False, 
+                        f"Failed to get governorates: {response.status_code}",
+                        {"response": response.text}
+                    )
+                
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Midahat Governorates", 
+                    False, 
+                    f"Failed to login as Midahat: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Midahat Governorates", 
+                False, 
+                f"Error testing Midahat permissions: {str(e)}"
+            )
+
+    def test_governorate_permissions_amr_tawfik(self):
+        """Test Amr Tawfik (Level 3 - one governorate): Should see ["عفيف"] only"""
+        print("\n=== Testing Amr Tawfik Governorate Permissions ===")
+        
+        try:
+            # Login as Amr Tawfik
+            login_data = {
+                "username": "Amr Tawfik",
+                "password": "123456"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                token = data.get('access_token')
+                user_info = data.get('user', {})
+                
+                # Update session with Amr Tawfik's token
+                original_token = self.auth_token
+                self.session.headers.update({'Authorization': f'Bearer {token}'})
+                
+                # Test governorates endpoint
+                project_name = 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط'
+                response = self.session.get(f"{API_BASE}/governorates", params={'project': project_name})
+                
+                if response.status_code == 200:
+                    governorates = response.json()
+                    expected_governorates = ["عفيف"]
+                    
+                    # Check if returned governorates match expected (1 governorate)
+                    success = (len(governorates) == 1 and 
+                              governorates == expected_governorates)
+                    
+                    self.log_result(
+                        "Amr Tawfik Governorates", 
+                        success, 
+                        f"Amr Tawfik sees correct governorate: {governorates}",
+                        {
+                            "user": "Amr Tawfik",
+                            "level": "Level 3",
+                            "expected_count": 1,
+                            "actual_count": len(governorates),
+                            "expected_governorates": expected_governorates,
+                            "actual_governorates": governorates,
+                            "user_info": user_info
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Amr Tawfik Governorates", 
+                        False, 
+                        f"Failed to get governorates: {response.status_code}",
+                        {"response": response.text}
+                    )
+                
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                
+            else:
+                self.log_result(
+                    "Amr Tawfik Governorates", 
+                    False, 
+                    f"Failed to login as Amr Tawfik: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Amr Tawfik Governorates", 
+                False, 
+                f"Error testing Amr Tawfik permissions: {str(e)}"
+            )
+
     def run_all_tests(self):
         """Run all backend tests"""
         print(f"🚀 Starting WFM Backend API Tests - Arabic Review Request")
@@ -3372,6 +3665,15 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
+            # GOVERNORATE PERMISSIONS TESTS (Current Focus - Arabic Review Request)
+            print("\n" + "="*60)
+            print("🏛️ TESTING GOVERNORATE PERMISSIONS (Arabic Review Request)")
+            print("="*60)
+            self.test_governorate_permissions_mohamed_shawqi()
+            self.test_governorate_permissions_eng_mahmoud_haroun()
+            self.test_governorate_permissions_midahat()
+            self.test_governorate_permissions_amr_tawfik()
+            
             # GOVERNORATES ENDPOINT TESTS (Current Focus - Arabic Review Request)
             print("\n" + "="*60)
             print("🏛️ TESTING GOVERNORATES ENDPOINT (Arabic Review Request)")
