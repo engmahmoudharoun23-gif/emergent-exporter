@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://fieldreport-9.preview.emergentagent.com/
+https://extract-manager.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 

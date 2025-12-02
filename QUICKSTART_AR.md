@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://fieldreport-9.preview.emergentagent.com/
+**الموقع المنشور:** https://extract-manager.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
