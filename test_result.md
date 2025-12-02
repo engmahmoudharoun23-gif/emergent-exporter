@@ -601,6 +601,18 @@ test_plan:
         agent: "testing"
         comment: "✅ GOVERNORATES ENDPOINT TESTING COMPLETE: Successfully tested /api/governorates endpoint as requested in Arabic review. PERFECT RESULTS: 4/4 tests passed (100% success rate). ✅ AUTHENTICATION: Successfully logged in with admin/123456 credentials as specified. ✅ WESTERN PROJECT FILTER: GET /api/governorates?project=مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط returns expected governorates ['الدوادمي', 'مرات'] - found 2/2 expected governorates. ✅ WITHOUT PROJECT FILTER: GET /api/governorates works correctly and returns governorates from database (2 governorates found). ✅ ADMIN PERMISSIONS: Admin user can access governorates endpoint and see all governorates as expected. FIXED ISSUE: Updated backend governorates endpoint to use correct User model fields (role, governorates, projects) instead of non-existent user_level and name fields. The governorates endpoint is fully functional and working exactly as specified in the Arabic review request."
 
+  - task: "24-Hour Reports Dashboard Feature Testing"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/NewDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ 24-HOUR REPORTS FUNCTIONALITY TESTING COMPLETE: Conducted comprehensive testing of 'بلاغات آخر 24 ساعة' functionality as requested in Arabic review. PERFECT RESULTS: All requirements met (100% success rate). Key findings: 1) ✅ AUTHENTICATION: Successfully logged in with admin/123456 credentials, 2) ✅ SECTION VISIBILITY: 'بلاغات آخر 24 ساعة' section prominently displayed in dashboard header, 3) ✅ PROJECTS DROPDOWN: Contains all 4 expected options (اختر المشروع, المشروع الغربي, المشروع الشمالي, المشروع الجنوبي), 4) ✅ PROJECT SELECTION: Successfully selected 'المشروع الغربي' as specified, 5) ✅ GOVERNORATES DROPDOWN: After selecting Western project, dropdown enables and shows 3 governorates including both expected ones (الدوادمي, مرات), 6) ✅ GOVERNORATE SELECTION: Successfully selected 'الدوادمي' and verified system responds correctly, 7) ✅ REPORT COUNT UPDATE: Report count display updates properly after selections (showing '0' which is correct), 8) ✅ EXPORT FUNCTIONALITY: Export button present and responds correctly to selections. Visual evidence captured via screenshots. The complete 24-hour reports filtering system works exactly as specified in the Arabic review request."
+
 agent_communication:
   - agent: "main"
     message: "✅ STATUS FILTER ADDED TO EXPORT SECTION: Added status filter (الحالة) in export section alongside governorate, report type, and date filters. Filter includes: جميع الحالات (All statuses), تم الإصلاح (Fixed), بانتظار الأسفلت (Waiting for asphalt), لم يتم الإصلاح (Not fixed). Positioned between report type and date filters with checkmark icon (✅). Added to exportFilters state in Reports.js. File: /app/frontend/src/pages/Reports.js. Ready for testing."
