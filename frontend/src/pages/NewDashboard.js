@@ -668,7 +668,7 @@ function NewDashboard({ user, onLogout }) {
               )}
             </div>
             <div className="mt-4 text-xs text-gray-500 text-center">
-              آخر تحديث: {new Date().toLocaleTimeString('ar-SA')}
+              آخر تحديث: {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </div>
           </div>
         )}
