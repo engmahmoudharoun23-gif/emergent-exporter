@@ -214,23 +214,32 @@ function NewDashboard({ user, onLogout }) {
   // Fetch governorates from database based on selected project
   const fetchGovernorates = async (project) => {
     if (!project) {
+      console.log('No project selected, clearing governorates');
       setAvailableGovernorates([]);
       return;
     }
     
+    console.log('Fetching governorates for project:', project);
+    
     try {
       const response = await axios.get(`${API}/governorates?project=${encodeURIComponent(project)}`);
+      console.log('✅ Fetched governorates from DB:', response.data);
       setAvailableGovernorates(response.data);
-      console.log('Fetched governorates from DB:', response.data);
     } catch (error) {
-      console.error('Failed to fetch governorates:', error);
+      console.error('❌ Failed to fetch governorates:', error);
+      console.error('Error details:', error.response?.data);
       setAvailableGovernorates([]);
     }
   };
   
   // Fetch governorates when project changes
   useEffect(() => {
-    fetchGovernorates(selectedProject24h);
+    console.log('useEffect triggered - selectedProject24h:', selectedProject24h);
+    if (selectedProject24h) {
+      fetchGovernorates(selectedProject24h);
+    } else {
+      setAvailableGovernorates([]);
+    }
   }, [selectedProject24h]);
 
   const fetchLast24HoursCounts = async () => {
