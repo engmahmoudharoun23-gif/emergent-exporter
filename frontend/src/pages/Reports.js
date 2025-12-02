@@ -10,6 +10,7 @@ const API = `${BACKEND_URL}/api`;
 function Reports({ user, onLogout }) {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [autoRefreshing, setAutoRefreshing] = useState(false);
   const [filters, setFilters] = useState({ 
     search: '', 
     license_number: '', 
