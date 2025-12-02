@@ -205,6 +205,7 @@ function Reports({ user, onLogout }) {
       
       // إضافة جميع فلاتر التصدير
       if (exportFilters.governorate) params.append('governorate', exportFilters.governorate);
+      if (exportFilters.contractor) params.append('contractor', exportFilters.contractor);
       if (exportFilters.report_type) params.append('report_type', exportFilters.report_type);
       if (exportFilters.status) params.append('status', exportFilters.status);
       if (exportFilters.date_from) params.append('date_from', exportFilters.date_from);
