@@ -2464,17 +2464,17 @@ async def startup_db():
         # Primary indexes - Single field
         # Using custom names to avoid conflicts with existing indexes
         # Note: MongoDB uses _id as primary key, so we create index on 'id' field for queries
-        await db.reports.create_index("id", name="idx_id")
-        await db.reports.create_index("report_number", name="idx_report_number")
-        await db.reports.create_index("license_number", name="idx_license_number")
-        await db.reports.create_index("governorate", name="idx_governorate")
-        await db.reports.create_index("project", name="idx_project")
-        await db.reports.create_index("contractor", name="idx_contractor")
-        await db.reports.create_index("status", name="idx_status")
-        await db.reports.create_index("report_type", name="idx_report_type")
-        await db.reports.create_index("is_deleted", name="idx_is_deleted")
-        await db.reports.create_index("created_at", name="idx_created_at")
-        await db.reports.create_index("created_by", name="idx_created_by")
+        await create_index_safe(db.reports, "id", name="idx_id")
+        await create_index_safe(db.reports, "report_number", name="idx_report_number")
+        await create_index_safe(db.reports, "license_number", name="idx_license_number")
+        await create_index_safe(db.reports, "governorate", name="idx_governorate")
+        await create_index_safe(db.reports, "project", name="idx_project")
+        await create_index_safe(db.reports, "contractor", name="idx_contractor")
+        await create_index_safe(db.reports, "status", name="idx_status")
+        await create_index_safe(db.reports, "report_type", name="idx_report_type")
+        await create_index_safe(db.reports, "is_deleted", name="idx_is_deleted")
+        await create_index_safe(db.reports, "created_at", name="idx_created_at")
+        await create_index_safe(db.reports, "created_by", name="idx_created_by")
         
         # Compound indexes for common queries - ORDER MATTERS!
         # Most selective field first (is_deleted), then other filters, then sort field last
