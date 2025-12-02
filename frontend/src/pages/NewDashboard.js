@@ -22,14 +22,6 @@ const ProjectCard = ({ title, stats, projectKey }) => (
     </h3>
     
     <div className="space-y-4">
-      {/* إجمالي البلاغات */}
-      <div className="bg-blue-50 rounded-lg p-4">
-        <div className="flex justify-between items-center">
-          <span className="text-sm font-medium text-gray-700">إجمالي البلاغات</span>
-          <span className="text-2xl font-bold text-blue-600">{stats.total}</span>
-        </div>
-      </div>
-
       {/* البلاغات المتبقي الأسفلت */}
       <div className="bg-yellow-50 rounded-lg p-4">
         <div className="flex justify-between items-center">
