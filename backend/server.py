@@ -804,6 +804,9 @@ async def get_reports(
     if project:
         query["project"] = project
     
+    if contractor:
+        query["contractor"] = contractor
+    
     if report_type:
         query["report_type"] = report_type
     
