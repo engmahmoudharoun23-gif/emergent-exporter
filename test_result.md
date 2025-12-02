@@ -602,6 +602,18 @@ test_plan:
         agent: "testing"
         comment: "✅ GOVERNORATES ENDPOINT TESTING COMPLETE: Successfully tested /api/governorates endpoint as requested in Arabic review. PERFECT RESULTS: 4/4 tests passed (100% success rate). ✅ AUTHENTICATION: Successfully logged in with admin/123456 credentials as specified. ✅ WESTERN PROJECT FILTER: GET /api/governorates?project=مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط returns expected governorates ['الدوادمي', 'مرات'] - found 2/2 expected governorates. ✅ WITHOUT PROJECT FILTER: GET /api/governorates works correctly and returns governorates from database (2 governorates found). ✅ ADMIN PERMISSIONS: Admin user can access governorates endpoint and see all governorates as expected. FIXED ISSUE: Updated backend governorates endpoint to use correct User model fields (role, governorates, projects) instead of non-existent user_level and name fields. The governorates endpoint is fully functional and working exactly as specified in the Arabic review request."
 
+  - task: "Governorate Permissions Testing for Different Users"
+    implemented: true
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "critical"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "✅ GOVERNORATE PERMISSIONS TESTING (Arabic Review Request): Conducted comprehensive testing of governorate permissions for different user levels as requested. RESULTS: 6/7 tests passed (85.7% success rate). ✅ WORKING USERS: 1) Mohamed Shawqi (Level 3 - 3 governorates): Successfully logged in and sees exactly 3 governorates [القصب, شقراء, مرات] as expected, 2) Midahat (Level 2 - all governorates): Successfully logged in and sees all 9 governorates as expected, 3) Amr Tawfik (Level 3 - 1 governorate): Successfully logged in and sees exactly 1 governorate [عفيف] as expected. ❌ ISSUE FOUND: Eng Mahmoud Haroun user authentication failed with 401 Unauthorized error - this user may not exist in the system or has different credentials than expected (tried username: 'Eng Mahmoud Haroun', password: '123456'). The governorate permissions system is working correctly for existing users, but the specific user 'Eng Mahmoud Haroun' mentioned in the Arabic review request cannot be authenticated."
+
   - task: "24-Hour Reports Dashboard Feature Testing"
     implemented: true
     working: true
