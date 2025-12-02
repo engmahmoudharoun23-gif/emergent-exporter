@@ -369,23 +369,23 @@ function NewDashboard({ user, onLogout }) {
             </div>
             
             {/* 24-Hour Reports Filter Section */}
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4 border-2 border-orange-300 shadow-md" style={{minWidth: '400px'}}>
-              <h3 className="text-lg font-bold text-orange-800 mb-3 flex items-center gap-2">
+            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4 border-2 border-orange-300 shadow-md">
+              <h3 className="text-base font-bold text-orange-800 mb-3 flex items-center gap-2">
                 <span>🕐</span>
                 <span>بلاغات آخر 24 ساعة</span>
               </h3>
               
-              <div className="space-y-3">
+              <div className="grid grid-cols-4 gap-3">
                 {/* Project Selection */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">المشروع:</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">المشروع:</label>
                   <select
                     value={selectedProject24h}
                     onChange={(e) => {
                       setSelectedProject24h(e.target.value);
                       setSelectedGovernorate24h('');
                     }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                    className="w-full px-2 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs"
                   >
                     <option value="">اختر المشروع</option>
                     <option value={PROJECT_NAMES.west}>المشروع الغربي</option>
@@ -396,12 +396,12 @@ function NewDashboard({ user, onLogout }) {
                 
                 {/* Governorate Selection */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">المحافظة:</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">المحافظة:</label>
                   <select
                     value={selectedGovernorate24h}
                     onChange={(e) => setSelectedGovernorate24h(e.target.value)}
                     disabled={!selectedProject24h}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    className="w-full px-2 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
                   >
                     <option value="">اختر المحافظة</option>
                     {getAvailableGovernorates().map(gov => (
@@ -411,26 +411,28 @@ function NewDashboard({ user, onLogout }) {
                 </div>
                 
                 {/* Reports Count Display */}
-                <div className="bg-white rounded-lg p-3 border-2 border-orange-300">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium text-gray-700">عدد البلاغات:</span>
-                    <span className="text-2xl font-bold text-orange-600">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">عدد البلاغات:</label>
+                  <div className="bg-white rounded-lg px-2 py-1.5 border-2 border-orange-300 text-center">
+                    <span className="text-xl font-bold text-orange-600">
                       {loading24h ? '...' : reports24hCount}
                     </span>
                   </div>
                 </div>
                 
                 {/* Export Button */}
-                <button
-                  onClick={handleExport24hReports}
-                  disabled={!selectedProject24h || !selectedGovernorate24h || reports24hCount === 0}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <span>تصدير إلى Excel</span>
-                </button>
+                <div className="flex items-end">
+                  <button
+                    onClick={handleExport24hReports}
+                    disabled={!selectedProject24h || !selectedGovernorate24h || reports24hCount === 0}
+                    className="w-full bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>تصدير</span>
+                  </button>
+                </div>
               </div>
             </div>
             
