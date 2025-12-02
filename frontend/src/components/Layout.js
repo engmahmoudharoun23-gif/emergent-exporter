@@ -143,10 +143,10 @@ function Layout({ children, user, onLogout }) {
           ></div>
         )}
 
-        {/* Sidebar - Responsive */}
+        {/* Sidebar - Responsive & Compact */}
         <aside className={`
           fixed lg:static inset-y-0 right-0 z-50
-          w-64 bg-white shadow-md min-h-screen
+          w-56 lg:w-48 xl:w-56 bg-white shadow-md min-h-screen
           transform transition-transform duration-300 ease-in-out
           ${sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}
         `}>
