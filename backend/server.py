@@ -2455,7 +2455,7 @@ async def startup_db():
         # Using custom names to avoid conflicts with existing indexes
         # Note: MongoDB uses _id as primary key, so we create index on 'id' field for queries
         await db.reports.create_index("id", name="idx_id")
-        await db.reports.create_index("report_number", unique=True, name="idx_report_number_unique")
+        await db.reports.create_index("report_number", name="idx_report_number")
         await db.reports.create_index("license_number", name="idx_license_number")
         await db.reports.create_index("governorate", name="idx_governorate")
         await db.reports.create_index("project", name="idx_project")
