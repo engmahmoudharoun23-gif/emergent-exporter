@@ -73,7 +73,7 @@ function Reports({ user, onLogout }) {
     // Auto-refresh كل 10 ثوان
     const refreshInterval = setInterval(() => {
       console.log('🔄 Auto-refreshing reports...');
-      fetchReports();
+      fetchReports(true); // pass true لتفعيل مؤشر auto-refresh
       fetchLast24HoursCounts();
     }, 10000); // 10 seconds
     
