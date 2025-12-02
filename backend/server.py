@@ -2369,6 +2369,35 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+@app.on_event("startup")
+async def startup_db():
+    """إنشاء الـ indexes لتحسين الأداء"""
+    try:
+        # Indexes for reports collection
+        await db.reports.create_index("report_number")
+        await db.reports.create_index("license_number")
+        await db.reports.create_index("governorate")
+        await db.reports.create_index("project")
+        await db.reports.create_index("contractor")
+        await db.reports.create_index("status")
+        await db.reports.create_index("report_type")
+        await db.reports.create_index("is_deleted")
+        await db.reports.create_index("created_at")
+        await db.reports.create_index([("is_deleted", 1), ("governorate", 1)])
+        await db.reports.create_index([("is_deleted", 1), ("project", 1)])
+        await db.reports.create_index([("is_deleted", 1), ("contractor", 1)])
+        
+        # Indexes for users collection
+        await db.users.create_index("username", unique=True)
+        await db.users.create_index("email")
+        
+        # Indexes for contractors collection
+        await db.contractors.create_index([("name", 1), ("project", 1)])
+        
+        logger.info("Database indexes created successfully")
+    except Exception as e:
+        logger.error(f"Error creating indexes: {str(e)}")
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
