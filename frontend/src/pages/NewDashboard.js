@@ -626,7 +626,7 @@ function NewDashboard({ user, onLogout }) {
                 البلاغات المضافة خلال 24 ساعة لكل محافظة
               </h3>
               <div className="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-lg">
-                📅 {new Date().toLocaleDateString('ar-SA', { 
+                📅 {new Date().toLocaleDateString('en-GB', { 
                   year: 'numeric', 
                   month: 'long', 
                   day: 'numeric',
