@@ -1586,6 +1586,9 @@ async def export_reports_excel(
     if project:
         query["project"] = project
     
+    if contractor:
+        query["contractor"] = contractor
+    
     if report_type:
         query["report_type"] = report_type
     
@@ -2116,6 +2119,9 @@ async def export_reports_pdf(
     
     if project:
         query["project"] = project
+    
+    if contractor:
+        query["contractor"] = contractor
     
     if report_type:
         query["report_type"] = report_type
