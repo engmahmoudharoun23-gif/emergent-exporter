@@ -303,9 +303,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Hierarchical Data Filtering - Dashboard & Reports"
-    - "Password Reset for All Users"
-    - "Import 82 Reports Data"
+    - "Governorates Endpoint Testing"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
