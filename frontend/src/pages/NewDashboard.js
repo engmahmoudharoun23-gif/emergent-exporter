@@ -110,6 +110,93 @@ function NewDashboard({ user, onLogout }) {
     fetchProjectsData();
     fetchLast24HoursCounts();
   }, [selectedMonth]);
+  
+  // Fetch 24-hour reports count
+  const fetch24hReportsCount = async () => {
+    if (!selectedProject24h || !selectedGovernorate24h) {
+      setReports24hCount(0);
+      return;
+    }
+    
+    setLoading24h(true);
+    try {
+      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const params = new URLSearchParams({
+        project: selectedProject24h,
+        governorate: selectedGovernorate24h,
+        date_from: twentyFourHoursAgo
+      });
+      
+      const response = await axios.get(`${API}/reports?${params.toString()}`);
+      setReports24hCount(response.data.length);
+    } catch (error) {
+      console.error('Failed to fetch 24h reports:', error);
+      setReports24hCount(0);
+    } finally {
+      setLoading24h(false);
+    }
+  };
+  
+  useEffect(() => {
+    fetch24hReportsCount();
+  }, [selectedProject24h, selectedGovernorate24h]);
+  
+  // Export 24-hour reports to Excel
+  const handleExport24hReports = async () => {
+    if (!selectedProject24h || !selectedGovernorate24h) {
+      alert('الرجاء اختيار المشروع والمحافظة أولاً');
+      return;
+    }
+    
+    try {
+      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const params = new URLSearchParams({
+        project: selectedProject24h,
+        governorate: selectedGovernorate24h,
+        date_from: twentyFourHoursAgo
+      });
+      
+      const response = await axios.get(`${API}/reports/export/excel?${params.toString()}`, {
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `بلاغات_24ساعة_${selectedGovernorate24h}_${new Date().toLocaleDateString('ar-EG')}.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('Failed to export 24h reports:', error);
+      alert('حدث خطأ أثناء تصدير البلاغات');
+    }
+  };
+  
+  // Get available governorates based on user level
+  const getAvailableGovernorates = () => {
+    if (!selectedProject24h) return [];
+    
+    const PROJECT_GOVERNORATES = {
+      [PROJECT_NAMES.west]: ['الكرك', 'معان', 'الطفيلة'],
+      [PROJECT_NAMES.north]: ['جرش', 'عجلون', 'المفرق'],
+      [PROJECT_NAMES.south]: ['العقبة', 'مادبا']
+    };
+    
+    const allGovernorates = PROJECT_GOVERNORATES[selectedProject24h] || [];
+    
+    // Admin (Level 1) and محمود هارون see all governorates
+    if (user.user_level === 'L1' || user.name === 'محمود هارون') {
+      return allGovernorates;
+    }
+    
+    // Level 3 users see only their governorates
+    if (user.governorates && user.governorates.length > 0) {
+      return allGovernorates.filter(gov => user.governorates.includes(gov));
+    }
+    
+    return allGovernorates;
+  };
 
   const fetchLast24HoursCounts = async () => {
     try {
