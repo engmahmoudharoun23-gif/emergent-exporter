@@ -101,8 +101,13 @@ function Reports({ user, onLogout }) {
     }
   };
 
-  const fetchReports = async () => {
-    setLoading(true);
+  const fetchReports = async (isAutoRefresh = false) => {
+    if (isAutoRefresh) {
+      setAutoRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+    
     try {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
@@ -111,7 +116,11 @@ function Reports({ user, onLogout }) {
     } catch (error) {
       console.error('Failed to fetch reports:', error);
     } finally {
-      setLoading(false);
+      if (isAutoRefresh) {
+        setAutoRefreshing(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
 
