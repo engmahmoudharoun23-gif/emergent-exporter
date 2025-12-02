@@ -996,7 +996,10 @@ async def get_reports_stats(
                     {'$count': 'count'}
                 ],
                 'asphalt_remaining': [
-                    {'$match': {'status': 'بانتظار الأسفلت'}},
+                    {'$match': {'$or': [
+                        {'status': 'بانتظار الأسفلت'},
+                        {'status': 'تم الإصلاح-ومتبقي الأسفلت'}
+                    ]}},
                     {'$count': 'count'}
                 ],
                 'asphalt_reports': [
