@@ -876,6 +876,57 @@ async def get_reports(
     return [ReportResponse(**report) for report in reports]
 
 
+@api_router.get("/governorates")
+async def get_governorates(
+    project: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    """Get unique governorates from reports, optionally filtered by project"""
+    try:
+        query = {"is_deleted": False}
+        
+        # Filter by project if provided
+        if project:
+            query["project"] = project
+        
+        # Get distinct governorates
+        governorates = await db.reports.distinct("governorate", query)
+        
+        # Filter based on user level and permissions
+        # 1. Admin (L1) - sees all governorates from query
+        if current_user.user_level == "L1":
+            return sorted([g for g in governorates if g])
+        
+        # 2. محمود هارون - sees all governorates
+        if current_user.name == "محمود هارون":
+            return sorted([g for g in governorates if g])
+        
+        # 3. Level 2 - sees all governorates of their project
+        if current_user.user_level == "L2":
+            if project and current_user.projects and project in current_user.projects:
+                return sorted([g for g in governorates if g])
+            elif not project and current_user.projects:
+                # If no project specified, get governorates from user's projects
+                query["project"] = {"$in": current_user.projects}
+                governorates = await db.reports.distinct("governorate", query)
+                return sorted([g for g in governorates if g])
+            return []
+        
+        # 4. Level 3 - sees only their assigned governorates
+        if current_user.user_level == "L3":
+            if current_user.governorates:
+                # Filter governorates to only those assigned to user
+                filtered = [g for g in governorates if g in current_user.governorates]
+                return sorted(filtered)
+            return []
+        
+        # Default: return all governorates
+        return sorted([g for g in governorates if g])
+        
+    except Exception as e:
+        logger.error(f"Error fetching governorates: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @api_router.get("/reports/stats")
 async def get_reports_stats(
     project: Optional[str] = Query(None),
