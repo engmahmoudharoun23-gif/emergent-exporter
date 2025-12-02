@@ -94,26 +94,27 @@ function Reports({ user, onLogout }) {
     }
   };
 
-  const fetchReports = async (isAutoRefresh = false) => {
-    if (isAutoRefresh) {
-      setAutoRefreshing(true);
-    } else {
-      setLoading(true);
-    }
+  const fetchReports = async () => {
+    setLoading(true);
     
     try {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
+      
+      // إضافة معاملات الترقيم
+      params.append('page', currentPage);
+      params.append('limit', reportsPerPage);
+      
       const response = await axios.get(`${API}/reports?${params}`);
-      setReports(response.data);
+      
+      // تحديث البيانات من الاستجابة
+      setReports(response.data.reports || []);
+      setTotalReports(response.data.total_count || 0);
+      setTotalPages(response.data.total_pages || 0);
     } catch (error) {
       console.error('Failed to fetch reports:', error);
     } finally {
-      if (isAutoRefresh) {
-        setAutoRefreshing(false);
-      } else {
-        setLoading(false);
-      }
+      setLoading(false);
     }
   };
 
