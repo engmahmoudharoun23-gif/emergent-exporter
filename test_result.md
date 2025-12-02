@@ -303,8 +303,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "24-Hour Reports Dashboard Feature Testing"
-  stuck_tasks: []
+    - "Governorate Permissions Testing (Arabic Review Request)"
+  stuck_tasks: 
+    - "Eng Mahmoud Haroun user authentication - user may not exist or have different credentials"
   test_all: false
   test_priority: "high_first"
 
