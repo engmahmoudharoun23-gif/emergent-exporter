@@ -281,18 +281,8 @@ function NewDashboard({ user, onLogout }) {
           </div>
         </div>
 
-        {/* KPIs - مؤشرات الأداء */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm opacity-90">إجمالي البلاغات</p>
-                <p className="text-3xl font-bold mt-2">{totalReports}</p>
-              </div>
-              <div className="text-5xl opacity-20">📊</div>
-            </div>
-          </div>
-          
+        {/* KPIs - مؤشرات الأداء حسب المشاريع */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
