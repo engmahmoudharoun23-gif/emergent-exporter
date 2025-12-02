@@ -176,7 +176,7 @@ function NewDashboard({ user, onLogout }) {
   
   // Get available projects based on user role
   const getAvailableProjects = () => {
-    console.log('getAvailableProjects - user:', user.role, user.name);
+    console.log('getAvailableProjects - user:', user.role, user.username, user.projects);
     
     // Admin sees all projects
     if (user.role === 'admin') {
@@ -187,16 +187,7 @@ function NewDashboard({ user, onLogout }) {
       ];
     }
     
-    // محمود هارون sees all projects (even if Level 3)
-    if (user.name === 'محمود هارون') {
-      return [
-        { value: PROJECT_NAMES.west, label: 'المشروع الغربي' },
-        { value: PROJECT_NAMES.north, label: 'المشروع الشمالي' },
-        { value: PROJECT_NAMES.south, label: 'المشروع الجنوبي' }
-      ];
-    }
-    
-    // Other users (Level 2 and Level 3) see only their assigned projects
+    // All other users (Level 2 and Level 3) see only their assigned projects
     if (user.projects && user.projects.length > 0) {
       const projectMapping = {
         [PROJECT_NAMES.west]: 'المشروع الغربي',
