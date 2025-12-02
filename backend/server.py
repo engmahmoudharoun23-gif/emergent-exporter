@@ -892,39 +892,37 @@ async def get_governorates(
         # Get distinct governorates
         governorates = await db.reports.distinct("governorate", query)
         
-        # Filter based on user level and permissions
-        # 1. Admin (L1) - sees all governorates from query
-        if current_user.user_level == "L1":
+        # Filter based on user role and permissions
+        # 1. Admin - sees all governorates from query
+        if current_user.role == "admin":
             return sorted([g for g in governorates if g])
         
-        # 2. محمود هارون - sees all governorates
-        if current_user.name == "محمود هارون":
-            return sorted([g for g in governorates if g])
+        # 2. Users with specific governorates - filter to their assigned governorates
+        if current_user.governorates:
+            # Filter governorates to only those assigned to user
+            filtered = [g for g in governorates if g in current_user.governorates]
+            return sorted(filtered)
         
-        # 3. Level 2 - sees all governorates of their project
-        if current_user.user_level == "L2":
-            if project and current_user.projects and project in current_user.projects:
+        # 3. Users with project access but no specific governorates - see all governorates in their projects
+        if current_user.projects:
+            if project and project in current_user.projects:
+                # Project is in user's allowed projects
                 return sorted([g for g in governorates if g])
-            elif not project and current_user.projects:
-                # If no project specified, get governorates from user's projects
+            elif not project:
+                # No project specified, get governorates from user's projects
                 query["project"] = {"$in": current_user.projects}
                 governorates = await db.reports.distinct("governorate", query)
                 return sorted([g for g in governorates if g])
-            return []
+            else:
+                # Project not in user's allowed projects
+                return []
         
-        # 4. Level 3 - sees only their assigned governorates
-        if current_user.user_level == "L3":
-            if current_user.governorates:
-                # Filter governorates to only those assigned to user
-                filtered = [g for g in governorates if g in current_user.governorates]
-                return sorted(filtered)
-            return []
-        
-        # Default: return all governorates
+        # Default: return all governorates (for users with no restrictions)
         return sorted([g for g in governorates if g])
         
     except Exception as e:
-        logger.error(f"Error fetching governorates: {str(e)}")
+        import logging
+        logging.error(f"Error fetching governorates: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @api_router.get("/reports/stats")
