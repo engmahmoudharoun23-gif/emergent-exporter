@@ -2448,6 +2448,16 @@ logger = logging.getLogger(__name__)
 @app.on_event("startup")
 async def startup_db():
     """إنشاء الـ indexes لتحسين الأداء"""
+    
+    # Helper function to create index safely
+    async def create_index_safe(collection, keys, **kwargs):
+        try:
+            await collection.create_index(keys, **kwargs)
+        except Exception as e:
+            # Ignore if index already exists
+            if 'IndexOptionsConflict' not in str(e) and 'DuplicateKey' not in str(e):
+                logger.warning(f"Index creation skipped: {str(e)}")
+    
     try:
         # ============= REPORTS COLLECTION INDEXES =============
         
