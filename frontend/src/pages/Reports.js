@@ -66,7 +66,17 @@ function Reports({ user, onLogout }) {
   useEffect(() => {
     fetchReports();
     fetchLast24HoursCounts();
+    fetchContractors();
   }, []);
+  
+  const fetchContractors = async () => {
+    try {
+      const response = await axios.get(`${API}/contractors`);
+      setContractors(response.data);
+    } catch (error) {
+      console.error('Failed to fetch contractors:', error);
+    }
+  };
 
   const fetchLast24HoursCounts = async () => {
     try {
