@@ -185,13 +185,27 @@ function NewDashboard({ user, onLogout }) {
     
     const allGovernorates = PROJECT_GOVERNORATES[selectedProject24h] || [];
     
-    // Admin (Level 1) and محمود هارون see all governorates
-    if (user.user_level === 'L1' || user.name === 'محمود هارون') {
+    // Admin (Level 1) sees all governorates of selected project
+    if (user.user_level === 'L1') {
       return allGovernorates;
     }
     
-    // Level 3 users see only their governorates
-    if (user.governorates && user.governorates.length > 0) {
+    // محمود هارون (Level 3) sees all governorates
+    if (user.name === 'محمود هارون') {
+      return allGovernorates;
+    }
+    
+    // Level 2 users see governorates of their project
+    if (user.user_level === 'L2') {
+      // Check if selected project matches user's project
+      if (user.projects && user.projects.includes(selectedProject24h)) {
+        return allGovernorates;
+      }
+      return [];
+    }
+    
+    // Level 3 users see only their assigned governorates
+    if (user.user_level === 'L3' && user.governorates && user.governorates.length > 0) {
       return allGovernorates.filter(gov => user.governorates.includes(gov));
     }
     
