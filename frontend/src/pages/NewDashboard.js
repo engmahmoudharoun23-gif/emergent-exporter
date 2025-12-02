@@ -486,8 +486,8 @@ function NewDashboard({ user, onLogout }) {
           </div>
         </div>
 
-        {/* KPIs - مؤشرات الأداء حسب المشاريع */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* KPIs - مؤشرات الأداء حسب المشاريع - Responsive */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
