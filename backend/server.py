@@ -907,25 +907,23 @@ async def get_governorates(
         if current_user.role == "admin":
             return sorted(all_governorates)
         
-        # 2. محمود هارون (special case) - sees all governorates
-        if current_user.name == "محمود هارون":
+        # 2. Check if user has project access
+        if not current_user.projects or project not in current_user.projects:
+            return []
+        
+        # 3. Users with ALL governorates of their project (Level 2 or special Level 3)
+        # If user has ALL governorates of the project assigned, show all
+        if current_user.governorates and set(current_user.governorates) == set(all_governorates):
             return sorted(all_governorates)
         
-        # 3. Level 2 users - see all governorates of their project
-        if current_user.projects:
-            if project in current_user.projects:
-                return sorted(all_governorates)
-            else:
-                # Project not in user's allowed projects
-                return []
-        
-        # 4. Level 3 users - see only their assigned governorates
+        # 4. Users with specific governorates (Level 3)
         if current_user.governorates:
             filtered = [g for g in all_governorates if g in current_user.governorates]
             return sorted(filtered)
         
-        # Default: return empty list
-        return []
+        # 5. Users with project but no specific governorates (Level 2)
+        # If user has project but no governorates list, show all governorates
+        return sorted(all_governorates)
         
     except Exception as e:
         import logging
