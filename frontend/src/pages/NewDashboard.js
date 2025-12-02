@@ -98,6 +98,7 @@ function NewDashboard({ user, onLogout }) {
   const [selectedGovernorate24h, setSelectedGovernorate24h] = useState('');
   const [reports24hCount, setReports24hCount] = useState(0);
   const [loading24h, setLoading24h] = useState(false);
+  const [availableGovernorates, setAvailableGovernorates] = useState([]);
   
   const [monthlyStats, setMonthlyStats] = useState({
     west: { terrestrial: 0, tile: 0, asphalt: 0 },
