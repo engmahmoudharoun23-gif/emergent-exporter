@@ -312,8 +312,10 @@ function Layout({ children, user, onLogout }) {
         </aside>
 
         {/* Main Content - Responsive */}
-        <main className="flex-1 p-3 sm:p-4 md:p-6 lg:p-8 w-full min-h-[calc(100vh-200px)]">
-          {children}
+        <main className="flex-1 p-3 sm:p-4 md:p-5 lg:p-6 w-full min-h-[calc(100vh-200px)] overflow-x-hidden">
+          <div className="max-w-full">
+            {children}
+          </div>
         </main>
       </div>
 
