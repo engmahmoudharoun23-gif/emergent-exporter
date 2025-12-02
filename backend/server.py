@@ -2516,7 +2516,7 @@ async def startup_db():
         ], name="idx_reports_trash")
         
         # ============= USERS COLLECTION INDEXES =============
-        await db.users.create_index("id", unique=True, name="idx_users_id_unique")
+        await db.users.create_index("id", name="idx_users_id")
         await db.users.create_index("username", unique=True, name="idx_users_username_unique")
         await db.users.create_index("email", name="idx_users_email")
         await db.users.create_index("created_by", name="idx_users_created_by")
