@@ -119,6 +119,7 @@ function Reports({ user, onLogout }) {
   };
 
   const handleSearch = () => {
+    setCurrentPage(1); // إعادة تعيين إلى الصفحة الأولى عند البحث
     fetchReports();
   };
 
@@ -127,6 +128,7 @@ function Reports({ user, onLogout }) {
     // تحديث الفلتر أولاً
     const newFilters = {...filters, [field]: value};
     setFilters(newFilters);
+    setCurrentPage(1); // إعادة تعيين إلى الصفحة الأولى
     
     // بناء الـ query parameters
     const params = new URLSearchParams();
@@ -134,9 +136,17 @@ function Reports({ user, onLogout }) {
       if (val && val.trim()) params.append(key, val); 
     });
     
+    // إضافة معاملات الترقيم
+    params.append('page', 1);
+    params.append('limit', reportsPerPage);
+    
     // جلب البلاغات فوراً
     axios.get(`${API}/reports?${params}`)
-      .then(response => setReports(response.data))
+      .then(response => {
+        setReports(response.data.reports || []);
+        setTotalReports(response.data.total_count || 0);
+        setTotalPages(response.data.total_pages || 0);
+      })
       .catch(error => console.error('Search error:', error));
   };
 
