@@ -303,7 +303,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Governorates Endpoint Testing"
+    - "24-Hour Reports Dashboard Feature Testing"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
