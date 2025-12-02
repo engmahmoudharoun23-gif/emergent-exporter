@@ -2456,14 +2456,14 @@ async def startup_db():
         await db.reports.create_index("id", unique=True, name="idx_id_unique")
         await db.reports.create_index("report_number", unique=True, name="idx_report_number_unique")
         await db.reports.create_index("license_number", name="idx_license_number")
-        await db.reports.create_index("governorate")
-        await db.reports.create_index("project")
-        await db.reports.create_index("contractor")
-        await db.reports.create_index("status")
-        await db.reports.create_index("report_type")
-        await db.reports.create_index("is_deleted")
-        await db.reports.create_index("created_at")
-        await db.reports.create_index("created_by")
+        await db.reports.create_index("governorate", name="idx_governorate")
+        await db.reports.create_index("project", name="idx_project")
+        await db.reports.create_index("contractor", name="idx_contractor")
+        await db.reports.create_index("status", name="idx_status")
+        await db.reports.create_index("report_type", name="idx_report_type")
+        await db.reports.create_index("is_deleted", name="idx_is_deleted")
+        await db.reports.create_index("created_at", name="idx_created_at")
+        await db.reports.create_index("created_by", name="idx_created_by")
         
         # Compound indexes for common queries - ORDER MATTERS!
         # Most selective field first (is_deleted), then other filters, then sort field last
