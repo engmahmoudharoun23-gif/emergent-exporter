@@ -173,6 +173,43 @@ function NewDashboard({ user, onLogout }) {
     }
   };
   
+  // Get available projects based on user level
+  const getAvailableProjects = () => {
+    // Admin (Level 1) sees all projects
+    if (user.user_level === 'L1') {
+      return [
+        { value: PROJECT_NAMES.west, label: 'المشروع الغربي' },
+        { value: PROJECT_NAMES.north, label: 'المشروع الشمالي' },
+        { value: PROJECT_NAMES.south, label: 'المشروع الجنوبي' }
+      ];
+    }
+    
+    // محمود هارون sees all projects
+    if (user.name === 'محمود هارون') {
+      return [
+        { value: PROJECT_NAMES.west, label: 'المشروع الغربي' },
+        { value: PROJECT_NAMES.north, label: 'المشروع الشمالي' },
+        { value: PROJECT_NAMES.south, label: 'المشروع الجنوبي' }
+      ];
+    }
+    
+    // Level 2 and Level 3 users see only their assigned projects
+    if (user.projects && user.projects.length > 0) {
+      const projectMapping = {
+        [PROJECT_NAMES.west]: 'المشروع الغربي',
+        [PROJECT_NAMES.north]: 'المشروع الشمالي',
+        [PROJECT_NAMES.south]: 'المشروع الجنوبي'
+      };
+      
+      return user.projects.map(proj => ({
+        value: proj,
+        label: projectMapping[proj] || proj
+      }));
+    }
+    
+    return [];
+  };
+  
   // Get available governorates based on user level
   const getAvailableGovernorates = () => {
     if (!selectedProject24h) return [];
@@ -185,30 +222,42 @@ function NewDashboard({ user, onLogout }) {
     
     const allGovernorates = PROJECT_GOVERNORATES[selectedProject24h] || [];
     
-    // Admin (Level 1) sees all governorates of selected project
+    // 1. Admin (Level 1) - يرى جميع محافظات المشروع المختار
     if (user.user_level === 'L1') {
+      console.log('Admin: showing all governorates for project');
       return allGovernorates;
     }
     
-    // محمود هارون (Level 3) sees all governorates
+    // 2. المهندس محمود هارون (Level 3) - يرى جميع المحافظات
     if (user.name === 'محمود هارون') {
+      console.log('محمود هارون: showing all governorates');
       return allGovernorates;
     }
     
-    // Level 2 users see governorates of their project
+    // 3. Level 2 - يرى جميع محافظات مشروعه فقط
     if (user.user_level === 'L2') {
-      // Check if selected project matches user's project
+      // تحقق إذا المشروع المختار من مشاريع المستخدم
       if (user.projects && user.projects.includes(selectedProject24h)) {
+        console.log('Level 2: showing all governorates of user project');
         return allGovernorates;
+      } else {
+        console.log('Level 2: selected project not assigned to user');
+        return [];
       }
+    }
+    
+    // 4. Level 3 (عدا محمود هارون) - يرى محافظاته المخصصة فقط
+    if (user.user_level === 'L3') {
+      if (user.governorates && user.governorates.length > 0) {
+        const filteredGovs = allGovernorates.filter(gov => user.governorates.includes(gov));
+        console.log('Level 3: showing only assigned governorates', filteredGovs);
+        return filteredGovs;
+      }
+      console.log('Level 3: no governorates assigned');
       return [];
     }
     
-    // Level 3 users see only their assigned governorates
-    if (user.user_level === 'L3' && user.governorates && user.governorates.length > 0) {
-      return allGovernorates.filter(gov => user.governorates.includes(gov));
-    }
-    
+    // Default: return all governorates
     return allGovernorates;
   };
 
