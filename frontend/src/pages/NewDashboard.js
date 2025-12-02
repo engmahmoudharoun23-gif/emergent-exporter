@@ -344,13 +344,79 @@ function NewDashboard({ user, onLogout }) {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="bg-white rounded-lg shadow-md p-6">
-          <div className="flex justify-between items-center">
-            <div>
+          <div className="flex justify-between items-start gap-6">
+            <div className="flex-1">
               <h1 className="text-3xl font-bold text-gray-900">لوحة التحكم</h1>
               <p className="text-gray-600 mt-1">نظام إدارة البلاغات المستلمة من WFM</p>
               <div className="mt-3 p-3 bg-blue-50 rounded-lg border-r-4 border-blue-600">
                 <p className="text-sm font-semibold text-gray-700">الاستشاري: مكتب بيت الخبرة للاستشارات الهندسية</p>
                 <p className="text-sm text-gray-600 mt-1">مدير المشاريع: <span className="font-bold text-blue-700">المهندس أحمد عبيدات</span></p>
+              </div>
+            </div>
+            
+            {/* 24-Hour Reports Filter Section */}
+            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4 border-2 border-orange-300 shadow-md" style={{minWidth: '400px'}}>
+              <h3 className="text-lg font-bold text-orange-800 mb-3 flex items-center gap-2">
+                <span>🕐</span>
+                <span>بلاغات آخر 24 ساعة</span>
+              </h3>
+              
+              <div className="space-y-3">
+                {/* Project Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">المشروع:</label>
+                  <select
+                    value={selectedProject24h}
+                    onChange={(e) => {
+                      setSelectedProject24h(e.target.value);
+                      setSelectedGovernorate24h('');
+                    }}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                  >
+                    <option value="">اختر المشروع</option>
+                    <option value={PROJECT_NAMES.west}>المشروع الغربي</option>
+                    <option value={PROJECT_NAMES.north}>المشروع الشمالي</option>
+                    <option value={PROJECT_NAMES.south}>المشروع الجنوبي</option>
+                  </select>
+                </div>
+                
+                {/* Governorate Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">المحافظة:</label>
+                  <select
+                    value={selectedGovernorate24h}
+                    onChange={(e) => setSelectedGovernorate24h(e.target.value)}
+                    disabled={!selectedProject24h}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  >
+                    <option value="">اختر المحافظة</option>
+                    {getAvailableGovernorates().map(gov => (
+                      <option key={gov} value={gov}>{gov}</option>
+                    ))}
+                  </select>
+                </div>
+                
+                {/* Reports Count Display */}
+                <div className="bg-white rounded-lg p-3 border-2 border-orange-300">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium text-gray-700">عدد البلاغات:</span>
+                    <span className="text-2xl font-bold text-orange-600">
+                      {loading24h ? '...' : reports24hCount}
+                    </span>
+                  </div>
+                </div>
+                
+                {/* Export Button */}
+                <button
+                  onClick={handleExport24hReports}
+                  disabled={!selectedProject24h || !selectedGovernorate24h || reports24hCount === 0}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>تصدير إلى Excel</span>
+                </button>
               </div>
             </div>
             
