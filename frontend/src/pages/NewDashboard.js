@@ -92,6 +92,13 @@ function NewDashboard({ user, onLogout }) {
     south: { total: 0, fixed: 0, asphaltRemaining: 0, licensed: 0, unlicensed: 0, tile_licensed: 0, tile_unlicensed: 0 }
   });
   const [selectedMonth, setSelectedMonth] = useState('');
+  
+  // States for 24-hour reports filter
+  const [selectedProject24h, setSelectedProject24h] = useState('');
+  const [selectedGovernorate24h, setSelectedGovernorate24h] = useState('');
+  const [reports24hCount, setReports24hCount] = useState(0);
+  const [loading24h, setLoading24h] = useState(false);
+  
   const [monthlyStats, setMonthlyStats] = useState({
     west: { terrestrial: 0, tile: 0, asphalt: 0 },
     north: { terrestrial: 0, tile: 0, asphalt: 0 },
