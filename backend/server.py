@@ -2528,7 +2528,7 @@ async def startup_db():
         await db.contractors.create_index("project", name="idx_contractors_project")
         
         # ============= EXTRACTS COLLECTION INDEXES =============
-        await db.extracts.create_index("id", unique=True, name="idx_extracts_id_unique")
+        await db.extracts.create_index("id", name="idx_extracts_id")
         await db.extracts.create_index([("project", 1), ("month", 1), ("year", 1)], name="idx_extracts_project_month_year")
         await db.extracts.create_index("status", name="idx_extracts_status")
         await db.extracts.create_index("created_at", name="idx_extracts_created_at")
