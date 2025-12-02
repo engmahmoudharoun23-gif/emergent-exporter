@@ -380,26 +380,26 @@ function NewDashboard({ user, onLogout }) {
   return (
     <Layout user={user} onLogout={onLogout}>
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <div className="flex justify-between items-start gap-6">
-            <div className="flex-1">
-              <h1 className="text-3xl font-bold text-gray-900">لوحة التحكم</h1>
-              <p className="text-gray-600 mt-1">نظام إدارة البلاغات المستلمة من WFM</p>
-              <div className="mt-3 p-3 bg-blue-50 rounded-lg border-r-4 border-blue-600">
-                <p className="text-sm font-semibold text-gray-700">الاستشاري: مكتب بيت الخبرة للاستشارات الهندسية</p>
-                <p className="text-sm text-gray-600 mt-1">مدير المشاريع: <span className="font-bold text-blue-700">المهندس أحمد عبيدات</span></p>
+        {/* Header - Responsive */}
+        <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 md:p-6">
+          <div className="flex flex-col lg:flex-row justify-between items-start gap-4 lg:gap-6">
+            <div className="flex-1 w-full">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">لوحة التحكم</h1>
+              <p className="text-sm sm:text-base text-gray-600 mt-1">نظام إدارة البلاغات المستلمة من WFM</p>
+              <div className="mt-3 p-2 sm:p-3 bg-blue-50 rounded-lg border-r-4 border-blue-600">
+                <p className="text-xs sm:text-sm font-semibold text-gray-700">الاستشاري: مكتب بيت الخبرة للاستشارات الهندسية</p>
+                <p className="text-xs sm:text-sm text-gray-600 mt-1">مدير المشاريع: <span className="font-bold text-blue-700">المهندس أحمد عبيدات</span></p>
               </div>
             </div>
             
-            {/* 24-Hour Reports Filter Section */}
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4 border-2 border-orange-300 shadow-md">
-              <h3 className="text-base font-bold text-orange-800 mb-3 flex items-center gap-2">
+            {/* 24-Hour Reports Filter Section - Responsive */}
+            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 sm:p-4 border-2 border-orange-300 shadow-md w-full lg:w-auto">
+              <h3 className="text-sm sm:text-base font-bold text-orange-800 mb-3 flex items-center gap-2">
                 <span>🕐</span>
                 <span>بلاغات آخر 24 ساعة</span>
               </h3>
               
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                 {/* Project Selection */}
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">المشروع:</label>
