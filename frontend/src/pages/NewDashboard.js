@@ -164,7 +164,7 @@ function NewDashboard({ user, onLogout }) {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `بلاغات_24ساعة_${selectedGovernorate24h}_${new Date().toLocaleDateString('ar-EG')}.xlsx`);
+      link.setAttribute('download', `بلاغات_24ساعة_${selectedGovernorate24h}_${new Date().toLocaleDateString('en-GB')}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
