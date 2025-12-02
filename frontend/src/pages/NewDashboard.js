@@ -437,9 +437,9 @@ function NewDashboard({ user, onLogout }) {
                     className="w-full px-2 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs"
                   >
                     <option value="">اختر المشروع</option>
-                    <option value={PROJECT_NAMES.west}>المشروع الغربي</option>
-                    <option value={PROJECT_NAMES.north}>المشروع الشمالي</option>
-                    <option value={PROJECT_NAMES.south}>المشروع الجنوبي</option>
+                    {getAvailableProjects().map(proj => (
+                      <option key={proj.value} value={proj.value}>{proj.label}</option>
+                    ))}
                   </select>
                 </div>
                 
