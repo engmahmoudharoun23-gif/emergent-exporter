@@ -211,56 +211,27 @@ function NewDashboard({ user, onLogout }) {
     return [];
   };
   
-  // Get available governorates based on user level
-  const getAvailableGovernorates = () => {
-    if (!selectedProject24h) return [];
-    
-    const PROJECT_GOVERNORATES = {
-      [PROJECT_NAMES.west]: ['الكرك', 'معان', 'الطفيلة'],
-      [PROJECT_NAMES.north]: ['جرش', 'عجلون', 'المفرق'],
-      [PROJECT_NAMES.south]: ['العقبة', 'مادبا']
-    };
-    
-    const allGovernorates = PROJECT_GOVERNORATES[selectedProject24h] || [];
-    
-    // 1. Admin (Level 1) - يرى جميع محافظات المشروع المختار
-    if (user.user_level === 'L1') {
-      console.log('Admin: showing all governorates for project');
-      return allGovernorates;
+  // Fetch governorates from database based on selected project
+  const fetchGovernorates = async (project) => {
+    if (!project) {
+      setAvailableGovernorates([]);
+      return;
     }
     
-    // 2. المهندس محمود هارون (Level 3) - يرى جميع المحافظات
-    if (user.name === 'محمود هارون') {
-      console.log('محمود هارون: showing all governorates');
-      return allGovernorates;
+    try {
+      const response = await axios.get(`${API}/governorates?project=${encodeURIComponent(project)}`);
+      setAvailableGovernorates(response.data);
+      console.log('Fetched governorates from DB:', response.data);
+    } catch (error) {
+      console.error('Failed to fetch governorates:', error);
+      setAvailableGovernorates([]);
     }
-    
-    // 3. Level 2 - يرى جميع محافظات مشروعه فقط
-    if (user.user_level === 'L2') {
-      // تحقق إذا المشروع المختار من مشاريع المستخدم
-      if (user.projects && user.projects.includes(selectedProject24h)) {
-        console.log('Level 2: showing all governorates of user project');
-        return allGovernorates;
-      } else {
-        console.log('Level 2: selected project not assigned to user');
-        return [];
-      }
-    }
-    
-    // 4. Level 3 (عدا محمود هارون) - يرى محافظاته المخصصة فقط
-    if (user.user_level === 'L3') {
-      if (user.governorates && user.governorates.length > 0) {
-        const filteredGovs = allGovernorates.filter(gov => user.governorates.includes(gov));
-        console.log('Level 3: showing only assigned governorates', filteredGovs);
-        return filteredGovs;
-      }
-      console.log('Level 3: no governorates assigned');
-      return [];
-    }
-    
-    // Default: return all governorates
-    return allGovernorates;
   };
+  
+  // Fetch governorates when project changes
+  useEffect(() => {
+    fetchGovernorates(selectedProject24h);
+  }, [selectedProject24h]);
 
   const fetchLast24HoursCounts = async () => {
     try {
