@@ -2449,8 +2449,11 @@ logger = logging.getLogger(__name__)
 async def startup_db():
     """إنشاء الـ indexes لتحسين الأداء"""
     try:
-        # Indexes for reports collection
-        await db.reports.create_index("report_number")
+        # ============= REPORTS COLLECTION INDEXES =============
+        
+        # Primary indexes - Single field
+        await db.reports.create_index("id", unique=True)
+        await db.reports.create_index("report_number", unique=True)
         await db.reports.create_index("license_number")
         await db.reports.create_index("governorate")
         await db.reports.create_index("project")
@@ -2459,16 +2462,74 @@ async def startup_db():
         await db.reports.create_index("report_type")
         await db.reports.create_index("is_deleted")
         await db.reports.create_index("created_at")
-        await db.reports.create_index([("is_deleted", 1), ("governorate", 1)])
-        await db.reports.create_index([("is_deleted", 1), ("project", 1)])
-        await db.reports.create_index([("is_deleted", 1), ("contractor", 1)])
+        await db.reports.create_index("created_by")
         
-        # Indexes for users collection
+        # Compound indexes for common queries - ORDER MATTERS!
+        # Most selective field first (is_deleted), then other filters, then sort field last
+        
+        # For main reports queries (filtered by is_deleted + other fields, sorted by created_at)
+        await db.reports.create_index([
+            ("is_deleted", 1),
+            ("project", 1),
+            ("governorate", 1),
+            ("created_at", -1)
+        ])
+        
+        await db.reports.create_index([
+            ("is_deleted", 1),
+            ("contractor", 1),
+            ("status", 1),
+            ("created_at", -1)
+        ])
+        
+        await db.reports.create_index([
+            ("is_deleted", 1),
+            ("report_type", 1),
+            ("created_at", -1)
+        ])
+        
+        # For search queries (report_number and license_number)
+        await db.reports.create_index([
+            ("is_deleted", 1),
+            ("report_number", 1)
+        ])
+        
+        await db.reports.create_index([
+            ("is_deleted", 1),
+            ("license_number", 1)
+        ])
+        
+        # For 24-hour reports query
+        await db.reports.create_index([
+            ("is_deleted", 1),
+            ("created_at", -1),
+            ("governorate", 1),
+            ("project", 1)
+        ])
+        
+        # For deleted reports (trash)
+        await db.reports.create_index([
+            ("is_deleted", 1),
+            ("deleted_at", -1)
+        ])
+        
+        # ============= USERS COLLECTION INDEXES =============
+        await db.users.create_index("id", unique=True)
         await db.users.create_index("username", unique=True)
         await db.users.create_index("email")
+        await db.users.create_index("created_by")
+        await db.users.create_index("role")
         
-        # Indexes for contractors collection
-        await db.contractors.create_index([("name", 1), ("project", 1)])
+        # ============= CONTRACTORS COLLECTION INDEXES =============
+        await db.contractors.create_index("id", unique=True)
+        await db.contractors.create_index([("name", 1), ("project", 1)], unique=True)
+        await db.contractors.create_index("project")
+        
+        # ============= EXTRACTS COLLECTION INDEXES =============
+        await db.extracts.create_index("id", unique=True)
+        await db.extracts.create_index([("project", 1), ("month", 1), ("year", 1)])
+        await db.extracts.create_index("status")
+        await db.extracts.create_index("created_at")
         
         logger.info("Database indexes created successfully")
     except Exception as e:
