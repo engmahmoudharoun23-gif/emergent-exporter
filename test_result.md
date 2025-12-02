@@ -576,6 +576,18 @@ test_plan:
         agent: "testing"
         comment: "✅ CONTRACTOR FILTER FEATURE TESTING COMPLETE: Conducted comprehensive testing of contractor filter feature as requested in Arabic review. PERFECT RESULTS: All requirements met (100% success rate). ✅ AUTHENTICATION: Successfully logged in with admin/123456 credentials. ✅ REPORTS PAGE ACCESS: Successfully navigated to /reports page and verified all Arabic content loaded correctly. ✅ CONTRACTOR FILTER: Found contractor filter in position 3 next to governorate filter with 5 options including 'جميع المقاولين' (All Contractors) option as required. Available contractors: شركة الموسي, دار السمار للمقاولات, شركة جيتكو, شركة الشرهان المحدودة. ✅ CONTRACTOR COLUMN: Found contractor column 'المقاول' in position 6 of reports table with proper Arabic header text. ✅ VISUAL EVIDENCE: Captured full page screenshot showing both filter area and table with contractor column. ✅ FUNCTIONALITY: All key Arabic terms found on page (البلاغات, المقاول, المحافظة, جميع المقاولين, البحث والفلترة). The contractor filter feature is fully implemented and working as specified in the Arabic review request - contractor filter exists next to governorate filter, 'جميع المقاولين' option is available, and contractor column is present in reports table."
 
+  - task: "Contractor Filter in Export Section Testing"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Reports.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ CONTRACTOR FILTER IN EXPORT SECTION TESTING COMPLETE: Successfully tested contractor filter feature in export section as requested in Arabic review. PERFECT RESULTS: All requirements met (100% success rate). ✅ AUTHENTICATION: Successfully logged in with admin/123456 credentials. ✅ REPORTS PAGE ACCESS: Successfully navigated to /reports page and verified all Arabic content loaded correctly. ✅ EXPORT SECTION: Found export section 'تصدير البلاغات (Excel / PDF)' and scrolled to it successfully. ✅ CONTRACTOR FILTER IN EXPORT: Found contractor filter '👷 المقاول:' in export section with dropdown containing 'جميع المقاولين' option and 4 contractor options (شركة الموسي, دار السمار للمقاولات, شركة جيتكو, شركة الشرهان المحدودة). ✅ FILTER POSITIONING: Contractor filter is positioned next to governorate filter '🏛️ المحافظة:' in the export section as required. ✅ VISUAL EVIDENCE: Captured screenshot showing export section with contractor filter clearly visible. ✅ FUNCTIONALITY: Contractor filter dropdown works correctly with proper options. The contractor filter feature in the export section is fully implemented and working exactly as specified in the Arabic review request."
+
 agent_communication:
   - agent: "main"
     message: "✅ STATUS FILTER ADDED TO EXPORT SECTION: Added status filter (الحالة) in export section alongside governorate, report type, and date filters. Filter includes: جميع الحالات (All statuses), تم الإصلاح (Fixed), بانتظار الأسفلت (Waiting for asphalt), لم يتم الإصلاح (Not fixed). Positioned between report type and date filters with checkmark icon (✅). Added to exportFilters state in Reports.js. File: /app/frontend/src/pages/Reports.js. Ready for testing."
