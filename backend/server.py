@@ -762,7 +762,7 @@ async def create_report(
     return ReportResponse(**report_obj.model_dump())
 
 
-@api_router.get("/reports", response_model=List[ReportResponse])
+@api_router.get("/reports")
 async def get_reports(
     search: Optional[str] = Query(None),
     license_number: Optional[str] = Query(None),
@@ -773,7 +773,8 @@ async def get_reports(
     status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None),
     date_to: Optional[str] = Query(None),
-    limit: Optional[int] = Query(None),
+    page: Optional[int] = Query(1, ge=1),
+    limit: Optional[int] = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user)
 ):
     query = {"is_deleted": False}
@@ -828,9 +829,14 @@ async def get_reports(
         if date_query:
             query["created_at"] = date_query
     
-    # استخدام limit إذا تم تحديده، وإلا 1000
-    max_limit = limit if limit and limit > 0 else 1000
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(max_limit)
+    # حساب العدد الكلي للتقارير
+    total_count = await db.reports.count_documents(query)
+    
+    # حساب عدد الصفحات وموقع البداية
+    skip = (page - 1) * limit
+    
+    # جلب البلاغات مع الترقيم
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
     
     # Debug logging
     import logging
