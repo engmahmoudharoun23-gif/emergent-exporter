@@ -2074,6 +2074,7 @@ async def export_reports_pdf(
     search: Optional[str] = Query(None),
     governorate: Optional[str] = Query(None),
     project: Optional[str] = Query(None),
+    contractor: Optional[str] = Query(None),
     report_type: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None),
