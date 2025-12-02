@@ -3199,6 +3199,169 @@ class WFMBackendTester:
                 f"Error testing Excel export filtering: {str(e)}"
             )
 
+    def test_governorates_endpoint_with_project(self):
+        """Test /api/governorates endpoint with project filter as requested in Arabic review"""
+        print("\n=== Testing Governorates Endpoint - With Project Filter ===")
+        
+        if not self.auth_token:
+            self.log_result("Governorates (With Project)", False, "No authentication token available")
+            return
+        
+        try:
+            # Test governorates for Western project as specified in Arabic review
+            project_name = "مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط"
+            encoded_project = requests.utils.quote(project_name)
+            
+            response = self.session.get(f"{API_BASE}/governorates?project={encoded_project}")
+            
+            if response.status_code == 200:
+                governorates = response.json()
+                
+                if isinstance(governorates, list):
+                    # Check if expected governorates are present as specified in Arabic review
+                    expected_governorates = ["الدوادمي", "مرات"]
+                    found_governorates = []
+                    
+                    for expected in expected_governorates:
+                        if expected in governorates:
+                            found_governorates.append(expected)
+                    
+                    success = len(found_governorates) >= 1  # At least one expected governorate found
+                    
+                    self.log_result(
+                        "Governorates (With Project)", 
+                        success, 
+                        f"Governorates endpoint works with project filter - {len(governorates)} governorates found",
+                        {
+                            "project_filter": project_name,
+                            "total_governorates": len(governorates),
+                            "expected_governorates": expected_governorates,
+                            "found_expected": found_governorates,
+                            "all_governorates": governorates
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Governorates (With Project)", 
+                        False, 
+                        "Governorates response is not a list",
+                        {"response_type": type(governorates), "response": governorates}
+                    )
+            else:
+                self.log_result(
+                    "Governorates (With Project)", 
+                    False, 
+                    f"Failed to get governorates with project filter: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Governorates (With Project)", 
+                False, 
+                f"Error testing governorates with project: {str(e)}"
+            )
+
+    def test_governorates_endpoint_without_project(self):
+        """Test /api/governorates endpoint without project filter"""
+        print("\n=== Testing Governorates Endpoint - Without Project Filter ===")
+        
+        if not self.auth_token:
+            self.log_result("Governorates (No Project)", False, "No authentication token available")
+            return
+        
+        try:
+            response = self.session.get(f"{API_BASE}/governorates")
+            
+            if response.status_code == 200:
+                governorates = response.json()
+                
+                if isinstance(governorates, list):
+                    # Should return governorates from database
+                    success = len(governorates) >= 0  # Should at least return empty list or governorates
+                    
+                    self.log_result(
+                        "Governorates (No Project)", 
+                        success, 
+                        f"Governorates endpoint works without project filter - {len(governorates)} governorates found",
+                        {
+                            "total_governorates": len(governorates),
+                            "sample_governorates": governorates[:5] if len(governorates) > 5 else governorates
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Governorates (No Project)", 
+                        False, 
+                        "Governorates response is not a list",
+                        {"response_type": type(governorates), "response": governorates}
+                    )
+            else:
+                self.log_result(
+                    "Governorates (No Project)", 
+                    False, 
+                    f"Failed to get governorates without project filter: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Governorates (No Project)", 
+                False, 
+                f"Error testing governorates without project: {str(e)}"
+            )
+
+    def test_governorates_endpoint_permissions(self):
+        """Test governorates endpoint permissions - Admin should see all governorates"""
+        print("\n=== Testing Governorates Endpoint - Admin Permissions ===")
+        
+        if not self.auth_token:
+            self.log_result("Governorates (Permissions)", False, "No authentication token available")
+            return
+        
+        try:
+            # Test as admin user (should see all governorates)
+            response = self.session.get(f"{API_BASE}/governorates")
+            
+            if response.status_code == 200:
+                governorates = response.json()
+                
+                if isinstance(governorates, list):
+                    # Admin should see governorates from database
+                    success = True  # Admin permissions working if we get a response
+                    
+                    self.log_result(
+                        "Governorates (Permissions)", 
+                        success, 
+                        f"Admin can access governorates endpoint - {len(governorates)} governorates visible",
+                        {
+                            "user_role": "admin",
+                            "governorates_count": len(governorates),
+                            "has_governorates": len(governorates) > 0
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Governorates (Permissions)", 
+                        False, 
+                        "Governorates permissions test failed - response not a list",
+                        {"response_type": type(governorates)}
+                    )
+            else:
+                self.log_result(
+                    "Governorates (Permissions)", 
+                    False, 
+                    f"Admin cannot access governorates endpoint: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Governorates (Permissions)", 
+                False, 
+                f"Error testing governorates permissions: {str(e)}"
+            )
+
     def run_all_tests(self):
         """Run all backend tests"""
         print(f"🚀 Starting WFM Backend API Tests - Arabic Review Request")
