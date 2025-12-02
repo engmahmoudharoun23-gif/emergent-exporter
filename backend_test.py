@@ -3209,6 +3209,14 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
+            # GOVERNORATES ENDPOINT TESTS (Current Focus - Arabic Review Request)
+            print("\n" + "="*60)
+            print("🏛️ TESTING GOVERNORATES ENDPOINT (Arabic Review Request)")
+            print("="*60)
+            self.test_governorates_endpoint_with_project()
+            self.test_governorates_endpoint_without_project()
+            self.test_governorates_endpoint_permissions()
+            
             # SMART GOVERNORATE-BASED FILTERING TESTS (Current Focus - Arabic Review Request)
             print("\n" + "="*60)
             print("🎯 TESTING SMART GOVERNORATE-BASED FILTERING (Arabic Review Request)")
