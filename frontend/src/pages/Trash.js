@@ -98,10 +98,10 @@ function Trash({ user, onLogout }) {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         <div className="flex flex-col">
                           <span className="font-medium">
-                            {report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('ar-SA') : '-'}
+                            {report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('en-GB') : '-'}
                           </span>
                           <span className="text-xs text-gray-500">
-                            {report.deleted_at ? new Date(report.deleted_at).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) : ''}
+                            {report.deleted_at ? new Date(report.deleted_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''}
                           </span>
                         </div>
                       </td>
