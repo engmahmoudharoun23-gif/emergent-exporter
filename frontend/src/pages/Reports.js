@@ -349,7 +349,7 @@ function Reports({ user, onLogout }) {
                 
                 <button 
                   onClick={() => {
-                    setFilters({ search: '', license_number: '', project: '', governorate: '', report_type: '', status: '' });
+                    setFilters({ search: '', license_number: '', project: '', governorate: '', contractor: '', report_type: '', status: '' });
                     fetchReports();
                   }}
                   className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center justify-center"
