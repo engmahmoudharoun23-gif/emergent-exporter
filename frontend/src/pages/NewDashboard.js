@@ -463,23 +463,25 @@ function NewDashboard({ user, onLogout }) {
               </div>
             </div>
             
-            {/* Month Filter */}
-            <div className="flex items-center gap-3">
-              <label className="text-sm font-medium text-gray-700">اختيار الشهر:</label>
-              <input
-                type="month"
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              {selectedMonth && (
-                <button
-                  onClick={() => setSelectedMonth('')}
-                  className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
-                >
-                  إلغاء
-                </button>
-              )}
+            {/* Month Filter - Responsive */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
+              <label className="text-xs sm:text-sm font-medium text-gray-700">اختيار الشهر:</label>
+              <div className="flex gap-2 w-full sm:w-auto">
+                <input
+                  type="month"
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                  className="px-2 sm:px-4 py-1.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex-1 sm:flex-none"
+                />
+                {selectedMonth && (
+                  <button
+                    onClick={() => setSelectedMonth('')}
+                    className="px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors text-sm"
+                  >
+                    إلغاء
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
