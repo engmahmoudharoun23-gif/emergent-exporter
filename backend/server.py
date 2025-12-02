@@ -2526,22 +2526,22 @@ async def startup_db():
         ], name="idx_reports_trash")
         
         # ============= USERS COLLECTION INDEXES =============
-        await db.users.create_index("id", name="idx_users_id")
-        await db.users.create_index("username", unique=True, name="idx_users_username_unique")
-        await db.users.create_index("email", name="idx_users_email")
-        await db.users.create_index("created_by", name="idx_users_created_by")
-        await db.users.create_index("role", name="idx_users_role")
+        await create_index_safe(db.users, "id", name="idx_users_id")
+        await create_index_safe(db.users, "username", unique=True, name="idx_users_username_unique")
+        await create_index_safe(db.users, "email", name="idx_users_email")
+        await create_index_safe(db.users, "created_by", name="idx_users_created_by")
+        await create_index_safe(db.users, "role", name="idx_users_role")
         
         # ============= CONTRACTORS COLLECTION INDEXES =============
-        await db.contractors.create_index("id", name="idx_contractors_id")
-        await db.contractors.create_index([("name", 1), ("project", 1)], unique=True, name="idx_contractors_name_project")
-        await db.contractors.create_index("project", name="idx_contractors_project")
+        await create_index_safe(db.contractors, "id", name="idx_contractors_id")
+        await create_index_safe(db.contractors, [("name", 1), ("project", 1)], unique=True, name="idx_contractors_name_project")
+        await create_index_safe(db.contractors, "project", name="idx_contractors_project")
         
         # ============= EXTRACTS COLLECTION INDEXES =============
-        await db.extracts.create_index("id", name="idx_extracts_id")
-        await db.extracts.create_index([("project", 1), ("month", 1), ("year", 1)], name="idx_extracts_project_month_year")
-        await db.extracts.create_index("status", name="idx_extracts_status")
-        await db.extracts.create_index("created_at", name="idx_extracts_created_at")
+        await create_index_safe(db.extracts, "id", name="idx_extracts_id")
+        await create_index_safe(db.extracts, [("project", 1), ("month", 1), ("year", 1)], name="idx_extracts_project_month_year")
+        await create_index_safe(db.extracts, "status", name="idx_extracts_status")
+        await create_index_safe(db.extracts, "created_at", name="idx_extracts_created_at")
         
         logger.info("Database indexes created successfully")
     except Exception as e:
