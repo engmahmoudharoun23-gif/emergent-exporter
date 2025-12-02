@@ -271,7 +271,7 @@ function Reports({ user, onLogout }) {
                 />
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">المحافظة</label>
                   <select 
@@ -295,6 +295,21 @@ function Reports({ user, onLogout }) {
                       </p>
                     </div>
                   )}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">المقاول</label>
+                  <select 
+                    value={filters.contractor} 
+                    onChange={(e) => setFilters({...filters, contractor: e.target.value})} 
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">جميع المقاولين</option>
+                    {contractors.map(contractor => (
+                      <option key={contractor.id} value={contractor.name}>
+                        {contractor.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">نوع البلاغ</label>
