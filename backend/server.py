@@ -2453,10 +2453,15 @@ async def startup_db():
     async def create_index_safe(collection, keys, **kwargs):
         try:
             await collection.create_index(keys, **kwargs)
+            logger.info(f"Index created: {kwargs.get('name', 'unnamed')}")
         except Exception as e:
-            # Ignore if index already exists
-            if 'IndexOptionsConflict' not in str(e) and 'DuplicateKey' not in str(e):
-                logger.warning(f"Index creation skipped: {str(e)}")
+            error_msg = str(e)
+            # Ignore if index already exists or there's a name conflict
+            if 'IndexOptionsConflict' in error_msg or 'already exists' in error_msg.lower():
+                logger.info(f"Index already exists (skipped): {kwargs.get('name', 'unnamed')}")
+            else:
+                logger.error(f"Error creating index {kwargs.get('name', 'unnamed')}: {error_msg}")
+                raise
     
     try:
         # ============= REPORTS COLLECTION INDEXES =============
