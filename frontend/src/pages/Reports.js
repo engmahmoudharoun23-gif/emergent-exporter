@@ -10,7 +10,6 @@ const API = `${BACKEND_URL}/api`;
 function Reports({ user, onLogout }) {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [autoRefreshing, setAutoRefreshing] = useState(false);
   const [filters, setFilters] = useState({ 
     search: '', 
     license_number: '', 
@@ -21,6 +20,12 @@ function Reports({ user, onLogout }) {
     status: ''
   });
   const [contractors, setContractors] = useState([]);
+  
+  // حالة الترقيم
+  const [currentPage, setCurrentPage] = useState(1);
+  const [reportsPerPage, setReportsPerPage] = useState(20);
+  const [totalReports, setTotalReports] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   
   // حساب المحافظات المتاحة حسب صلاحيات المستخدم
   const getAvailableGovernorates = () => {
