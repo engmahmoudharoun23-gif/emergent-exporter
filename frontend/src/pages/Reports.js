@@ -74,19 +74,7 @@ function Reports({ user, onLogout }) {
     fetchReports();
     fetchLast24HoursCounts();
     fetchContractors();
-    
-    // Auto-refresh كل 10 ثوان
-    const refreshInterval = setInterval(() => {
-      console.log('🔄 Auto-refreshing reports...');
-      fetchReports(true); // pass true لتفعيل مؤشر auto-refresh
-      fetchLast24HoursCounts();
-    }, 10000); // 10 seconds
-    
-    // تنظيف الـ interval عند unmount
-    return () => {
-      clearInterval(refreshInterval);
-    };
-  }, []);
+  }, [currentPage, reportsPerPage]);
   
   const fetchContractors = async () => {
     try {
