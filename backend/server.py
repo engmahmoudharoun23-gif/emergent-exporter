@@ -879,7 +879,14 @@ async def get_reports(
         else:
             report['created_by_name'] = 'غير معروف'
     
-    return [ReportResponse(**report) for report in reports]
+    # إرجاع البيانات مع معلومات الترقيم
+    return {
+        "reports": [ReportResponse(**report).model_dump() for report in reports],
+        "total_count": total_count,
+        "page": page,
+        "limit": limit,
+        "total_pages": (total_count + limit - 1) // limit  # حساب عدد الصفحات
+    }
 
 
 @api_router.get("/governorates")
