@@ -209,13 +209,20 @@ function Reports({ user, onLogout }) {
       if (exportFilters.date_from) params.append('date_from', exportFilters.date_from);
       if (exportFilters.date_to) params.append('date_to', exportFilters.date_to);
       
+      // إضافة معاملات الترقيم
+      params.append('page', 1);
+      params.append('limit', reportsPerPage);
+      
       const response = await axios.get(`${API}/reports?${params}`);
       
       // تحديث عدد البلاغات
-      setExportCount(response.data.length);
+      setExportCount(response.data.total_count || 0);
       
       // عرض البلاغات في الجدول فوراً
-      setReports(response.data);
+      setReports(response.data.reports || []);
+      setTotalReports(response.data.total_count || 0);
+      setTotalPages(response.data.total_pages || 0);
+      setCurrentPage(1);
       
       setLoading(false);
     } catch (error) {
