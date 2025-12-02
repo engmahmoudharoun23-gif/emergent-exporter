@@ -2523,7 +2523,7 @@ async def startup_db():
         await db.users.create_index("role", name="idx_users_role")
         
         # ============= CONTRACTORS COLLECTION INDEXES =============
-        await db.contractors.create_index("id", unique=True, name="idx_contractors_id_unique")
+        await db.contractors.create_index("id", name="idx_contractors_id")
         await db.contractors.create_index([("name", 1), ("project", 1)], unique=True, name="idx_contractors_name_project")
         await db.contractors.create_index("project", name="idx_contractors_project")
         
