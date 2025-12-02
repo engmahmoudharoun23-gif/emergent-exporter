@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://extract-manager.preview.emergentagent.com/
+https://project-tracker-233.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 
