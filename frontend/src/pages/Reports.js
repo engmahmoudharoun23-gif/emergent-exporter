@@ -51,6 +51,7 @@ function Reports({ user, onLogout }) {
   // حقول التصدير منفصلة
   const [exportFilters, setExportFilters] = useState({
     governorate: '',
+    contractor: '',
     report_type: '',
     status: '',
     date_from: '',
