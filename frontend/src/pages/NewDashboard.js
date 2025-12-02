@@ -498,23 +498,23 @@ function NewDashboard({ user, onLogout }) {
             </div>
           </div>
           
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg shadow-lg p-6 text-white">
+          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg shadow-lg p-4 sm:p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90">إجمالي بلاغات المشروع الشمالي</p>
-                <p className="text-3xl font-bold mt-2">{projectsStats.north.total}</p>
+                <p className="text-xs sm:text-sm opacity-90">إجمالي بلاغات المشروع الشمالي</p>
+                <p className="text-2xl sm:text-3xl font-bold mt-1 sm:mt-2">{projectsStats.north.total}</p>
               </div>
-              <div className="text-5xl opacity-20">🏛️</div>
+              <div className="text-3xl sm:text-5xl opacity-20">🏛️</div>
             </div>
           </div>
           
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
+          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-4 sm:p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90">إجمالي بلاغات المشروع الجنوبي</p>
-                <p className="text-3xl font-bold mt-2">{projectsStats.south.total}</p>
+                <p className="text-xs sm:text-sm opacity-90">إجمالي بلاغات المشروع الجنوبي</p>
+                <p className="text-2xl sm:text-3xl font-bold mt-1 sm:mt-2">{projectsStats.south.total}</p>
               </div>
-              <div className="text-5xl opacity-20">🏛️</div>
+              <div className="text-3xl sm:text-5xl opacity-20">🏛️</div>
             </div>
           </div>
         </div>
