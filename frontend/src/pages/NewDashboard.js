@@ -429,7 +429,7 @@ function NewDashboard({ user, onLogout }) {
                 
                 {/* Governorate Selection */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">المحافظة:</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">المحافظة: ({availableGovernorates.length})</label>
                   <select
                     value={selectedGovernorate24h}
                     onChange={(e) => setSelectedGovernorate24h(e.target.value)}
@@ -441,6 +441,9 @@ function NewDashboard({ user, onLogout }) {
                       <option key={gov} value={gov}>{gov}</option>
                     ))}
                   </select>
+                  {selectedProject24h && availableGovernorates.length === 0 && (
+                    <p className="text-xs text-red-600 mt-1">لا توجد محافظات لهذا المشروع</p>
+                  )}
                 </div>
                 
                 {/* Reports Count Display */}
