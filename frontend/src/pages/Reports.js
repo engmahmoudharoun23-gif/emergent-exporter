@@ -15,9 +15,11 @@ function Reports({ user, onLogout }) {
     license_number: '', 
     project: '', 
     governorate: '', 
+    contractor: '',
     report_type: '', 
     status: ''
   });
+  const [contractors, setContractors] = useState([]);
   
   // حساب المحافظات المتاحة حسب صلاحيات المستخدم
   const getAvailableGovernorates = () => {
