@@ -278,6 +278,9 @@ class ExtractResponse(BaseModel):
 # ============= HELPER FUNCTIONS =============
 
 def verify_password(plain_password, hashed_password):
+    # Truncate password to 72 bytes to avoid bcrypt limitation
+    if len(plain_password.encode('utf-8')) > 72:
+        plain_password = plain_password.encode('utf-8')[:72].decode('utf-8', errors='ignore')
     return pwd_context.verify(plain_password, hashed_password)
 
 
