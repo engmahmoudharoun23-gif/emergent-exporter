@@ -211,6 +211,15 @@ function Users({ user, onLogout }) {
         <div className="flex justify-between items-center">
           <h2 className="text-3xl font-bold text-gray-900">إدارة المستخدمين</h2>
           <div className="flex gap-3">
+            {/* زر إدارة المشاريع - للمسؤول فقط */}
+            {user.role === 'admin' && (
+              <button 
+                onClick={() => setShowProjectManager(!showProjectManager)} 
+                className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+              >
+                ⚙️ إدارة المشاريع
+              </button>
+            )}
             {/* زر إضافة مستخدم - للمسؤول والمستوى الأول فقط */}
             {user.can_create_subusers && (
               <button onClick={() => setShowAddUser(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
