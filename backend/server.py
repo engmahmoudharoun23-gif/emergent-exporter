@@ -1210,6 +1210,65 @@ async def get_reports_stats(
     }
 
 
+@api_router.get("/reports/last-24-hours-list")
+async def get_reports_last_24_hours_list(
+    project: Optional[str] = Query(None),
+    governorate: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    """جلب قائمة البلاغات خلال آخر 24 ساعة (بناءً على created_at timestamp)"""
+    from datetime import timedelta
+    
+    # حساب الوقت قبل 24 ساعة بالضبط (timestamp)
+    twenty_four_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
+    
+    query = {
+        "is_deleted": False,
+        "created_at": {"$gte": twenty_four_hours_ago.isoformat()}
+    }
+    
+    # إضافة فلاتر المشروع والمحافظة
+    if project:
+        query["project"] = project
+    if governorate:
+        query["governorate"] = governorate
+    
+    # التصفية الهرمية حسب الصلاحيات
+    if current_user.role != "admin":
+        if current_user.projects:
+            if project and project not in current_user.projects:
+                return {"reports": []}
+            elif not project:
+                query["project"] = {"$in": current_user.projects}
+        
+        if current_user.governorates:
+            if governorate and governorate not in current_user.governorates:
+                return {"reports": []}
+            elif not governorate:
+                query["governorate"] = {"$in": current_user.governorates}
+            
+            total_govs = get_total_governorates_count_for_projects(current_user.projects)
+            if len(current_user.governorates) < (total_govs * 0.85):
+                allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+                query["created_by"] = {"$in": allowed_user_ids}
+        else:
+            allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+            query["created_by"] = {"$in": allowed_user_ids}
+    
+    # جلب البلاغات (بدون الصور)
+    projection = {"_id": 0, "images": 0}
+    reports = await db.reports.find(query, projection).sort("created_at", -1).to_list(1000)
+    
+    # معالجة التواريخ
+    for report in reports:
+        if isinstance(report.get('created_at'), str):
+            report['created_at'] = datetime.fromisoformat(report['created_at'])
+        if isinstance(report.get('report_date'), str):
+            report['report_date'] = datetime.fromisoformat(report['report_date'])
+    
+    return {"reports": reports}
+
+
 @api_router.get("/reports/last-24-hours")
 async def get_reports_last_24_hours(
     project: Optional[str] = Query(None),
@@ -1219,8 +1278,8 @@ async def get_reports_last_24_hours(
     """الحصول على عدد البلاغات خلال 24 ساعة لكل محافظة أو محافظة محددة"""
     from datetime import timedelta
     
-    # حساب الوقت قبل 24 ساعة
-    twenty_four_hours_ago = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+    # حساب الوقت قبل 24 ساعة (timestamp)
+    twenty_four_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
     
     query = {
         "is_deleted": False,
