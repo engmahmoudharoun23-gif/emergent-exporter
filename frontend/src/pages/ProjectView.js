@@ -94,12 +94,28 @@ function ProjectView({ user, onLogout }) {
   };
 
   const restoreReport = async (id) => {
+    if (!window.confirm('هل أنت متأكد من استعادة هذا البلاغ؟')) return;
+    
     try {
-      await axios.post(`${API}/reports/${id}/restore`);
+      await axios.patch(`${API}/reports/${id}/restore`);
+      alert('تم استعادة البلاغ بنجاح');
       fetchDeletedReports();
     } catch (error) {
       console.error('Error restoring report:', error);
       alert('حدث خطأ في استعادة البلاغ');
+    }
+  };
+
+  const permanentlyDeleteReport = async (id) => {
+    if (!window.confirm('⚠️ تحذير: سيتم حذف البلاغ نهائياً ولن يمكن استعادته. هل أنت متأكد؟')) return;
+    
+    try {
+      await axios.delete(`${API}/reports/${id}/permanent`);
+      alert('تم حذف البلاغ نهائياً');
+      fetchDeletedReports();
+    } catch (error) {
+      console.error('Error permanently deleting report:', error);
+      alert('حدث خطأ في حذف البلاغ نهائياً');
     }
   };
 
