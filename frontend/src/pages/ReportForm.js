@@ -97,6 +97,33 @@ function ReportForm({ user, onLogout }) {
     }
   };
 
+  // دالة ضغط الصور تلقائياً إلى 3 ميجابايت
+  const compressImage = async (imageFile) => {
+    try {
+      const maxSizeMB = 3; // الحد الأقصى 3 ميجابايت
+      const maxWidthOrHeight = 1920; // الحد الأقصى للعرض أو الارتفاع
+      
+      const options = {
+        maxSizeMB: maxSizeMB,
+        maxWidthOrHeight: maxWidthOrHeight,
+        useWebWorker: true,
+        fileType: imageFile.type || 'image/jpeg'
+      };
+      
+      console.log(`ضغط الصورة: ${imageFile.name} (${(imageFile.size / 1024 / 1024).toFixed(2)} MB)`);
+      
+      const compressedFile = await imageCompression(imageFile, options);
+      
+      console.log(`تم الضغط: ${compressedFile.name} (${(compressedFile.size / 1024 / 1024).toFixed(2)} MB)`);
+      
+      return compressedFile;
+    } catch (error) {
+      console.error('خطأ في ضغط الصورة:', error);
+      // في حالة فشل الضغط، إرجاع الصورة الأصلية
+      return imageFile;
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
