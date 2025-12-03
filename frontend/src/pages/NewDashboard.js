@@ -459,42 +459,6 @@ function NewDashboard({ user, onLogout }) {
                 <p className="text-xs sm:text-sm font-semibold text-gray-700">الاستشاري: مكتب بيت الخبرة للاستشارات الهندسية</p>
                 <p className="text-xs sm:text-sm text-gray-600 mt-1">مدير المشاريع: <span className="font-bold text-blue-700">المهندس أحمد عبيدات</span></p>
               </div>
-              
-              {/* أيقونات المحافظات - بلاغات آخر 24 ساعة */}
-              {governorate24hBadges.length > 0 && (
-                <div className="mt-4 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
-                  <h4 className="text-xs font-bold text-green-800 mb-2 flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                    </svg>
-                    <span>المحافظات - بلاغات آخر 24 ساعة</span>
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {governorate24hBadges.slice(0, 10).map((badge, index) => (
-                      <div 
-                        key={`${badge.governorate}-${index}`}
-                        className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border-2 border-green-300 shadow-sm hover:shadow-md transition-shadow"
-                      >
-                        <svg className="w-3.5 h-3.5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                        </svg>
-                        <span className="text-xs font-semibold text-gray-800">{badge.governorate}</span>
-                        <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-green-600 rounded-full">
-                          {badge.count}
-                        </span>
-                      </div>
-                    ))}
-                    {governorate24hBadges.length > 10 && (
-                      <div className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-gray-600">
-                        <span>+{governorate24hBadges.length - 10} محافظة أخرى</span>
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-2">
-                    💡 يتم تحديث العدد تلقائياً كل دقيقة • الحساب بناءً على وقت الإضافة الفعلي
-                  </p>
-                </div>
-              )}
             </div>
             
             {/* 24-Hour Reports Filter Section - Responsive */}
