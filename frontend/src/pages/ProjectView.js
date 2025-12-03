@@ -120,71 +120,8 @@ function ProjectView({ user, onLogout }) {
           <div className="p-6">
             {loading && <div className="text-center py-8">جاري التحميل...</div>}
 
-            {/* Dashboard Tab - Removed as per user request */}
-
-            {/* Reports Tab */}
-            {activeTab === 'reports' && !loading && (
-              <div>
-                <div className="mb-4 flex justify-between items-center">
-                  <h2 className="text-xl font-bold text-gray-900">البلاغات ({reports.length})</h2>
-                  <Link
-                    to="/reports/new"
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-                  >
-                    + إضافة بلاغ جديد
-                  </Link>
-                </div>
-                
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم البلاغ</th>
-                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظة</th>
-                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
-                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الاستلام</th>
-                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجراءات</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      {reports.map(report => (
-                        <tr key={report.id}>
-                          <td className="px-6 py-4 whitespace-nowrap">{report.report_number}</td>
-                          <td className="px-6 py-4 whitespace-nowrap">{report.governorate}</td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2 py-1 text-xs font-semibold rounded ${
-                              report.status === 'تم الإصلاح' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                            }`}>
-                              {report.status}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {new Date(report.created_at).toLocaleDateString('en-GB')}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <button
-                              onClick={() => navigate(`/reports/${report.id}`)}
-                              className="text-blue-600 hover:text-blue-900 ml-4"
-                            >
-                              تعديل
-                            </button>
-                            <button
-                              onClick={() => deleteReport(report.id)}
-                              className="text-red-600 hover:text-red-900"
-                            >
-                              حذف
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {/* Trash Tab */}
-            {activeTab === 'trash' && !loading && (
+            {/* Trash Tab - Only section displayed */}
+            {!loading && (
               <div>
                 <h2 className="text-xl font-bold text-gray-900 mb-4">سلة المحذوفات ({deletedReports.length})</h2>
                 
