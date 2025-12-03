@@ -220,6 +220,7 @@ class ReportUpdate(BaseModel):
     depth_meters: Optional[float] = None
     diameter_mm: Optional[float] = None
     contractor: Optional[str] = None
+    notes: Optional[str] = None
 
 
 class ReportResponse(BaseModel):
