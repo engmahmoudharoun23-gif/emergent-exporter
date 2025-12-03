@@ -3853,6 +3853,12 @@ class WFMBackendTester:
             self.test_dashboard_stats_by_user_level()
             self.test_profile_update_comprehensive()
             
+            # USER UPDATE ENDPOINT TEST (Arabic Review Request - Current Focus)
+            print("\n" + "="*60)
+            print("👤 TESTING USER UPDATE ENDPOINT (Arabic Review Request)")
+            print("="*60)
+            self.test_user_update_arabic_review()
+            
             # Previous Features Testing
             print("\n" + "="*60)
             print("🔧 TESTING USER MANAGEMENT FEATURES")
