@@ -260,6 +260,32 @@ function Reports({ user, onLogout }) {
     }
   };
 
+  // جلب الصور لبلاغ معين
+  const fetchReportImages = async (reportId) => {
+    setLoadingImages(prev => ({ ...prev, [reportId]: true }));
+    
+    try {
+      const response = await axios.get(`${API}/reports/${reportId}/images`);
+      const images = response.data.images || [];
+      
+      // حفظ الصور في state
+      setReportImages(prev => ({ ...prev, [reportId]: images }));
+      
+      // عرض الصور في Modal
+      if (images.length > 0) {
+        setSelectedImages(images);
+        setShowImagesModal(true);
+      } else {
+        alert('لا توجد صور لهذا البلاغ');
+      }
+    } catch (error) {
+      console.error('Failed to fetch images:', error);
+      alert('حدث خطأ في تحميل الصور');
+    } finally {
+      setLoadingImages(prev => ({ ...prev, [reportId]: false }));
+    }
+  };
+
   const viewImages = (images) => {
     setSelectedImages(images);
     setShowImagesModal(true);
