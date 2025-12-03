@@ -811,7 +811,11 @@ async def create_report(
     for image in images:
         content = await image.read()
         encoded = base64.b64encode(content).decode('utf-8')
-        image_data.append(f"data:{image.content_type};base64,{encoded}")
+        original_data = f"data:{image.content_type};base64,{encoded}"
+        
+        # ضغط الصورة تلقائياً إلى 3 ميجابايت
+        compressed_data = compress_image_data(original_data, max_size_mb=3.0)
+        image_data.append(compressed_data)
     
     # تحديد تاريخ الاستلام
     if created_at:
