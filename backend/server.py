@@ -715,17 +715,18 @@ async def create_report(
             detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
         )
     
-    # التحقق من تكرار رقم الرخصة
-    existing_license = await db.reports.find_one({
-        "license_number": license_number,
-        "is_deleted": False
-    })
-    
-    if existing_license:
-        raise HTTPException(
-            status_code=400,
-            detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing_license.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
-        )
+    # التحقق من تكرار رقم الرخصة (باستثناء "لم يتم إصدار رخصة")
+    if license_number != "لم يتم إصدار رخصة":
+        existing_license = await db.reports.find_one({
+            "license_number": license_number,
+            "is_deleted": False
+        })
+        
+        if existing_license:
+            raise HTTPException(
+                status_code=400,
+                detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing_license.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
+            )
     
     image_data = []
     for image in images:
