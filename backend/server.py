@@ -1711,7 +1711,7 @@ async def export_reports_excel(
         )
     
     # ضبط عرض الأعمدة
-    column_widths = [6, 15, 35, 15, 15, 18, 12, 12, 12, 25, 12, 12, 12, 12, 18, 18, 10, 20]
+    column_widths = [6, 15, 35, 15, 15, 18, 12, 12, 12, 25, 12, 12, 12, 12, 30, 18, 18, 10, 20]
     for idx, width in enumerate(column_widths, 1):
         ws.column_dimensions[ws.cell(row=1, column=idx).column_letter].width = width
     
