@@ -305,6 +305,83 @@ def create_access_token(data: dict):
     return encoded_jwt
 
 
+def compress_image_data(image_data: str, max_size_mb: float = 3.0) -> str:
+    """
+    ضغط الصورة إلى حجم أقصى محدد (بالميجابايت)
+    
+    Args:
+        image_data: بيانات الصورة بصيغة base64 data URL
+        max_size_mb: الحجم الأقصى بالميجابايت (افتراضي: 3 MB)
+    
+    Returns:
+        بيانات الصورة المضغوطة بصيغة base64 data URL
+    """
+    try:
+        # استخراج نوع الصورة والبيانات من data URL
+        if ',' in image_data:
+            header, base64_data = image_data.split(',', 1)
+            content_type = header.split(':')[1].split(';')[0] if ':' in header else 'image/jpeg'
+        else:
+            base64_data = image_data
+            content_type = 'image/jpeg'
+        
+        # تحويل من base64 إلى bytes
+        image_bytes = base64.b64decode(base64_data)
+        current_size_mb = len(image_bytes) / (1024 * 1024)
+        
+        # إذا كانت الصورة أصغر من الحد الأقصى، إرجاعها كما هي
+        if current_size_mb <= max_size_mb:
+            return image_data
+        
+        # فتح الصورة باستخدام PIL
+        img = Image.open(BytesIO(image_bytes))
+        
+        # تحويل الصور RGBA إلى RGB
+        if img.mode in ('RGBA', 'LA', 'P'):
+            background = Image.new('RGB', img.size, (255, 255, 255))
+            if img.mode == 'P':
+                img = img.convert('RGBA')
+            background.paste(img, mask=img.split()[-1] if img.mode in ('RGBA', 'LA') else None)
+            img = background
+        
+        # تحديد جودة الضغط بناءً على الحجم الحالي
+        quality = 85
+        if current_size_mb > 10:
+            quality = 70
+        elif current_size_mb > 5:
+            quality = 75
+        elif current_size_mb > 3:
+            quality = 80
+        
+        # محاولات متعددة لضغط الصورة
+        for attempt in range(3):
+            output = BytesIO()
+            img.save(output, format='JPEG', quality=quality, optimize=True)
+            compressed_bytes = output.getvalue()
+            compressed_size_mb = len(compressed_bytes) / (1024 * 1024)
+            
+            if compressed_size_mb <= max_size_mb:
+                # نجح الضغط
+                compressed_base64 = base64.b64encode(compressed_bytes).decode('utf-8')
+                return f"data:image/jpeg;base64,{compressed_base64}"
+            
+            # تقليل الجودة للمحاولة التالية
+            quality -= 10
+            
+            # إذا كانت الصورة كبيرة جداً، تقليل الدقة
+            if compressed_size_mb > max_size_mb * 1.5:
+                img = img.resize((int(img.width * 0.8), int(img.height * 0.8)), Image.Resampling.LANCZOS)
+        
+        # إذا فشلت جميع المحاولات، إرجاع آخر نسخة مضغوطة
+        compressed_base64 = base64.b64encode(compressed_bytes).decode('utf-8')
+        return f"data:image/jpeg;base64,{compressed_base64}"
+        
+    except Exception as e:
+        print(f"خطأ في ضغط الصورة: {str(e)}")
+        # في حالة الخطأ، إرجاع الصورة الأصلية
+        return image_data
+
+
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> User:
     try:
         token = credentials.credentials
