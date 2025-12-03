@@ -125,11 +125,14 @@ function NewDashboard({ user, onLogout }) {
       const params = new URLSearchParams({
         project: selectedProject24h,
         governorate: selectedGovernorate24h,
-        date_from: twentyFourHoursAgo
+        date_from: twentyFourHoursAgo,
+        limit: 1000  // جلب أقصى عدد للتأكد من عدم فقدان أي بلاغ
       });
       
       const response = await axios.get(`${API}/reports?${params.toString()}`);
-      setReports24hCount(response.data.length);
+      // التعامل مع الاستجابة الجديدة التي تحتوي على {reports: [], total_count: X}
+      const count = response.data.total_count || response.data.reports?.length || 0;
+      setReports24hCount(count);
     } catch (error) {
       console.error('Failed to fetch 24h reports:', error);
       setReports24hCount(0);
