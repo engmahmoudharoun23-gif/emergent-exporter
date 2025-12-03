@@ -574,53 +574,67 @@ async def get_all_users(current_user: User = Depends(get_current_user)):
     return [UserResponse(**user) for user in users]
 
 
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    full_name: Optional[str] = None
+    title: Optional[str] = None
+    password: Optional[str] = None
+
 @api_router.put("/users/{user_id}")
 async def update_user(
-    user_id: str, 
-    username: Optional[str] = None,
-    full_name: Optional[str] = None,
-    title: Optional[str] = None,
-    password: Optional[str] = None,
+    user_id: str,
+    user_update: UserUpdate,
     current_user: User = Depends(get_current_user)
 ):
-    """تحديث معلومات المستخدم"""
-    # السماح للمسؤول أو المستوى 2 أو المستخدم نفسه بالتحديث
+    """تحديث معلومات المستخدم - يمكن للـ Admin والمستوى 2 تعديل المستخدمين التابعين لهم"""
+    # البحث عن المستخدم المراد تحديثه
     user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
     if not user_doc:
         raise HTTPException(status_code=404, detail="User not found")
     
     # التحقق من الصلاحيات
-    is_admin_or_level2 = current_user.role == "admin" or current_user.can_create_subusers
+    is_admin = current_user.role == "admin"
+    is_level2 = current_user.can_create_subusers
     is_own_user = current_user.id == user_id
     is_creator = user_doc.get('created_by') == current_user.id
     
-    if not (is_admin_or_level2 or is_own_user or is_creator):
-        raise HTTPException(status_code=403, detail="Not authorized")
+    # السماح بالتعديل في الحالات التالية:
+    # 1. Admin يمكنه تعديل أي مستخدم
+    # 2. المستوى 2 يمكنه تعديل المستخدمين الذين أنشأهم
+    # 3. المستخدم يمكنه تعديل معلوماته الخاصة
+    if not (is_admin or (is_level2 and is_creator) or is_own_user):
+        raise HTTPException(status_code=403, detail="ليس لديك صلاحية لتعديل هذا المستخدم")
     
     update_data = {}
-    if username is not None:
+    
+    # تحديث اسم المستخدم
+    if user_update.username is not None and user_update.username.strip():
         # التحقق من عدم وجود اسم مستخدم مكرر
-        existing = await db.users.find_one({"username": username, "id": {"$ne": user_id}})
+        existing = await db.users.find_one({"username": user_update.username, "id": {"$ne": user_id}})
         if existing:
-            raise HTTPException(status_code=400, detail="Username already exists")
-        update_data["username"] = username
+            raise HTTPException(status_code=400, detail="اسم المستخدم موجود بالفعل")
+        update_data["username"] = user_update.username.strip()
     
-    if full_name is not None:
-        update_data["full_name"] = full_name
+    # تحديث الاسم الكامل
+    if user_update.full_name is not None and user_update.full_name.strip():
+        update_data["full_name"] = user_update.full_name.strip()
     
-    if title is not None:
-        update_data["title"] = title
+    # تحديث اللقب
+    if user_update.title is not None:
+        update_data["title"] = user_update.title.strip()
     
-    if password is not None and password.strip():
-        # تحديث الباسورد
+    # تحديث كلمة المرور
+    if user_update.password is not None and user_update.password.strip():
         from passlib.context import CryptContext
         pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-        update_data["hashed_password"] = pwd_context.hash(password)
+        update_data["hashed_password"] = pwd_context.hash(user_update.password)
     
+    # تنفيذ التحديث
     if update_data:
         await db.users.update_one({"id": user_id}, {"$set": update_data})
-    
-    return {"message": "تم تحديث المستخدم بنجاح"}
+        return {"message": "تم تحديث المستخدم بنجاح"}
+    else:
+        return {"message": "لا توجد تعديلات للحفظ"}
 
 
 @api_router.put("/users/{user_id}/toggle-active")
