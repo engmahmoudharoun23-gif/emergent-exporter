@@ -113,7 +113,17 @@ function NewDashboard({ user, onLogout }) {
   useEffect(() => {
     fetchProjectsData();
     fetchLast24HoursCounts();
+    fetchGovernorate24hBadges();
   }, [selectedMonth]);
+  
+  // تحديث الأيقونات كل دقيقة
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchGovernorate24hBadges();
+    }, 60000); // كل دقيقة
+    
+    return () => clearInterval(interval);
+  }, []);
   
   // Fetch 24-hour reports count
   const fetch24hReportsCount = async () => {
