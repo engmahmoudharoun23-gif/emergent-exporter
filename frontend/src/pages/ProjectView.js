@@ -37,8 +37,6 @@ function ProjectView({ user, onLogout }) {
       fetchReports();
     } else if (activeTab === 'trash') {
       fetchDeletedReports();
-    } else if (activeTab === 'dashboard') {
-      fetchStats();
     }
   }, [activeTab, projectId, user, projectName, navigate]);
 
