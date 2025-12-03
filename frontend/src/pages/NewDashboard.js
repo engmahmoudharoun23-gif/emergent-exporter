@@ -127,25 +127,21 @@ function NewDashboard({ user, onLogout }) {
     
     setLoading24h(true);
     try {
-      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       const params = new URLSearchParams({
         project: selectedProject24h,
-        governorate: selectedGovernorate24h,
-        date_from: twentyFourHoursAgo,
-        limit: 1000
+        governorate: selectedGovernorate24h
       });
       
-      console.log('📡 Making API call:', `${API}/reports?${params.toString()}`);
+      console.log('📡 Making API call:', `${API}/reports/last-24-hours?${params.toString()}`);
       
-      const response = await axios.get(`${API}/reports?${params.toString()}`);
+      const response = await axios.get(`${API}/reports/last-24-hours?${params.toString()}`);
       
-      console.log('📦 API Response:', {
-        total_count: response.data.total_count,
-        reports_length: response.data.reports?.length,
-        has_reports: !!response.data.reports
-      });
+      console.log('📦 API Response:', response.data);
       
-      const count = response.data.total_count || response.data.reports?.length || 0;
+      // البحث عن المحافظة المحددة في البيانات
+      const governorateData = response.data.find(item => item.governorate === selectedGovernorate24h);
+      const count = governorateData ? governorateData.count : 0;
+      
       console.log('✅ Setting count to:', count);
       setReports24hCount(count);
     } catch (error) {
