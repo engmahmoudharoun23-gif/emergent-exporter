@@ -108,6 +108,7 @@ function NewDashboard({ user, onLogout }) {
     south: { terrestrial: 0, tile: 0, asphalt: 0 }
   });
   const [last24HoursCounts, setLast24HoursCounts] = useState({});
+  const [governorate24hBadges, setGovernorate24hBadges] = useState([]);
 
   useEffect(() => {
     fetchProjectsData();
