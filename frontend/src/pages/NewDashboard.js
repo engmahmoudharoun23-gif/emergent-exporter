@@ -138,9 +138,8 @@ function NewDashboard({ user, onLogout }) {
       
       console.log('📦 API Response:', response.data);
       
-      // البحث عن المحافظة المحددة في البيانات
-      const governorateData = response.data.find(item => item.governorate === selectedGovernorate24h);
-      const count = governorateData ? governorateData.count : 0;
+      // الرد من Backend يكون: {governorate: "...", count: X, project: "..."}
+      const count = response.data.count || 0;
       
       console.log('✅ Setting count to:', count);
       setReports24hCount(count);
