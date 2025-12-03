@@ -33,11 +33,8 @@ function ProjectView({ user, onLogout }) {
       }
     }
     
-    if (activeTab === 'reports') {
-      fetchReports();
-    } else if (activeTab === 'trash') {
-      fetchDeletedReports();
-    }
+    // عرض سلة المحذوفات مباشرة
+    fetchDeletedReports();
   }, [activeTab, projectId, user, projectName, navigate]);
 
   const fetchReports = async () => {
