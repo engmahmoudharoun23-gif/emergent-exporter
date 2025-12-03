@@ -937,8 +937,9 @@ async def get_reports(
     # حساب عدد الصفحات وموقع البداية
     skip = (page - 1) * limit
     
-    # جلب البلاغات مع الترقيم
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
+    # جلب البلاغات مع الترقيم (بدون الصور لتسريع الاستجابة)
+    projection = {"_id": 0, "images": 0}  # استبعاد الصور
+    reports = await db.reports.find(query, projection).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
     
     # Debug logging
     import logging
