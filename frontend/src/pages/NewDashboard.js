@@ -573,7 +573,7 @@ function NewDashboard({ user, onLogout }) {
                               </span>
                             </td>
                             <td className="px-2 py-1 text-gray-600">
-                              {new Date(report.created_at).toLocaleDateString('ar-SA')}
+                              {new Date(report.created_at).toLocaleDateString('en-GB')}
                             </td>
                           </tr>
                         ))}
