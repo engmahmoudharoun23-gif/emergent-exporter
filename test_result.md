@@ -295,6 +295,18 @@ frontend:
         agent: "testing"
         comment: "✅ VERIFIED: Data import confirmed successful. Database contains exactly 82 reports as expected. All reports are correctly assigned to Mohamed Shawqi as creator and are visible through the hierarchical filtering system. Data integrity verified across all user levels."
 
+  - task: "Comprehensive Duplicate Data Validation Testing (Arabic Review Request)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "critical"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ COMPREHENSIVE DUPLICATE VALIDATION TESTING COMPLETE (Arabic Review Request): Conducted extensive testing of duplicate data validation for report_number and license_number fields as specifically requested. PERFECT RESULTS: All 8 test scenarios passed (100% success rate). ✅ TEST 1 - Duplicate Report Number Creation: Successfully prevented creation of second report with same report_number, returned proper Arabic error message 'موجود مسبقاً'. ✅ TEST 2 - Duplicate Report Number Update: Successfully prevented updating existing report to duplicate report_number, proper validation working. ✅ TEST 3 - 'No License Issued' Creation: Successfully created report with license_number 'لم يتم إصدار رخصة' as expected. ✅ TEST 4 - 'No License Issued' Duplicate Allowed: Successfully allowed multiple reports with same 'لم يتم إصدار رخصة' license - duplicates correctly permitted for this special case. ✅ TEST 5 - Normal License Creation: Successfully created report with normal license number (LIC-123 format). ✅ TEST 6 - Normal License Duplicate Prevention: Successfully prevented creation of second report with same normal license number, returned proper Arabic error 'مضاف مسبقاً'. ✅ TEST 7 - Normal License Duplicate Update: Successfully prevented updating existing report to duplicate normal license number, validation working correctly. ✅ TEST 8 - Update to 'No License Issued': Successfully updated existing report from normal license to 'لم يتم إصدار رخصة' - update allowed as expected. All validation rules working perfectly: report_number must be unique (no duplicates), license_number must be unique EXCEPT for 'لم يتم إصدار رخصة' which allows duplicates. Error messages in Arabic are clear and appropriate. The duplicate validation system is fully functional and production-ready."
+
 metadata:
   created_by: "main_agent"
   version: "3.0"
