@@ -315,7 +315,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Automatic Image Compression Feature Testing (Arabic Review Request) - COMPLETED"
+    - "Arabic Review Request Testing - ALL COMPLETED SUCCESSFULLY"
   stuck_tasks: 
     - "Eng Mahmoud Haroun user authentication - user may not exist or have different credentials"
   test_all: false
