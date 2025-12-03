@@ -15,7 +15,7 @@ const PROJECT_NAMES = {
 function ProjectView({ user, onLogout }) {
   const { projectId } = useParams();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState('trash');
   const [reports, setReports] = useState([]);
   const [deletedReports, setDeletedReports] = useState([]);
   const [stats, setStats] = useState({ total: 0, closed: 0, pending: 0 });
