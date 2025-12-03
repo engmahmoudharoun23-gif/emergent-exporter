@@ -23,6 +23,8 @@ from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, 
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 import base64
 from emergentintegrations.llm.chat import LlmChat, UserMessage
+from PIL import Image
+from io import BytesIO
 
 
 ROOT_DIR = Path(__file__).parent
