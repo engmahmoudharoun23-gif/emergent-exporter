@@ -124,30 +124,38 @@ function NewDashboard({ user, onLogout }) {
     if (!selectedProject24h || !selectedGovernorate24h) {
       console.log('⚠️ Missing project or governorate, setting count to 0');
       setReports24hCount(0);
+      setReports24hList([]);
       return;
     }
     
     setLoading24h(true);
     try {
+      // جلب البلاغات الفعلية (وليس فقط العدد)
+      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       const params = new URLSearchParams({
         project: selectedProject24h,
-        governorate: selectedGovernorate24h
+        governorate: selectedGovernorate24h,
+        date_from: twentyFourHoursAgo,
+        limit: 1000,
+        page: 1
       });
       
-      console.log('📡 Making API call:', `${API}/reports/last-24-hours?${params.toString()}`);
+      console.log('📡 Making API call:', `${API}/reports?${params.toString()}`);
       
-      const response = await axios.get(`${API}/reports/last-24-hours?${params.toString()}`);
+      const response = await axios.get(`${API}/reports?${params.toString()}`);
       
       console.log('📦 API Response:', response.data);
       
-      // الرد من Backend يكون: {governorate: "...", count: X, project: "..."}
-      const count = response.data.count || 0;
+      const reports = response.data.reports || [];
+      const count = reports.length;
       
       console.log('✅ Setting count to:', count);
       setReports24hCount(count);
+      setReports24hList(reports);
     } catch (error) {
       console.error('❌ Failed to fetch 24h reports:', error);
       setReports24hCount(0);
+      setReports24hList([]);
     } finally {
       setLoading24h(false);
     }
