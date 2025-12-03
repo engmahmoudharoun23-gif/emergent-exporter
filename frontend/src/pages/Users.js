@@ -234,6 +234,104 @@ function Users({ user, onLogout }) {
           </div>
         </div>
         
+        {/* قسم إدارة المشاريع */}
+        {showProjectManager && user.role === 'admin' && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">⚙️ إدارة المشاريع</h3>
+            
+            {/* إضافة مشروع جديد */}
+            <div className="mb-6 p-4 bg-blue-50 rounded-lg">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                إضافة مشروع جديد
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="اسم المشروع الجديد"
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleAddProject()}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddProject}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                >
+                  ➕ إضافة
+                </button>
+              </div>
+            </div>
+            
+            {/* قائمة المشاريع الحالية */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                المشاريع الحالية ({availableProjects.length})
+              </label>
+              <div className="space-y-2">
+                {availableProjects.map((project, index) => (
+                  <div key={index} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                    {editingProjectIndex === index ? (
+                      <>
+                        <input
+                          type="text"
+                          value={editingProjectName}
+                          onChange={(e) => setEditingProjectName(e.target.value)}
+                          onKeyPress={(e) => e.key === 'Enter' && handleSaveProjectEdit()}
+                          className="flex-1 px-3 py-1 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          autoFocus
+                        />
+                        <button
+                          onClick={handleSaveProjectEdit}
+                          className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition-colors"
+                        >
+                          ✓ حفظ
+                        </button>
+                        <button
+                          onClick={cancelEditingProject}
+                          className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm transition-colors"
+                        >
+                          ✕ إلغاء
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="flex-1 text-gray-800">{project}</span>
+                        <button
+                          onClick={() => startEditingProject(index)}
+                          className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition-colors"
+                        >
+                          ✏️ تعديل
+                        </button>
+                        <button
+                          onClick={() => handleDeleteProject(index)}
+                          className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition-colors"
+                        >
+                          🗑️ حذف
+                        </button>
+                      </>
+                    )}
+                  </div>
+                ))}
+                {availableProjects.length === 0 && (
+                  <div className="text-center text-gray-500 py-4">
+                    لا توجد مشاريع. قم بإضافة مشروع جديد أعلاه.
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            <div className="mt-4 flex justify-end">
+              <button
+                onClick={() => setShowProjectManager(false)}
+                className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+              >
+                إغلاق
+              </button>
+            </div>
+          </div>
+        )}
+        
         {showAddUser && (
           <div className="bg-white rounded-lg shadow p-6">
             <h3 className="text-xl font-bold text-gray-900 mb-4">إضافة مستخدم جديد</h3>
