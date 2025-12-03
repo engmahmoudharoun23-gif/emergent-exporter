@@ -323,6 +323,7 @@ function Users({ user, onLogout }) {
             
             <div className="mt-4 flex justify-end">
               <button
+                type="button"
                 onClick={() => setShowProjectManager(false)}
                 className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
               >
