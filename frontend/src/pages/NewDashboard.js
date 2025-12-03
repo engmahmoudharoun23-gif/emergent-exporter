@@ -114,7 +114,13 @@ function NewDashboard({ user, onLogout }) {
   
   // Fetch 24-hour reports count
   const fetch24hReportsCount = async () => {
+    console.log('🔍 fetch24hReportsCount called:', {
+      project: selectedProject24h,
+      governorate: selectedGovernorate24h
+    });
+    
     if (!selectedProject24h || !selectedGovernorate24h) {
+      console.log('⚠️ Missing project or governorate, setting count to 0');
       setReports24hCount(0);
       return;
     }
@@ -126,15 +132,24 @@ function NewDashboard({ user, onLogout }) {
         project: selectedProject24h,
         governorate: selectedGovernorate24h,
         date_from: twentyFourHoursAgo,
-        limit: 1000  // جلب أقصى عدد للتأكد من عدم فقدان أي بلاغ
+        limit: 1000
       });
       
+      console.log('📡 Making API call:', `${API}/reports?${params.toString()}`);
+      
       const response = await axios.get(`${API}/reports?${params.toString()}`);
-      // التعامل مع الاستجابة الجديدة التي تحتوي على {reports: [], total_count: X}
+      
+      console.log('📦 API Response:', {
+        total_count: response.data.total_count,
+        reports_length: response.data.reports?.length,
+        has_reports: !!response.data.reports
+      });
+      
       const count = response.data.total_count || response.data.reports?.length || 0;
+      console.log('✅ Setting count to:', count);
       setReports24hCount(count);
     } catch (error) {
-      console.error('Failed to fetch 24h reports:', error);
+      console.error('❌ Failed to fetch 24h reports:', error);
       setReports24hCount(0);
     } finally {
       setLoading24h(false);
