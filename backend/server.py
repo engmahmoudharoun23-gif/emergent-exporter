@@ -1288,6 +1288,23 @@ async def get_reports_last_24_hours(
     return governorate_counts
 
 
+@api_router.get("/reports/{report_id}/images")
+async def get_report_images(report_id: str, current_user: User = Depends(get_current_user)):
+    """جلب صور بلاغ معين فقط (Lazy Loading)"""
+    query = {"id": report_id, "is_deleted": False}
+    
+    # فلترة حسب صلاحيات المحافظات
+    if current_user.role != "admin" or len(current_user.governorates) > 0:
+        if len(current_user.governorates) > 0:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    report_doc = await db.reports.find_one(query, {"_id": 0, "images": 1})
+    if not report_doc:
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    return {"images": report_doc.get('images', [])}
+
+
 @api_router.get("/reports/{report_id}", response_model=ReportResponse)
 async def get_report(report_id: str, current_user: User = Depends(get_current_user)):
     query = {"id": report_id, "is_deleted": False}
