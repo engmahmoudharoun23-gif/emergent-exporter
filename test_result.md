@@ -396,6 +396,18 @@ test_plan:
         agent: "testing"
         comment: "✅ TESTED: User update with username change works perfectly. PUT /api/users/{user_id} successfully updates username and validates uniqueness. Username uniqueness validation correctly returns 400 error with 'already exists' message when attempting to use duplicate username. Both update functionality and validation working as expected."
 
+  - task: "User Update Endpoint (Arabic Review Request)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ COMPREHENSIVE USER UPDATE TESTING COMPLETE (Arabic Review Request): Successfully tested the complete user update workflow as specified in the Arabic review request. PERFECT RESULTS: All 5 test steps passed (100% success rate). ✅ AUTHENTICATION: Successfully logged in with admin/123456 credentials as specified. ✅ GET USERS LIST: Successfully retrieved users from /api/users endpoint (found 1 user: 'Midahat'). ✅ USER SELECTION: Found and selected 'Midahat' user as requested (User ID: 3684942e-206f-473b-86ab-ba0d0f41ffb6). ✅ USER UPDATE: Successfully updated user information using PUT /api/users/{user_id} with JSON body containing username='مدحت', full_name='م / مدحت حسين محمد', title='المهندس /' - received success message 'تم تحديث المستخدم بنجاح'. ✅ VERIFICATION: Retrieved user data again and confirmed all changes were saved correctly to database - username updated from 'Midahat' to 'مدحت', full_name and title maintained as 'م / مدحت حسين محمد' and 'المهندس /' respectively. The user update endpoint works perfectly and meets all requirements specified in the Arabic review request."
+
   - task: "Title Field Support"
     implemented: true
     working: true
