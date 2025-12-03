@@ -303,8 +303,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "User Update Endpoint (Arabic Review Request) - COMPLETED"
-    - "Pagination System Testing (Arabic Review Request) - COMPLETED"
+    - "Duplicate Data Validation Testing (Arabic Review Request) - COMPLETED"
   stuck_tasks: 
     - "Eng Mahmoud Haroun user authentication - user may not exist or have different credentials"
   test_all: false
