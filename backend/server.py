@@ -1254,6 +1254,68 @@ async def get_reports_stats(
     }
 
 
+@api_router.get("/reports/governorate-24h-counts")
+async def get_governorate_24h_counts(
+    project: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    """جلب عدد البلاغات لكل محافظة في آخر 24 ساعة بناءً على timestamp"""
+    from datetime import timedelta
+    
+    # حساب الوقت قبل 24 ساعة بالضبط
+    twenty_four_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
+    
+    query = {
+        "is_deleted": False,
+        "created_at": {"$gte": twenty_four_hours_ago.isoformat()}
+    }
+    
+    # إضافة فلتر المشروع
+    if project:
+        query["project"] = project
+    
+    # التصفية الهرمية حسب الصلاحيات
+    if current_user.role != "admin":
+        if current_user.projects:
+            if project and project not in current_user.projects:
+                return []
+            elif not project:
+                query["project"] = {"$in": current_user.projects}
+        
+        if current_user.governorates:
+            query["governorate"] = {"$in": current_user.governorates}
+            
+            total_govs = get_total_governorates_count_for_projects(current_user.projects)
+            if len(current_user.governorates) < (total_govs * 0.85):
+                allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+                query["created_by"] = {"$in": allowed_user_ids}
+        else:
+            allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
+            query["created_by"] = {"$in": allowed_user_ids}
+    
+    # Aggregation لتجميع حسب المحافظة
+    pipeline = [
+        {"$match": query},
+        {
+            "$group": {
+                "_id": "$governorate",
+                "count": {"$sum": 1}
+            }
+        },
+        {"$sort": {"count": -1}}  # ترتيب حسب العدد تنازلياً
+    ]
+    
+    result = await db.reports.aggregate(pipeline).to_list(100)
+    
+    # تحويل النتيجة إلى قائمة
+    governorate_counts = [
+        {"governorate": item['_id'], "count": item['count']} 
+        for item in result if item['_id']  # تجاهل القيم الفارغة
+    ]
+    
+    return governorate_counts
+
+
 @api_router.get("/reports/last-24-hours-list")
 async def get_reports_last_24_hours_list(
     project: Optional[str] = Query(None),
