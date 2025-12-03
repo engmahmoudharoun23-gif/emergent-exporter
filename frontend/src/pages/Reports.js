@@ -20,6 +20,8 @@ function Reports({ user, onLogout }) {
     status: ''
   });
   const [contractors, setContractors] = useState([]);
+  const [loadingImages, setLoadingImages] = useState({});  // تتبع الصور قيد التحميل
+  const [reportImages, setReportImages] = useState({});     // تخزين الصور المحملة
   
   // حالة الترقيم
   const [currentPage, setCurrentPage] = useState(1);
