@@ -583,7 +583,53 @@ function NewDashboard({ user, onLogout }) {
                 </div>
               )}
             </div>
-            
+          </div>
+        </div>
+
+        {/* أيقونات المحافظات - بلاغات آخر 24 ساعة */}
+        {governorate24hBadges.length > 0 && (
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg shadow-md p-4 border border-green-200">
+            <h3 className="text-base font-bold text-green-800 mb-3 flex items-center gap-2">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+              </svg>
+              <span>المحافظات - بلاغات آخر 24 ساعة</span>
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {governorate24hBadges.slice(0, 15).map((badge, index) => (
+                <div 
+                  key={`${badge.governorate}-${index}`}
+                  className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full border-2 border-green-400 shadow-sm hover:shadow-md transition-all hover:scale-105"
+                >
+                  <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-sm font-semibold text-gray-900">{badge.governorate}</span>
+                  <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold text-white bg-gradient-to-r from-green-600 to-green-700 rounded-full shadow-sm">
+                    {badge.count}
+                  </span>
+                </div>
+              ))}
+              {governorate24hBadges.length > 15 && (
+                <div className="inline-flex items-center gap-1 px-4 py-2 text-sm text-gray-600 font-medium">
+                  <span>+{governorate24hBadges.length - 15} محافظة أخرى</span>
+                </div>
+              )}
+            </div>
+            <div className="mt-3 pt-3 border-t border-green-200">
+              <p className="text-xs text-gray-600 flex items-center gap-2">
+                <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>يتم تحديث العدد تلقائياً كل 10 ثوان • الحساب بناءً على وقت الإضافة الفعلي</span>
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Header with Month Filter */}
+        <div className="bg-white rounded-lg shadow-md p-4">
+          <div className="flex flex-col lg:flex-row justify-between items-start gap-4 lg:gap-6">
             {/* Month Filter - Responsive */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
               <label className="text-xs sm:text-sm font-medium text-gray-700">اختيار الشهر:</label>
