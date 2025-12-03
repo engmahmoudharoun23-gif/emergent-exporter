@@ -1211,9 +1211,11 @@ async def get_reports_stats(
 
 @api_router.get("/reports/last-24-hours")
 async def get_reports_last_24_hours(
+    project: Optional[str] = Query(None),
+    governorate: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
 ):
-    """الحصول على عدد البلاغات خلال 24 ساعة لكل محافظة"""
+    """الحصول على عدد البلاغات خلال 24 ساعة لكل محافظة أو محافظة محددة"""
     from datetime import timedelta
     
     # حساب الوقت قبل 24 ساعة
@@ -1224,15 +1226,31 @@ async def get_reports_last_24_hours(
         "created_at": {"$gte": twenty_four_hours_ago}
     }
     
+    # إضافة فلاتر المشروع والمحافظة إذا تم تحديدها
+    if project:
+        query["project"] = project
+    if governorate:
+        query["governorate"] = governorate
+    
     # التصفية الهرمية حسب الصلاحيات
     if current_user.role != "admin":
         # تصفية حسب صلاحيات المشاريع
         if current_user.projects:
-            query["project"] = {"$in": current_user.projects}
+            if project:
+                # التأكد من أن المشروع المطلوب في صلاحيات المستخدم
+                if project not in current_user.projects:
+                    return {"governorate": governorate, "count": 0} if governorate else []
+            else:
+                query["project"] = {"$in": current_user.projects}
         
         # تصفية حسب صلاحيات المحافظات
         if current_user.governorates:
-            query["governorate"] = {"$in": current_user.governorates}
+            if governorate:
+                # التأكد من أن المحافظة المطلوبة في صلاحيات المستخدم
+                if governorate not in current_user.governorates:
+                    return {"governorate": governorate, "count": 0}
+            else:
+                query["governorate"] = {"$in": current_user.governorates}
             
             # حساب إجمالي عدد المحافظات في مشاريع المستخدم
             total_govs = get_total_governorates_count_for_projects(current_user.projects)
@@ -1244,6 +1262,11 @@ async def get_reports_last_24_hours(
         else:
             allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
             query["created_by"] = {"$in": allowed_user_ids}
+    
+    # إذا تم تحديد محافظة، نرجع العدد مباشرة
+    if governorate:
+        count = await db.reports.count_documents(query)
+        return {"governorate": governorate, "count": count, "project": project}
     
     # جمع البلاغات وتجميعها حسب المحافظة
     pipeline = [
@@ -1258,8 +1281,8 @@ async def get_reports_last_24_hours(
     
     result = await db.reports.aggregate(pipeline).to_list(100)
     
-    # تحويل النتيجة إلى dictionary
-    governorate_counts = {item['_id']: item['count'] for item in result}
+    # تحويل النتيجة إلى قائمة
+    governorate_counts = [{"governorate": item['_id'], "count": item['count']} for item in result]
     
     return governorate_counts
 
