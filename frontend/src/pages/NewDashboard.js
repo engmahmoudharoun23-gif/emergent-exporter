@@ -130,9 +130,15 @@ function NewDashboard({ user, onLogout }) {
   const fetchGovernorate24hBadges = async () => {
     try {
       // جلب المشاريع المتاحة للمستخدم
+      const defaultProjects = [
+        'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
+        'مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط',
+        'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط'
+      ];
+      
       const userProjects = user.projects && user.projects.length > 0 
         ? user.projects 
-        : availableProjects;
+        : defaultProjects;
       
       const allBadges = [];
       
