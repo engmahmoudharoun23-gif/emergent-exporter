@@ -488,9 +488,9 @@ class DuplicateValidationTester:
                 return
             
             # Create second report with different license
-            license_number_2 = f'LIC-UPD-2-{timestamp}'
+            license_number_2 = f'LIC-TEST7-2-{timestamp}'
             form_data_2 = {
-                'report_number': f'RPT-LIC-UPD2-{timestamp}',
+                'report_number': f'RPT-TEST7-UPD2-{timestamp}',
                 'license_number': license_number_2,
                 'report_type': 'ترابي',
                 'status': 'تم الإصلاح',
