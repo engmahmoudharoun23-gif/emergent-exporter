@@ -1267,19 +1267,20 @@ async def update_report(
                 detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
             )
     
-    # التحقق من تكرار رقم الرخصة (إذا تم تغييره)
+    # التحقق من تكرار رقم الرخصة (إذا تم تغييره وليست "لم يتم إصدار رخصة")
     if license_number is not None and license_number != report_doc.get('license_number'):
-        existing_license = await db.reports.find_one({
-            "license_number": license_number,
-            "is_deleted": False,
-            "id": {"$ne": report_id}  # استثناء البلاغ الحالي
-        })
-        
-        if existing_license:
-            raise HTTPException(
-                status_code=400,
-                detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing_license.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
-            )
+        if license_number != "لم يتم إصدار رخصة":
+            existing_license = await db.reports.find_one({
+                "license_number": license_number,
+                "is_deleted": False,
+                "id": {"$ne": report_id}  # استثناء البلاغ الحالي
+            })
+            
+            if existing_license:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing_license.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
+                )
     
     update_data = {}
     if report_number is not None:
