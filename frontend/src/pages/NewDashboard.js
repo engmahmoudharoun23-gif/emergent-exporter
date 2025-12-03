@@ -126,6 +126,39 @@ function NewDashboard({ user, onLogout }) {
   }, []);
   
   // Fetch 24-hour reports count
+  // جلب أيقونات المحافظات مع العدد في آخر 24 ساعة
+  const fetchGovernorate24hBadges = async () => {
+    try {
+      // جلب المشاريع المتاحة للمستخدم
+      const userProjects = user.projects && user.projects.length > 0 
+        ? user.projects 
+        : availableProjects;
+      
+      const allBadges = [];
+      
+      // جلب البيانات لكل مشروع
+      for (const project of userProjects) {
+        const response = await axios.get(`${API}/reports/governorate-24h-counts?project=${encodeURIComponent(project)}`);
+        const data = response.data || [];
+        
+        // إضافة اسم المشروع لكل محافظة
+        data.forEach(item => {
+          allBadges.push({
+            ...item,
+            project: project
+          });
+        });
+      }
+      
+      // ترتيب حسب العدد تنازلياً
+      allBadges.sort((a, b) => b.count - a.count);
+      
+      setGovernorate24hBadges(allBadges);
+    } catch (error) {
+      console.error('Failed to fetch governorate 24h badges:', error);
+    }
+  };
+
   const fetch24hReportsCount = async () => {
     console.log('🔍 fetch24hReportsCount called:', {
       project: selectedProject24h,
