@@ -130,19 +130,15 @@ function NewDashboard({ user, onLogout }) {
     
     setLoading24h(true);
     try {
-      // جلب البلاغات الفعلية (وليس فقط العدد)
-      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      // استخدام endpoint مخصص لآخر 24 ساعة (بناءً على created_at timestamp)
       const params = new URLSearchParams({
         project: selectedProject24h,
-        governorate: selectedGovernorate24h,
-        date_from: twentyFourHoursAgo,
-        limit: 1000,
-        page: 1
+        governorate: selectedGovernorate24h
       });
       
-      console.log('📡 Making API call:', `${API}/reports?${params.toString()}`);
+      console.log('📡 Making API call:', `${API}/reports/last-24-hours-list?${params.toString()}`);
       
-      const response = await axios.get(`${API}/reports?${params.toString()}`);
+      const response = await axios.get(`${API}/reports/last-24-hours-list?${params.toString()}`);
       
       console.log('📦 API Response:', response.data);
       
