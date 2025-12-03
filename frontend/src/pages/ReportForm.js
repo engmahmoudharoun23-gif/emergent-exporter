@@ -448,12 +448,15 @@ function ReportForm({ user, onLogout }) {
               
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {id ? 'إضافة صور جديدة (سيتم الإضافة على الصور الحالية)' : 'رفع صور البلاغ'} (PDF, JPG, PNG) - بدون حد للحجم
+                  {id ? 'إضافة صور جديدة (سيتم الإضافة على الصور الحالية)' : 'رفع صور البلاغ'} (PDF, JPG, PNG)
                 </label>
                 <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setImages(Array.from(e.target.files))} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <p className="text-xs text-gray-500 mt-1">يمكنك رفع أي عدد من الصور بأي حجم</p>
+                <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-xs text-blue-800 font-medium">🔄 الضغط التلقائي للصور</p>
+                  <p className="text-xs text-blue-600 mt-1">سيتم ضغط الصور تلقائياً إلى حد أقصى 3 ميجابايت لتسريع التحميل والعرض</p>
+                </div>
                 {images.length > 0 && (
-                  <p className="text-xs text-green-600 mt-1">✓ {images.length} صورة جديدة محددة</p>
+                  <p className="text-xs text-green-600 mt-2 font-medium">✓ {images.length} صورة محددة - سيتم ضغطها تلقائياً عند الحفظ</p>
                 )}
               </div>
             </div>
