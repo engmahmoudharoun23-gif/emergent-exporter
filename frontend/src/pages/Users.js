@@ -148,6 +148,62 @@ function Users({ user, onLogout }) {
       setSelectedProjects([...selectedProjects, project]);
     }
   };
+  
+  // إضافة مشروع جديد
+  const handleAddProject = () => {
+    if (newProjectName.trim() && !availableProjects.includes(newProjectName.trim())) {
+      setAvailableProjects([...availableProjects, newProjectName.trim()]);
+      setNewProjectName('');
+      alert('✅ تم إضافة المشروع بنجاح');
+    } else if (availableProjects.includes(newProjectName.trim())) {
+      alert('⚠️ المشروع موجود مسبقاً');
+    } else {
+      alert('⚠️ الرجاء إدخال اسم المشروع');
+    }
+  };
+  
+  // حذف مشروع
+  const handleDeleteProject = (index) => {
+    const projectToDelete = availableProjects[index];
+    if (window.confirm(`هل أنت متأكد من حذف المشروع "${projectToDelete}"؟`)) {
+      const newProjects = availableProjects.filter((_, i) => i !== index);
+      setAvailableProjects(newProjects);
+      // إزالة المشروع من المستخدمين المحددين إذا كان محدداً
+      setSelectedProjects(selectedProjects.filter(p => p !== projectToDelete));
+      alert('✅ تم حذف المشروع بنجاح');
+    }
+  };
+  
+  // بدء تعديل اسم مشروع
+  const startEditingProject = (index) => {
+    setEditingProjectIndex(index);
+    setEditingProjectName(availableProjects[index]);
+  };
+  
+  // حفظ تعديل اسم مشروع
+  const handleSaveProjectEdit = () => {
+    if (editingProjectName.trim() && editingProjectIndex !== null) {
+      const oldName = availableProjects[editingProjectIndex];
+      const newProjects = [...availableProjects];
+      newProjects[editingProjectIndex] = editingProjectName.trim();
+      setAvailableProjects(newProjects);
+      
+      // تحديث المشاريع المحددة إذا كان المشروع القديم محدداً
+      if (selectedProjects.includes(oldName)) {
+        setSelectedProjects(selectedProjects.map(p => p === oldName ? editingProjectName.trim() : p));
+      }
+      
+      setEditingProjectIndex(null);
+      setEditingProjectName('');
+      alert('✅ تم تعديل اسم المشروع بنجاح');
+    }
+  };
+  
+  // إلغاء تعديل اسم مشروع
+  const cancelEditingProject = () => {
+    setEditingProjectIndex(null);
+    setEditingProjectName('');
+  };
 
   return (
     <Layout user={user} onLogout={onLogout}>
