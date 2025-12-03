@@ -483,7 +483,7 @@ class DuplicateValidationTester:
             
             response1 = self.session.post(f"{API_BASE}/reports", data=form_data_1)
             if response1.status_code != 200:
-                self.log_result("Test 7", False, "Failed to create first report")
+                self.log_result("Test 7", False, f"Failed to create first report: {response1.status_code} - {response1.text}")
                 return
             
             # Create second report with different license
@@ -502,7 +502,7 @@ class DuplicateValidationTester:
             
             response2 = self.session.post(f"{API_BASE}/reports", data=form_data_2)
             if response2.status_code != 200:
-                self.log_result("Test 7", False, "Failed to create second report")
+                self.log_result("Test 7", False, f"Failed to create second report: {response2.status_code} - {response2.text}")
                 return
             
             report2_data = response2.json()
