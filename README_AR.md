@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://project-tracker-233.preview.emergentagent.com/
+https://project-pulse-183.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 

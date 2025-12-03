@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://project-tracker-233.preview.emergentagent.com/
+**الموقع المنشور:** https://project-pulse-183.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`

@@ -1,75 +1,72 @@
 <analysis>**original_problem_statement:**
-The user's primary goal is to enhance a full-stack project management application with new features and fix existing bugs.
+The user's goal is to improve and add features to a full-stack project management application.
 
-Initial requests from a previous session included:
-*   Making the entire application responsive.
-*   Adding a Monthly Extracts feature with an approval workflow.
-*   Preventing duplicate report creation.
-*   Fixing data visibility for different user roles.
-*   Resolving severe performance issues.
-
-In the current session, the user added several more requests:
-1.  **New Feature: Contractor Filter:** Add a dropdown to filter reports by Contractor on the reports page, both in the main search and in the export section.
-2.  **New Feature: 24-Hour Report Stats:** On the dashboard, add a new section to display the count of reports created in the last 24 hours. This section needs project and governorate filters that strictly adhere to each user's specific permissions. It must also have an export button.
-3.  **UI Change: Dashboard KPIs:** Remove the Total Reports KPI card from the dashboard, showing only project-specific KPIs.
-4.  **Bug Fix: Dashboard Count:** The Waiting for Asphalt count on the dashboard was incorrect. It needed to be fixed to include reports with the status .
-5.  **Bug Fix: Responsive Design:** Address multiple responsive layout issues on the dashboard and the Add Report page.
-6.  **Bug Fix: Reports Page Loading:** The reports page was stuck on Loading... and did not display reports automatically. The user first suggested an auto-refresh, but then proposed implementing **pagination** as a better solution.
-7.  **Bug Fix: User Permissions:** A recurring and complex issue where the project and governorate dropdowns were not correctly filtering based on the permissions of different user levels (Admin, Level 2, and multiple types of Level 3 users).
+In this session, the user requested the following:
+1.  **Pagination for Reports:** Implement pagination on the reports page to solve severe performance issues where the page would hang while loading all reports.
+2.  **Standardize Date Format:** Change all dates displayed in the application from Hijri to Gregorian (DD/MM/YYYY).
+3.  **Performance Improvement:** Add database indexes to critical fields (, , , , etc.) to improve query speed across the application.
+4.  **Downloadable Extract Images:** Add a download all button and individual download icons for images within the Monthly Extracts view.
+5.  **Role-Based KPI Visibility:** On the dashboard, ensure that Admin users see KPI cards for all projects, while lower-level users only see KPIs for their assigned project(s).
+6.  **Add Notes Field:** Add an optional Notes field to the Add Report form, and include this field in the Excel export.
+7.  **Refactor Trash Page ():**
+    *   Remove the KPI cards and the Dashboard/Reports tabs, leaving only the Trash view.
+    *   Permanently delete all existing soft-deleted reports.
+    *   Update the trash table to show deletion time and add a permanent delete button.
+8.  **UI Cleanup:** Remove the WFM Closed checkbox from the Add Report form.
+9.  **Bug Fix: User Editing:** Fix a bug where editing a user's name (e.g., from Midahat to مدحت) would show a success message but not save the change.
+10. **Bug Fix: 24-Hour Reports Count:** Fix a bug where the Reports in last 24 hours section on the dashboard does not update the report count when a project or governorate is selected.
 
 **User's preferred language**: العربية (Arabic)
 
 **what currently exists?**
-The application is a full-stack system built with React, FastAPI, and MongoDB.
-*   A new Contractor filter has been successfully integrated into the reports page () and the backend  endpoint.
-*   A new 24-Hour Reports section has been added to the dashboard () with complex, role-based cascading dropdowns for projects and governorates.
-*   A new backend endpoint () was created to supply the correct list of governorates based on user permissions and project selection. The list of governorates is now hardcoded in the backend as per the user's final instruction.
-*   The backend logic for dashboard statistics was corrected to accurately count reports Waiting for Asphalt.
-*   Significant responsive design fixes have been applied across the dashboard and main layout (), making the application more usable on mobile and tablet devices.
-*   The agent was about to begin work on the user's latest request: implementing pagination to solve the performance and usability issues on the reports page.
+The application is a full-stack system built with React, FastAPI, and MongoDB. In this session, several major features and fixes were implemented:
+*   Pagination is now fully functional on the reports page.
+*   All dates throughout the application are displayed in the Gregorian format.
+*   A comprehensive set of database indexes has been created, significantly improving performance.
+*   A Notes field has been added to the report creation process and Excel exports.
+*   The Trash page has been simplified and now includes permanent deletion functionality.
+*   The user editing bug has been resolved and verified with a testing agent.
+*   The agent is currently working on fixing a bug in the Last 24 hours reports dashboard section.
 
 **Last working item**:
-- **Last item agent was working:** The agent was about to start implementing **pagination** on the reports page (). This was requested by the user to fix the issue where the page gets stuck on Loading... because it tries to fetch all reports at once.
-- **Status:** NOT STARTED
+- **Last item agent was working:** The agent was debugging an issue where the Reports in last 24 hours section on the dashboard doesn't update its count when a project or governorate is selected. The agent confirmed via  and backend logs that the API endpoint () works correctly with filters. The problem is located in the frontend logic within .
+- **Status:** IN PROGRESS
 - **Agent Testing Done:** N
-- **Which testing method agent to use?** Frontend testing agent to verify that the pagination controls (next/previous buttons, page numbers, items-per-page selector) function correctly, and that data fetching per page is accurate.
+- **Which testing method agent to use?** Frontend testing agent to verify the complete user flow: select a project, see the governorate list update, select a governorate, and confirm the report count changes correctly.
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0) Reports page hangs on loading and is slow.**
--   **Issue 2: (P1) Duplicate report validation does not work correctly on the frontend.**
+-   **Issue 1: (P0) Last 24 hours reports count doesn't update on the dashboard.**
+-   **Issue 2: (P1) Duplicate report validation does not provide frontend feedback.**
 -   **Issue 3: (P2) The Contractors icon functionality does not meet user expectations.**
 
 **Issues Detail:**
--   **Issue 1: Reports page hangs on loading and is slow.**
-    -   **Attempted fixes:** The agent first implemented an auto-refresh every 10 seconds. The user then suggested this be replaced with a pagination system, which is a better solution.
+-   **Issue 1: Last 24 hours reports count doesn't update on the dashboard.**
+    -   **Attempted fixes:** The agent first fixed the frontend to correctly parse the new paginated API response (using ). When the user reported the issue persisted, the agent thoroughly tested the backend API with filters and confirmed it returns the correct data. The focus is now on debugging the frontend data flow.
     -   **Next debug checklist:**
-        1.  Modify the  endpoint in  to accept  and  query parameters.
-        2.  The endpoint should return a paginated list of reports and the  of matching documents.
-        3.  In , remove the  auto-refresh logic.
-        4.  Add state for , , and .
-        5.  Update  to pass pagination parameters to the backend API.
-        6.  Add UI components for pagination controls below the reports table.
-    -   **Why fix this issue and what will be achieved with the fix?** This is a critical usability blocker. Pagination will make the reports page load quickly and provide a standard, efficient way for users to navigate large datasets.
-    -   **Status:** NOT STARTED
+        1.  In , add  statements inside the  function to inspect the  being sent and the  being received.
+        2.  Verify that the  hook that calls  triggers correctly when  or  change.
+        3.  Use the browser's developer tools (Network tab) to inspect the exact API request being made by the frontend and confirm its response payload.
+    -   **Why fix this issue and what will be achieved with the fix?** This is a key data point on the main dashboard. Fixing it is critical for user trust and the feature's usability.
+    -   **Status:** IN PROGRESS
     -   **Is recurring issue?** Y
-    -   **Should Test frontend/backend/both after fix?** Both.
+    -   **Should Test frontend/backend/both after fix?** Frontend.
     -   **Blocked on other issue:** None.
 
--   **Issue 2: Duplicate report validation does not work correctly on the frontend.**
-    -   **Attempted fixes:** (From previous fork) Backend logic exists to return a 409 error. Frontend error handling was supposedly improved, but the user insists it's still not working. This was not touched in the current session.
+-   **Issue 2: Duplicate report validation does not provide frontend feedback.**
+    -   **Attempted fixes:** (From previous fork) None in this session. Backend logic exists to return a 409 error, but the user insists the frontend does not display a user-friendly error message.
     -   **Next debug checklist:**
-        1.  Manually test the flow by trying to create a report with an existing  or .
-        2.  Verify that the  function in  catches the 409 error.
-        3.  Ensure a user-friendly error message is displayed in the UI.
-    -   **Why fix this issue and what will be achieved with the fix?** It is a core user requirement to maintain data integrity.
+        1.  Manually test by trying to create a report with an existing .
+        2.  Verify that the  function in  correctly catches the 409 error from the API call.
+        3.  Implement UI logic to display an appropriate error message to the user (e.g., using a toast notification or an alert).
+    -   **Why fix this issue and what will be achieved with the fix?** Prevents data duplication and improves user experience by providing clear feedback.
     -   **Status:** NOT STARTED
     -   **Is recurring issue?** Y
     -   **Should Test frontend/backend/both after fix?** Both.
     -   **Blocked on other issue:** None.
 
 -   **Issue 3: The Contractors icon functionality does not meet user expectations.**
-    -   **Attempted fixes:** None effective. The original request was to change its behavior (not be a separate page link), but this was misunderstood in a previous session.
+    -   **Attempted fixes:** None. The original request was to change its behavior (not be a separate page link), but this was misunderstood in a previous session.
     -   **Next debug checklist:**
         1.  Clarify the desired behavior with the user (e.g., Should clicking the icon open a modal on the current page?).
         2.  Implement the functionality based on the user's confirmation.
@@ -83,30 +80,28 @@ The application is a full-stack system built with React, FastAPI, and MongoDB.
 None.
 
 **Upcoming and Future Tasks**
-*   **Upcoming Tasks:**
-    *   (P0) Implement Pagination on the Reports page ().
 *   **Future Tasks:**
     *   (P1) Create a dedicated UI for managing user permissions.
-    *   (P2) Enable managers (Level 1/2) to edit the names of users they manage.
 
 **Completed work in this session**
-- **Dashboard Feature: 24-Hour Report Stats:** Added a new, fully functional section to the dashboard for viewing and exporting reports from the last 24 hours, complete with complex role-based filters for projects and governorates.
-- **Dashboard UI/Data Fixes:**
-    - Removed the global Total Reports KPI card.
-    - Corrected the backend query to ensure the Waiting for Asphalt count is accurate.
-- **Contractor Filter:** Added a contractor filter to the main search and export sections of the reports page.
-- **Responsive Design Overhaul:** Fixed numerous responsive layout issues on the dashboard and main layout, ensuring the app displays correctly on mobile, tablet, and desktop.
-- **Permission Logic Correction:** Undertook a major effort to fix the permission system for projects and governorates, ensuring all user levels see the correct data. This involved changes in both frontend () and backend ().
-- **Layout Fix:** Corrected an issue where a wide sidebar was breaking the layout of the Add Report form.
+- **Feature: Pagination on Reports Page:** Implemented a full pagination system on  and the  backend endpoint to solve critical performance issues.
+- **Enhancement: Standardized Date Formats:** Changed all date displays across the application (e.g., in , , ) from Hijri () to Gregorian ().
+- **Performance: Database Indexing:** Implemented a robust indexing strategy in  for the , , , and  collections, significantly improving query performance.
+- **Enhancement: Download Icons for Extract Images:** Added a download all button and individual download icons for images in the  modal.
+- **Enhancement: Role-Based Dashboard KPIs:** Modified  to show project-specific KPI cards based on the logged-in user's role.
+- **Feature: Notes Field for Reports:** Added a Notes textarea to , updated the backend models in  to store it, and included it in the Excel export logic.
+- **Refactor:  Page:** Overhauled  by removing KPI cards and tabs, leaving only a streamlined Trash page with enhanced functionality (permanent delete).
+- **UI Cleanup: Remove WFM Closed Checkbox:** Removed the WFM Closed checkbox and its associated state from .
+- **Bug Fix: User Editing Functionality:** Fixed the  endpoint in  to correctly process the request body, allowing user details to be edited successfully. The fix was verified by the testing agent.
 
 **Earlier issues found/mentioned but not fixed**
-- **Issue 1: Duplicate report validation.** This was reported as broken by the user in the previous fork and was not addressed in this session.
-- **Issue 2: Contractors icon behavior.** The user's dissatisfaction with the icon's functionality was noted in the previous fork and not addressed here.
+- **Issue 1: Duplicate report validation.** This was reported as broken by the user in a previous fork and was not addressed in this session.
+- **Issue 2: Contractors icon behavior.** The user's dissatisfaction with the icon's functionality was noted in a previous fork and not addressed here.
 
 **Known issue recurrence from previous fork**
 - **Issue recurrence in previous fork:** Data visibility and user permission issues.
 - **Recurrence count:** High.
-- **Status:** IN PROGRESS. A significant portion of this session was dedicated to fixing complex permission logic for a new feature. While that feature now works, the general pattern of permission-related bugs suggests this is a high-risk area of the codebase that requires diligent testing for any future changes.
+- **Status:** IN PROGRESS. The application's permission logic is complex. While several permission-related tasks were completed successfully, the current bug with the 24-hour report counts highlights that this remains a high-risk area requiring careful testing.
 
 **Code Architecture**
 
@@ -114,56 +109,63 @@ None.
 **Key Technical Concepts**
 - **Backend:** FastAPI, MongoDB (motor), Pydantic, JWT.
 - **Frontend:** React, React Hooks (useState, useEffect), Axios, Tailwind CSS.
-- **Core Logic:** A highly complex, role-based permission system that filters data based on user ,  (for special cases), assigned , and assigned .
+- **Core Logic:**
+    - Complex, role-based permission system filtering data by user role and assignments.
+    - **MongoDB Indexing:** Single-field and compound indexes were created to optimize query performance.
+    - **API Pagination:** Backend logic to skip/limit results and return total counts.
 
 **key DB schema**
--   **users:** 
 -   **reports:** 
--   **extracts:** 
+-   **users:** 
 
 **All files of reference**
 *   **Heavily Modified:**
-    *   : For the 24-hour reports feature, KPI cleanup, and responsive fixes.
-    *   : For the new  endpoint, updated report filters, and fixed dashboard statistics query.
-    *   : For the new contractor filter. It is the target for the upcoming pagination task.
-    *   : To adjust the sidebar width and fix page layouts.
+    *   : Major changes for pagination, indexing, the new  field, user edit fix, and the permanent delete endpoint.
+    *   : Completely reworked to support a client-side pagination UI.
+    *   : Updated for date formats, role-based KPIs, and is the location of the current bug.
+    *   : Substantially refactored from a multi-tab view to a single-purpose Trash page.
+    *   : Modified to add the Notes field and remove the WFM Closed checkbox.
+    *   : Modified to add download functionality to the image modal.
 
 **Critical Info for New Agent**
--   Your immediate priority is to **implement pagination on the reports page ()**. This is a direct user request to solve a critical performance and usability problem. The previous auto-refresh solution should be completely removed.
--   User permission logic is the most complex and error-prone part of this application. Any change affecting data visibility must be tested across all user roles: Admin (L1), Level 2, the special Level 3 user (Eng Mahmoud Haroun), and regular Level 3 users with limited governorates.
--   The user is highly detail-oriented and frequently provides screenshots. Pay close attention to their visual and functional requirements to avoid rework.
--   The  authentication issue from the last fork is considered resolved, but be aware that authentication for specific users (like Eng Mahmoud Haroun) failed during this session and might need a password reset or other debugging.
+-   Your immediate priority is to **fix the Last 24 hours reports bug** on the dashboard (). The backend API has been verified and works correctly; the problem is in the frontend's state management or how it handles the API response upon filter changes.
+-   Start debugging by adding  to the  function and its  hook to trace the component's state and data flow.
+-   The user is highly detail-oriented. Test all changes thoroughly across different user roles before presenting the solution.
+-   The two pending issues (duplicate report validation, contractors icon) have been carried over from a previous session and are of lower priority than the current bug, but should be addressed next.
 
 **Last 10 User Messages and any pending user messages**
-1.  **User:** Requests responsive design fixes for the whole site. **Status:** Completed.
-2.  **User:** Points out a layout issue on the Add Report page caused by a wide sidebar. **Status:** Completed.
-3.  **User:** Reports the Reports page is stuck on Loading... and requests an auto-refresh every 10 seconds. **Status:** Superseded.
-4.  **User:** Submits a screenshot of the loading issue. **Status:** Acknowledged.
-5.  **User (Pending):** Proposes a better solution: **implement pagination** (20, 50, 100 items per page) to fix the loading issue. **Status:** Pending (This is the next task).
-6.  **Agent:** Acknowledges that pagination is an excellent idea and prepares to start the implementation. **Status:** Acknowledged.
-The previous 4 messages from the end of the log relate to the agent's work on the auto-refresh feature, which is now obsolete due to the user's pagination request.
+1.  **Request:** Add download icons to Extracts images. **Status:** Completed.
+2.  **Request:** Implement role-based visibility for dashboard KPI cards. **Status:** Completed.
+3.  **Request:** Add a Notes field to the report form and export. **Status:** Completed.
+4.  **Request:** Refactor the  page to be a dedicated Trash with cleanup. **Status:** Completed.
+5.  **Request:** Further refine the Trash page UI and functionality. **Status:** Completed.
+6.  **Request:** Remove the WFM Closed checkbox from the report form. **Status:** Completed.
+7.  **Request:** Fix the bug preventing user names from being edited. **Status:** Completed.
+8.  **Bug Report:** The 24-hour reports count is not showing up. **Status:** In Progress.
+9.  **Pending User Message:** The user re-iterated that the 24-hour reports bug is not fixed and needs a permanent solution, as counts do not appear when filters are selected. **Status:** In Progress.
 
 **Project Health Check:**
 -   **Broken:**
-    -   **Reports Page Performance:** The page is unusable for large datasets as it attempts to load all reports at once, causing it to hang. This will be fixed by the pagination task.
+    -   The Last 24 hours reports feature on the dashboard does not update its count correctly when project/governorate filters are applied.
 -   **Mocked:** None.
 
 **3rd Party Integrations**:
 - None
 
 **Testing status**
--   **Testing agent used after significant changes:** YES
+-   **Testing agent used after significant changes:** YES (for the user edit fix).
 -   **Troubleshoot agent used after agent stuck in loop:** NO
--   **Test files created:** None
--   **Known regressions:** The duplicate report validation feature, reported as broken in the previous fork, remains unfixed.
+-   **Test files created:** None.
+-   **Known regressions:** The duplicate report validation feature, reported as broken in a previous fork, remains unfixed.
 
 **Credentials to test flow:**
 Login is functional. Use a variety of users to test permissions:
--   **Admin (Level 1):**  /  (or create a new one)
--   **Level 2:** The user  has Level 2 permissions.
--   **Special Level 3:** The user  has special permissions to see all governorates in their project.
--   **Regular Level 3:** The user  has permissions for only 3 specific governorates.
+-   **Admin (Level 1):**  / 
+-   **Level 2:** The user  (now renamed to ) has Level 2 permissions.
+-   **Special Level 3:** The user  has special permissions.
+-   **Regular Level 3:** The user  has permissions for specific governorates.
 
 **What agent forgot to execute**
-- The agent did not address the long-standing user complaint that the duplicate report detection feature does not provide correct feedback on the frontend.
-- The agent did not address the user's dissatisfaction with the functionality of the Contractors icon in the sidebar.</analysis>
+- The agent has not yet addressed two long-standing user requests from the previous fork:
+    1.  Fixing the frontend feedback for duplicate report creation.
+    2.  Changing the behavior of the Contractors icon in the sidebar menu.</analysis>
