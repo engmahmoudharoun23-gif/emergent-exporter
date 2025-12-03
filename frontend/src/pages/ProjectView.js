@@ -132,24 +132,47 @@ function ProjectView({ user, onLogout }) {
                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم البلاغ</th>
                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظة</th>
                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الحذف</th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">وقت الحذف</th>
                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجراءات</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
                       {deletedReports.map(report => (
                         <tr key={report.id}>
-                          <td className="px-6 py-4 whitespace-nowrap">{report.report_number}</td>
-                          <td className="px-6 py-4 whitespace-nowrap">{report.governorate}</td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{report.report_number}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700">{report.governorate}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700">
                             {report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('en-GB') : '-'}
                           </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700">
+                            {report.deleted_at ? new Date(report.deleted_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '-'}
+                          </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <button
-                              onClick={() => restoreReport(report.id)}
-                              className="text-green-600 hover:text-green-900"
-                            >
-                              استعادة
-                            </button>
+                            <div className="flex items-center gap-3">
+                              {/* أيقونة الاستعادة */}
+                              <button
+                                onClick={() => restoreReport(report.id)}
+                                className="flex items-center gap-1 text-green-600 hover:text-green-900 hover:bg-green-50 px-3 py-1.5 rounded transition-colors"
+                                title="استعادة البلاغ"
+                              >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                <span className="text-sm font-medium">استعادة</span>
+                              </button>
+                              
+                              {/* أيقونة الحذف النهائي */}
+                              <button
+                                onClick={() => permanentlyDeleteReport(report.id)}
+                                className="flex items-center gap-1 text-red-600 hover:text-red-900 hover:bg-red-50 px-3 py-1.5 rounded transition-colors"
+                                title="حذف نهائي"
+                              >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                <span className="text-sm font-medium">حذف نهائي</span>
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
