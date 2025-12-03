@@ -16,11 +16,16 @@ function Users({ user, onLogout }) {
   const [selectedGovernorates, setSelectedGovernorates] = useState([]);
   const [selectedProjects, setSelectedProjects] = useState([]);
   
-  const availableProjects = [
+  // إدارة المشاريع
+  const [availableProjects, setAvailableProjects] = useState([
     'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
     'مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط',
     'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط'
-  ];
+  ]);
+  const [showProjectManager, setShowProjectManager] = useState(false);
+  const [newProjectName, setNewProjectName] = useState('');
+  const [editingProjectIndex, setEditingProjectIndex] = useState(null);
+  const [editingProjectName, setEditingProjectName] = useState('');
   
   // المحافظات المتاحة حسب المشاريع المحددة
   const availableGovernorates = getGovernoratesByProjects(selectedProjects);
