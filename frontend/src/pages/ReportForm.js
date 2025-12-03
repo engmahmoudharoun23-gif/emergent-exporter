@@ -18,6 +18,7 @@ function ReportForm({ user, onLogout }) {
     depth_meters: '', diameter_mm: '', contractor: 'شركة الشرهان', 
     latitude: '', longitude: '', asphalt_license_issued: false,
     wfm_closed: false,
+    notes: '',
     created_at: '', closed_at: ''
   });
   const [images, setImages] = useState([]);
