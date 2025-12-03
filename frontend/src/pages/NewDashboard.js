@@ -116,11 +116,11 @@ function NewDashboard({ user, onLogout }) {
     fetchGovernorate24hBadges();
   }, [selectedMonth]);
   
-  // تحديث الأيقونات كل دقيقة
+  // تحديث الأيقونات كل 10 ثوان
   useEffect(() => {
     const interval = setInterval(() => {
       fetchGovernorate24hBadges();
-    }, 60000); // كل دقيقة
+    }, 10000); // كل 10 ثوان
     
     return () => clearInterval(interval);
   }, []);
