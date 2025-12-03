@@ -359,15 +359,6 @@ function ReportForm({ user, onLogout }) {
                   />
                   <span className="text-sm font-medium text-gray-700">تم إصدار رخصة الأسفلت</span>
                 </label>
-                <label className="flex items-center space-x-2 space-x-reverse cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    checked={formData.wfm_closed} 
-                    onChange={(e) => setFormData({...formData, wfm_closed: e.target.checked})} 
-                    className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
-                  />
-                  <span className="text-sm font-medium text-gray-700">مقفلة WFM</span>
-                </label>
               </div>
               
               {/* Notes / Remarks field */}
