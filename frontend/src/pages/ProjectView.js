@@ -156,23 +156,7 @@ function ProjectView({ user, onLogout }) {
           <div className="p-6">
             {loading && <div className="text-center py-8">جاري التحميل...</div>}
 
-            {/* Dashboard Tab */}
-            {activeTab === 'dashboard' && !loading && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-blue-50 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-gray-700 mb-2">إجمالي البلاغات</h3>
-                  <p className="text-4xl font-bold text-blue-600">{stats.total}</p>
-                </div>
-                <div className="bg-green-50 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-gray-700 mb-2">البلاغات المغلقة</h3>
-                  <p className="text-4xl font-bold text-green-600">{stats.closed}</p>
-                </div>
-                <div className="bg-orange-50 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-gray-700 mb-2">البلاغات المعلقة</h3>
-                  <p className="text-4xl font-bold text-orange-600">{stats.pending}</p>
-                </div>
-              </div>
-            )}
+            {/* Dashboard Tab - Removed as per user request */}
 
             {/* Reports Tab */}
             {activeTab === 'reports' && !loading && (
