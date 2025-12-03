@@ -117,7 +117,6 @@ function ReportForm({ user, onLogout }) {
       form.append('latitude', formData.latitude || '');
       form.append('longitude', formData.longitude || '');
       form.append('asphalt_license_issued', formData.asphalt_license_issued.toString());
-      form.append('wfm_closed', formData.wfm_closed.toString());
       form.append('notes', formData.notes || '');
       
       // إضافة تاريخ الاستلام (إذا تم إدخاله أو استخدام الآن)
