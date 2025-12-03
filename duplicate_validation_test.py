@@ -465,12 +465,13 @@ class DuplicateValidationTester:
             return
         
         try:
-            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            import time
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S') + f"_{int(time.time() * 1000) % 10000}"
             
             # Create first report with normal license
-            license_number_1 = f'LIC-UPD-1-{timestamp}'
+            license_number_1 = f'LIC-TEST7-1-{timestamp}'
             form_data_1 = {
-                'report_number': f'RPT-LIC-UPD1-{timestamp}',
+                'report_number': f'RPT-TEST7-UPD1-{timestamp}',
                 'license_number': license_number_1,
                 'report_type': 'ترابي',
                 'status': 'تم الإصلاح',
