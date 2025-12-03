@@ -1465,6 +1465,31 @@ async def restore_report(report_id: str, current_user: User = Depends(get_curren
     return {"message": "Report restored successfully"}
 
 
+@api_router.delete("/reports/{report_id}/permanent")
+async def permanently_delete_report_v2(report_id: str, current_user: User = Depends(get_current_user)):
+    """حذف البلاغ نهائياً من قاعدة البيانات"""
+    query = {"id": report_id, "is_deleted": True}
+    
+    # فلترة حسب صلاحيات المشاريع والمحافظات
+    if current_user.role != "admin":
+        if len(current_user.projects) > 0:
+            query["project"] = {"$in": current_user.projects}
+        if len(current_user.governorates) > 0:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    report_doc = await db.reports.find_one(query, {"_id": 0})
+    if not report_doc:
+        raise HTTPException(status_code=404, detail="Deleted report not found or no permission")
+    
+    # حذف البلاغ نهائياً من قاعدة البيانات
+    result = await db.reports.delete_one({"id": report_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    return {"message": "تم الحذف النهائي بنجاح"}
+
+
 @api_router.delete("/reports-trash/{report_id}/permanent")
 async def permanently_delete_report(report_id: str, current_user: User = Depends(get_current_admin_user)):
     query = {"id": report_id, "is_deleted": True}
