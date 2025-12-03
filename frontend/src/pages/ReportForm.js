@@ -87,6 +87,7 @@ function ReportForm({ user, onLogout }) {
         longitude: report.longitude || '',
         asphalt_license_issued: report.asphalt_license_issued || false,
         wfm_closed: report.wfm_closed || false,
+        notes: report.notes || '',
         created_at: report.created_at ? new Date(report.created_at).toISOString().split('T')[0] : '',
         closed_at: report.closed_at ? new Date(report.closed_at).toISOString().split('T')[0] : ''
       });
