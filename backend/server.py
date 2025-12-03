@@ -1125,10 +1125,32 @@ async def get_reports_stats(
                             '_id': None,
                             'total': {'$sum': 1},
                             'licensed': {
-                                '$sum': {'$cond': [{'$eq': ['$asphalt_license_issued', True]}, 1, 0]}
+                                '$sum': {
+                                    '$cond': [
+                                        {
+                                            '$and': [
+                                                {'$ne': ['$license_number', 'لم يتم إصدار رخصة']},
+                                                {'$ne': ['$license_number', None]}
+                                            ]
+                                        },
+                                        1,
+                                        0
+                                    ]
+                                }
                             },
                             'unlicensed': {
-                                '$sum': {'$cond': [{'$ne': ['$asphalt_license_issued', True]}, 1, 0]}
+                                '$sum': {
+                                    '$cond': [
+                                        {
+                                            '$or': [
+                                                {'$eq': ['$license_number', 'لم يتم إصدار رخصة']},
+                                                {'$eq': ['$license_number', None]}
+                                            ]
+                                        },
+                                        1,
+                                        0
+                                    ]
+                                }
                             }
                         }
                     }
@@ -1140,10 +1162,32 @@ async def get_reports_stats(
                             '_id': None,
                             'total': {'$sum': 1},
                             'licensed': {
-                                '$sum': {'$cond': [{'$eq': ['$asphalt_license_issued', True]}, 1, 0]}
+                                '$sum': {
+                                    '$cond': [
+                                        {
+                                            '$and': [
+                                                {'$ne': ['$license_number', 'لم يتم إصدار رخصة']},
+                                                {'$ne': ['$license_number', None]}
+                                            ]
+                                        },
+                                        1,
+                                        0
+                                    ]
+                                }
                             },
                             'unlicensed': {
-                                '$sum': {'$cond': [{'$ne': ['$asphalt_license_issued', True]}, 1, 0]}
+                                '$sum': {
+                                    '$cond': [
+                                        {
+                                            '$or': [
+                                                {'$eq': ['$license_number', 'لم يتم إصدار رخصة']},
+                                                {'$eq': ['$license_number', None]}
+                                            ]
+                                        },
+                                        1,
+                                        0
+                                    ]
+                                }
                             }
                         }
                     }
