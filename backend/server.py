@@ -1283,7 +1283,7 @@ async def get_reports_last_24_hours(
     
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": twenty_four_hours_ago}
+        "created_at": {"$gte": twenty_four_hours_ago.isoformat()}
     }
     
     # إضافة فلاتر المشروع والمحافظة إذا تم تحديدها
