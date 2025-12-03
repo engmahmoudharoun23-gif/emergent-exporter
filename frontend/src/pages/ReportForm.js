@@ -369,6 +369,21 @@ function ReportForm({ user, onLogout }) {
                 </label>
               </div>
               
+              {/* Notes / Remarks field */}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  الملاحظات (اختياري)
+                </label>
+                <textarea
+                  value={formData.notes}
+                  onChange={(e) => setFormData({...formData, notes: e.target.value})}
+                  rows="4"
+                  placeholder="يمكنك إضافة أي ملاحظات على البلاغ..."
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-vertical"
+                />
+                <p className="text-xs text-gray-500 mt-1">ستظهر الملاحظات في وصف البلاغ وملف التصدير</p>
+              </div>
+              
               {/* Existing Images */}
               {id && existingImages.length > 0 && (
                 <div className="md:col-span-2">
