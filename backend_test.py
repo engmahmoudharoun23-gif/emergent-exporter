@@ -3655,6 +3655,158 @@ class WFMBackendTester:
                 f"Error testing Amr Tawfik permissions: {str(e)}"
             )
 
+    def test_user_update_arabic_review(self):
+        """Test user update endpoint as requested in Arabic review - update username, full_name, and title"""
+        print("\n=== Testing User Update Endpoint (Arabic Review Request) ===")
+        
+        if not self.auth_token:
+            self.log_result("User Update (Arabic Review)", False, "No authentication token available")
+            return
+        
+        try:
+            # Step 1: Login as admin with credentials admin/123456 (already done in authentication)
+            print("✅ Already logged in as admin with password 123456")
+            
+            # Step 2: Get list of users from /api/users
+            response = self.session.get(f"{API_BASE}/users")
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "User Update (Arabic Review)", 
+                    False, 
+                    f"Failed to get users list: {response.status_code}",
+                    {"response": response.text}
+                )
+                return
+            
+            users = response.json()
+            
+            if not isinstance(users, list) or len(users) == 0:
+                self.log_result(
+                    "User Update (Arabic Review)", 
+                    False, 
+                    "No users found in the system",
+                    {"users_type": type(users), "users_count": len(users) if isinstance(users, list) else 0}
+                )
+                return
+            
+            # Step 3: Select a user (look for 'midahat' or use first user)
+            target_user = None
+            
+            # First try to find 'midahat' user
+            for user in users:
+                if user.get('username', '').lower() in ['midahat', 'مدحت']:
+                    target_user = user
+                    break
+            
+            # If not found, use the first user in the list
+            if not target_user:
+                target_user = users[0]
+            
+            user_id = target_user.get('id')
+            original_username = target_user.get('username')
+            original_full_name = target_user.get('full_name')
+            original_title = target_user.get('title')
+            
+            print(f"📋 Selected user: {original_username} (ID: {user_id})")
+            
+            # Step 4: Update user information using PUT /api/users/{user_id} with JSON body
+            update_data = {
+                "username": "مدحت",
+                "full_name": "م / مدحت حسين محمد",
+                "title": "المهندس /"
+            }
+            
+            # Use JSON body format as specified in the review
+            response = self.session.put(f"{API_BASE}/users/{user_id}", json=update_data)
+            
+            if response.status_code == 200:
+                update_response = response.json()
+                
+                # Step 5: Verify the update was successful
+                success_message = update_response.get('message', '')
+                update_successful = "تم تحديث المستخدم بنجاح" in success_message
+                
+                if update_successful:
+                    # Step 6: Retrieve user data again to confirm changes were saved
+                    verification_response = self.session.get(f"{API_BASE}/users")
+                    
+                    if verification_response.status_code == 200:
+                        updated_users = verification_response.json()
+                        updated_user = next((u for u in updated_users if u.get('id') == user_id), None)
+                        
+                        if updated_user:
+                            # Verify all fields were updated correctly
+                            new_username = updated_user.get('username')
+                            new_full_name = updated_user.get('full_name')
+                            new_title = updated_user.get('title')
+                            
+                            username_correct = new_username == "مدحت"
+                            full_name_correct = new_full_name == "م / مدحت حسين محمد"
+                            title_correct = new_title == "المهندس /"
+                            
+                            all_fields_correct = username_correct and full_name_correct and title_correct
+                            
+                            self.log_result(
+                                "User Update (Arabic Review)", 
+                                all_fields_correct, 
+                                "User information updated successfully as requested in Arabic review",
+                                {
+                                    "user_id": user_id,
+                                    "original_data": {
+                                        "username": original_username,
+                                        "full_name": original_full_name,
+                                        "title": original_title
+                                    },
+                                    "updated_data": {
+                                        "username": new_username,
+                                        "full_name": new_full_name,
+                                        "title": new_title
+                                    },
+                                    "verification": {
+                                        "username_correct": username_correct,
+                                        "full_name_correct": full_name_correct,
+                                        "title_correct": title_correct
+                                    },
+                                    "update_message": success_message
+                                }
+                            )
+                        else:
+                            self.log_result(
+                                "User Update (Arabic Review)", 
+                                False, 
+                                "Could not find updated user in users list",
+                                {"user_id": user_id}
+                            )
+                    else:
+                        self.log_result(
+                            "User Update (Arabic Review)", 
+                            False, 
+                            f"Failed to retrieve users for verification: {verification_response.status_code}",
+                            {"response": verification_response.text}
+                        )
+                else:
+                    self.log_result(
+                        "User Update (Arabic Review)", 
+                        False, 
+                        "Update response did not contain success message",
+                        {"response_message": success_message, "full_response": update_response}
+                    )
+            else:
+                self.log_result(
+                    "User Update (Arabic Review)", 
+                    False, 
+                    f"Failed to update user: {response.status_code}",
+                    {"response": response.text, "update_data": update_data}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "User Update (Arabic Review)", 
+                False, 
+                f"Error testing user update: {str(e)}"
+            )
+
     def run_all_tests(self):
         """Run all backend tests"""
         print(f"🚀 Starting WFM Backend API Tests - Arabic Review Request")
