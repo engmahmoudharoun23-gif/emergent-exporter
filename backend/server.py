@@ -1998,6 +1998,129 @@ async def get_dashboard_stats(
     }
 
 
+@api_router.get("/reports/export-selected/excel")
+async def export_selected_reports_excel(
+    report_ids: list[str] = Query(...),
+    current_user: User = Depends(get_current_user)
+):
+    """تصدير بلاغات محددة إلى Excel"""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from io import BytesIO
+    
+    # جلب البلاغات المحددة
+    query = {
+        "id": {"$in": report_ids},
+        "is_deleted": False
+    }
+    
+    # تطبيق الصلاحيات
+    if current_user.role != "admin":
+        if current_user.projects:
+            query["project"] = {"$in": current_user.projects}
+        if current_user.governorates:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "البلاغات المحددة"
+    
+    headers = [
+        "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
+        "الحالة", "نوع البلاغ", "العمق (سم)", "القطر (ملم)",
+        "اسم المقاول", "خط العرض", "خط الطول", "رخصة أسفلت",
+        "الملاحظات", "تاريخ الإنشاء", "تاريخ الإغلاق", "عدد الصور", "أنشأ بواسطة"
+    ]
+    
+    # تنسيق الرأس
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=1, column=col, value=header)
+        cell.font = Font(bold=True, size=12, color="FFFFFF")
+        cell.fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = Border(
+            left=Side(style='thin', color='000000'),
+            right=Side(style='thin', color='000000'),
+            top=Side(style='thin', color='000000'),
+            bottom=Side(style='thin', color='000000')
+        )
+    
+    column_widths = [6, 15, 35, 15, 15, 18, 12, 12, 12, 25, 12, 12, 12, 30, 18, 18, 10, 20]
+    for idx, width in enumerate(column_widths, 1):
+        ws.column_dimensions[ws.cell(row=1, column=idx).column_letter].width = width
+    
+    # البيانات
+    for row_idx, report in enumerate(reports, 2):
+        created_at = report.get('created_at')
+        if isinstance(created_at, str):
+            created_at = datetime.fromisoformat(created_at)
+        elif not isinstance(created_at, datetime):
+            created_at = None
+        
+        closed_at = report.get('closed_at')
+        if isinstance(closed_at, str):
+            closed_at = datetime.fromisoformat(closed_at)
+        elif not isinstance(closed_at, datetime):
+            closed_at = None
+        
+        images_count = len(report.get('images', []))
+        
+        row_data = [
+            row_idx - 1,
+            report.get('governorate', ''),
+            report.get('project', ''),
+            report.get('report_number', ''),
+            report.get('license_number', ''),
+            report.get('status', ''),
+            report.get('report_type', ''),
+            report.get('depth_meters', ''),
+            report.get('diameter_mm', ''),
+            report.get('contractor', ''),
+            report.get('latitude', ''),
+            report.get('longitude', ''),
+            'نعم' if report.get('asphalt_license_issued') else 'لا',
+            report.get('notes', ''),
+            created_at.strftime('%Y-%m-%d %H:%M') if created_at else '',
+            closed_at.strftime('%Y-%m-%d %H:%M') if closed_at else '',
+            images_count,
+            report.get('created_by_name', '')
+        ]
+        
+        for col_idx, value in enumerate(row_data, 1):
+            cell = ws.cell(row=row_idx, column=col_idx, value=value)
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.border = Border(
+                left=Side(style='thin', color='CCCCCC'),
+                right=Side(style='thin', color='CCCCCC'),
+                top=Side(style='thin', color='CCCCCC'),
+                bottom=Side(style='thin', color='CCCCCC')
+            )
+    
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    
+    filename = f"selected_reports_{len(reports)}.xlsx"
+    
+    return Response(
+        content=output.getvalue(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
+
+
+@api_router.get("/reports/export-selected/pdf")
+async def export_selected_reports_pdf(
+    report_ids: list[str] = Query(...),
+    current_user: User = Depends(get_current_user)
+):
+    """تصدير بلاغات محددة إلى PDF"""
+    # نفس المنطق ولكن لـ PDF - يمكن إضافته لاحقاً
+    raise HTTPException(status_code=501, detail="PDF export for selected reports not implemented yet")
+
+
 @api_router.get("/reports/export/excel")
 async def export_reports_excel(
     search: Optional[str] = Query(None),
