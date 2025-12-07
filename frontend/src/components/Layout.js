@@ -33,8 +33,8 @@ function Layout({ children, user, onLogout }) {
       <header className="bg-gradient-to-r from-blue-600 to-blue-700 shadow-lg">
         <div className="mx-auto px-2 sm:px-4 lg:px-8">
           <div className="flex justify-between items-center py-2 sm:py-3 lg:py-4">
-            {/* Right Side: Mobile Menu */}
-            <div className="flex items-center">
+            {/* Right Side: Mobile Menu + Company Logos */}
+            <div className="flex items-center gap-3">
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -45,6 +45,16 @@ function Layout({ children, user, onLogout }) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
+              
+              {/* Company Logos - Small on the right */}
+              <div className="flex items-center gap-2">
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-1.5 border border-white/20">
+                  <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-10 w-auto" />
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-1.5 border border-white/20">
+                  <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-10 w-auto" />
+                </div>
+              </div>
             </div>
 
             {/* Center: Title with Handshake Icon */}
