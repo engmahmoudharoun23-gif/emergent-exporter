@@ -1668,9 +1668,9 @@ async def update_report_review_status(
     if not report:
         raise HTTPException(status_code=404, detail="Report not found")
     
-    # التحقق من الصلاحيات
-    if current_user.role not in ["admin", "user"]:
-        raise HTTPException(status_code=403, detail="Not authorized")
+    # التحقق من الصلاحيات - فقط محمود هارون يمكنه المراجعة
+    if current_user.username != "mahmoud_haroun":
+        raise HTTPException(status_code=403, detail="فقط المهندس محمود هارون يمكنه مراجعة البلاغات")
     
     # تحديث حالة المراجعة
     new_status = "تمت المراجعة" if report.get("review_status") == "بانتظار المراجعة" else "بانتظار المراجعة"
