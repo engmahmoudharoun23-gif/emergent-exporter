@@ -3918,6 +3918,12 @@ class WFMBackendTester:
             print("🖼️  TESTING PROFILE PICTURE UPLOAD (JSON FORMAT)")
             print("="*60)
             self.test_profile_picture_upload_json()
+            
+            # Trash Functionality Test (Arabic Review Request - Current Focus)
+            print("\n" + "="*60)
+            print("🗑️  TESTING TRASH FUNCTIONALITY (Arabic Review Request)")
+            print("="*60)
+            self.test_trash_functionality_complete()
         else:
             print("❌ Authentication failed - skipping other tests")
         
