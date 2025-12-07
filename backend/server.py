@@ -1552,6 +1552,7 @@ async def update_report(
     diameter_mm: Optional[float] = Form(None),
     contractor: Optional[str] = Form(None),
     wfm_closed: Optional[str] = Form(None),
+    notes: Optional[str] = Form(None),
     created_at: Optional[str] = Form(None),
     closed_at: Optional[str] = Form(None),
     images: List[UploadFile] = File(default=[]),
