@@ -1353,11 +1353,11 @@ async def get_reports_last_24_hours_list(
     governorate: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
 ):
-    """جلب قائمة البلاغات خلال آخر 24 ساعة (بناءً على created_at timestamp)"""
+    """جلب قائمة البلاغات خلال آخر 48 ساعة (بناءً على created_at timestamp)"""
     from datetime import timedelta
     
-    # حساب الوقت قبل 24 ساعة بالضبط (timestamp)
-    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
+    # حساب الوقت قبل 48 ساعة بالضبط (timestamp)
+    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=48)
     
     query = {
         "is_deleted": False,
