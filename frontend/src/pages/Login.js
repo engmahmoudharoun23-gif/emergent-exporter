@@ -121,7 +121,7 @@ function Login({ onLogin }) {
               
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 transform transition hover:scale-105">
                 <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-20 w-auto mx-auto mb-3" />
-                <h3 className="text-lg font-bold text-center">بيت الخبرة للإستشارات الهندسية</h3>
+                <h3 className="text-lg font-bold text-center">شركة بيت الخبرة للإستشارات الهندسية</h3>
               </div>
             </div>
           </div>
