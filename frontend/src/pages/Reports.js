@@ -213,15 +213,6 @@ function Reports({ user, onLogout }) {
     }
   };
   
-  // تحديد/إلغاء تحديد الكل
-  const toggleSelectAll = () => {
-    if (selectedReports.length === reports.length) {
-      setSelectedReports([]);
-    } else {
-      setSelectedReports(reports.map(r => r.id));
-    }
-  };
-
   // البحث السريع عن البلاغات حسب جميع الفلاتر
   const handleSearchExportCount = async () => {
     setLoading(true);
