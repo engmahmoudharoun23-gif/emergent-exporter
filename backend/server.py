@@ -1290,11 +1290,11 @@ async def get_governorate_24h_counts(
     project: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
 ):
-    """جلب عدد البلاغات لكل محافظة في آخر 24 ساعة بناءً على timestamp"""
+    """جلب عدد البلاغات لكل محافظة في آخر 48 ساعة بناءً على timestamp"""
     from datetime import timedelta
     
-    # حساب الوقت قبل 24 ساعة بالضبط
-    twenty_four_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
+    # حساب الوقت قبل 48 ساعة بالضبط
+    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=48)
     
     query = {
         "is_deleted": False,
