@@ -56,7 +56,12 @@ function Trash({ user, onLogout }) {
   const handlePermanentDelete = async (id) => {
     if (!window.confirm('هل أنت متأكد من حذف هذا البلاغ نهائياً؟ لا يمكن استرجاعه!')) return;
     try {
-      await axios.delete(`${API}/reports-trash/${id}/permanent`);
+      const token = localStorage.getItem('token');
+      await axios.delete(`${API}/reports-trash/${id}/permanent`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       fetchDeletedReports();
     } catch (error) {
       console.error('Failed to permanently delete report:', error);
