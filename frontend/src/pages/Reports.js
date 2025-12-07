@@ -965,35 +965,17 @@ function Reports({ user, onLogout }) {
                         <span className="font-medium text-green-700">{report.created_by_name || 'غير معروف'}</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        {user?.username === 'mahmoud_haroun' ? (
-                          // فقط محمود هارون يمكنه الضغط على الزر
-                          <button
-                            onClick={() => {
-                              console.log('Review button clicked by:', user?.username);
-                              handleReviewToggle(report.id, report.review_status);
-                            }}
-                            className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
-                              report.review_status === 'تمت المراجعة'
-                                ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                                : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
-                            }`}
-                            title="اضغط لتغيير حالة المراجعة"
-                          >
-                            {report.review_status || 'بانتظار المراجعة'}
-                          </button>
-                        ) : (
-                          // المستخدمون الآخرون يرون فقط الحالة بدون إمكانية التغيير
-                          <span
-                            className={`px-3 py-1 rounded-full text-xs font-medium inline-block ${
-                              report.review_status === 'تمت المراجعة'
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-yellow-100 text-yellow-800'
-                            }`}
-                            title="حالة المراجعة (للعرض فقط)"
-                          >
-                            {report.review_status || 'بانتظار المراجعة'}
-                          </span>
-                        )}
+                        <button
+                          onClick={() => handleReviewToggle(report.id, report.review_status)}
+                          className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                            report.review_status === 'تمت المراجعة'
+                              ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                              : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
+                          }`}
+                          title="اضغط لتغيير حالة المراجعة"
+                        >
+                          {report.review_status || 'بانتظار المراجعة'}
+                        </button>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         {reportImages[report.id] ? (
