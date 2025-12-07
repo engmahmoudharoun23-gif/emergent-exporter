@@ -4518,6 +4518,258 @@ class WFMBackendTester:
                 "Could not authenticate mahmoud_haroun user - user may not exist or passwords incorrect"
             )
 
+    def test_notes_deletion_functionality(self):
+        """Test notes deletion functionality as requested in Arabic review"""
+        print("\n=== Testing Notes Deletion Functionality (Arabic Review Request) ===")
+        
+        if not self.auth_token:
+            self.log_result("Notes Deletion Test", False, "No authentication token available")
+            return
+        
+        try:
+            # Step 1: Login with mahmoud_haroun credentials as specified
+            print("Step 1: Testing login with mahmoud_haroun credentials...")
+            login_data = {
+                "username": "mahmoud_haroun",
+                "password": "123456"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "Notes Deletion - Login", 
+                    False, 
+                    f"Failed to login with mahmoud_haroun: {response.status_code}",
+                    {"response": response.text}
+                )
+                return
+            
+            login_response = response.json()
+            mahmoud_token = login_response.get('access_token')
+            
+            # Save original token and update session
+            original_token = self.auth_token
+            self.session.headers.update({'Authorization': f'Bearer {mahmoud_token}'})
+            
+            self.log_result(
+                "Notes Deletion - Login", 
+                True, 
+                "Successfully logged in as mahmoud_haroun",
+                {"username": "mahmoud_haroun", "token_saved": True}
+            )
+            
+            # Step 2: Create test report with notes
+            print("Step 2: Creating test report with notes...")
+            
+            # Create test image
+            image_name, image_data, content_type = self.create_test_image(50)
+            
+            form_data = {
+                'report_number': 'TEST-NOTES-DELETE-001',
+                'license_number': 'LIC-NOTES-001',
+                'report_type': 'حفر بئر',
+                'status': 'مفتوح',
+                'governorate': 'الدوادمي',
+                'project': 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
+                'depth_meters': 150.0,
+                'diameter_mm': 200.0,
+                'contractor': 'شركة الاختبار',
+                'notes': 'هذه ملاحظة تجريبية للاختبار'  # Test notes as specified
+            }
+            
+            files = {
+                'images': (image_name, image_data, content_type)
+            }
+            
+            response = self.session.post(f"{API_BASE}/reports", data=form_data, files=files)
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "Notes Deletion - Create Report", 
+                    False, 
+                    f"Failed to create test report: {response.status_code}",
+                    {"response": response.text}
+                )
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                return
+            
+            report_data = response.json()
+            report_id = report_data.get('id')
+            
+            self.log_result(
+                "Notes Deletion - Create Report", 
+                True, 
+                "Test report created successfully with notes",
+                {
+                    "report_id": report_id,
+                    "report_number": report_data.get('report_number'),
+                    "notes": report_data.get('notes')
+                }
+            )
+            
+            # Step 3: Verify notes are saved
+            print("Step 3: Verifying notes are saved...")
+            
+            response = self.session.get(f"{API_BASE}/reports")
+            
+            if response.status_code == 200:
+                reports_response = response.json()
+                reports = reports_response.get('reports', []) if isinstance(reports_response, dict) else reports_response
+                
+                test_report = next((r for r in reports if r.get('id') == report_id), None)
+                
+                if test_report and test_report.get('notes') == 'هذه ملاحظة تجريبية للاختبار':
+                    self.log_result(
+                        "Notes Deletion - Verify Notes Saved", 
+                        True, 
+                        "Notes verified as saved correctly",
+                        {
+                            "report_id": report_id,
+                            "saved_notes": test_report.get('notes')
+                        }
+                    )
+                else:
+                    self.log_result(
+                        "Notes Deletion - Verify Notes Saved", 
+                        False, 
+                        "Notes not found or incorrect in saved report",
+                        {
+                            "expected_notes": 'هذه ملاحظة تجريبية للاختبار',
+                            "actual_notes": test_report.get('notes') if test_report else None
+                        }
+                    )
+                    # Restore original token
+                    self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                    return
+            else:
+                self.log_result(
+                    "Notes Deletion - Verify Notes Saved", 
+                    False, 
+                    f"Failed to retrieve reports: {response.status_code}",
+                    {"response": response.text}
+                )
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                return
+            
+            # Step 4: Update report with empty notes
+            print("Step 4: Updating report with empty notes...")
+            
+            update_form_data = {
+                'notes': ''  # Empty string as specified
+            }
+            
+            response = self.session.put(f"{API_BASE}/reports/{report_id}", data=update_form_data)
+            
+            if response.status_code != 200:
+                self.log_result(
+                    "Notes Deletion - Update with Empty Notes", 
+                    False, 
+                    f"Failed to update report with empty notes: {response.status_code}",
+                    {"response": response.text}
+                )
+                # Restore original token
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+                return
+            
+            update_response = response.json()
+            
+            self.log_result(
+                "Notes Deletion - Update with Empty Notes", 
+                True, 
+                "Report updated successfully with empty notes",
+                {
+                    "report_id": report_id,
+                    "update_successful": True
+                }
+            )
+            
+            # Step 5: Verify notes are now empty
+            print("Step 5: Verifying notes are now empty...")
+            
+            response = self.session.get(f"{API_BASE}/reports")
+            
+            if response.status_code == 200:
+                reports_response = response.json()
+                reports = reports_response.get('reports', []) if isinstance(reports_response, dict) else reports_response
+                
+                updated_report = next((r for r in reports if r.get('id') == report_id), None)
+                
+                if updated_report:
+                    updated_notes = updated_report.get('notes')
+                    # Check if notes are empty (either empty string or None)
+                    notes_empty = updated_notes == '' or updated_notes is None
+                    
+                    self.log_result(
+                        "Notes Deletion - Verify Notes Deleted", 
+                        notes_empty, 
+                        f"Notes deletion {'successful' if notes_empty else 'failed'}",
+                        {
+                            "report_id": report_id,
+                            "original_notes": 'هذه ملاحظة تجريبية للاختبار',
+                            "updated_notes": updated_notes,
+                            "notes_empty": notes_empty
+                        }
+                    )
+                    
+                    # Final summary for the complete test
+                    if notes_empty:
+                        self.log_result(
+                            "Notes Deletion - Complete Test", 
+                            True, 
+                            "✅ Notes deletion functionality works correctly! Feature is already implemented.",
+                            {
+                                "test_steps_completed": 5,
+                                "login_successful": True,
+                                "report_created": True,
+                                "notes_saved": True,
+                                "notes_updated": True,
+                                "notes_deleted": True,
+                                "conclusion": "The notes deletion feature is working as expected"
+                            }
+                        )
+                    else:
+                        self.log_result(
+                            "Notes Deletion - Complete Test", 
+                            False, 
+                            "❌ Notes deletion functionality failed - notes were not properly cleared",
+                            {
+                                "issue": "Notes field was not cleared when updated with empty string",
+                                "expected": "Empty string or null",
+                                "actual": updated_notes
+                            }
+                        )
+                else:
+                    self.log_result(
+                        "Notes Deletion - Verify Notes Deleted", 
+                        False, 
+                        "Could not find updated report in reports list",
+                        {"report_id": report_id}
+                    )
+            else:
+                self.log_result(
+                    "Notes Deletion - Verify Notes Deleted", 
+                    False, 
+                    f"Failed to retrieve reports for verification: {response.status_code}",
+                    {"response": response.text}
+                )
+            
+            # Restore original token
+            self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+        except Exception as e:
+            # Restore original token in case of error
+            if 'original_token' in locals():
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+            self.log_result(
+                "Notes Deletion - Complete Test", 
+                False, 
+                f"Error during notes deletion test: {str(e)}"
+            )
+
     def run_all_tests(self):
         """Run all backend tests"""
         print(f"🚀 Starting WFM Backend API Tests - Arabic Review Request")
