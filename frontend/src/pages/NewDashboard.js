@@ -587,7 +587,7 @@ function NewDashboard({ user, onLogout }) {
         </div>
 
         {/* أيقونات المحافظات - بلاغات آخر 48 ساعة */}
-        {governorate24hBadges.length > 0 && (
+        {governorate48hBadges.length > 0 && (
           <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg shadow-md p-4 border border-green-200">
             <h3 className="text-base font-bold text-green-800 mb-3 flex items-center gap-2">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -596,7 +596,7 @@ function NewDashboard({ user, onLogout }) {
               <span>المحافظات - بلاغات آخر 48 ساعة</span>
             </h3>
             <div className="flex flex-wrap gap-2">
-              {governorate24hBadges.slice(0, 15).map((badge, index) => (
+              {governorate48hBadges.slice(0, 15).map((badge, index) => (
                 <div 
                   key={`${badge.governorate}-${index}`}
                   className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full border-2 border-green-400 shadow-sm hover:shadow-md transition-all hover:scale-105"
@@ -610,9 +610,9 @@ function NewDashboard({ user, onLogout }) {
                   </span>
                 </div>
               ))}
-              {governorate24hBadges.length > 15 && (
+              {governorate48hBadges.length > 15 && (
                 <div className="inline-flex items-center gap-1 px-4 py-2 text-sm text-gray-600 font-medium">
-                  <span>+{governorate24hBadges.length - 15} محافظة أخرى</span>
+                  <span>+{governorate48hBadges.length - 15} محافظة أخرى</span>
                 </div>
               )}
             </div>
