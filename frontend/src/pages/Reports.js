@@ -274,6 +274,35 @@ function Reports({ user, onLogout }) {
       alert('حدث خطأ في التصدير');
     }
   };
+  
+  // تصدير البلاغات المحددة فقط
+  const handleExportSelected = async (format) => {
+    if (selectedReports.length === 0) {
+      alert('الرجاء تحديد بلاغ واحد على الأقل');
+      return;
+    }
+    
+    try {
+      const params = new URLSearchParams();
+      // إرسال IDs البلاغات المحددة
+      selectedReports.forEach(id => params.append('report_ids', id));
+      
+      const response = await axios.get(`${API}/reports/export-selected/${format}?${params}`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `selected_reports.${format === 'excel' ? 'xlsx' : 'pdf'}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      // إلغاء التحديد بعد التصدير
+      setSelectedReports([]);
+    } catch (error) {
+      console.error('Failed to export selected:', error);
+      alert('حدث خطأ في تصدير البلاغات المحددة');
+    }
+  };
 
   // جلب الصور لبلاغ معين
   const fetchReportImages = async (reportId) => {
