@@ -105,19 +105,21 @@ function Login({ onLogin }) {
               <p className="text-white text-base font-bold mt-2 drop-shadow-lg tracking-wide">أهلاً وسهلاً بكم</p>
             </div>
 
-            <div className="space-y-4 mt-16">
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5">
+            <div className="space-y-3 mt-16 px-4">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 transform transition hover:scale-105">
                 <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-20 w-auto mx-auto mb-3" />
                 <h3 className="text-lg font-bold text-center">شركة المياة الوطنية</h3>
               </div>
               
-              <div className="text-center py-2">
-                <div className="w-12 h-0.5 bg-white/50 mx-auto mb-2"></div>
-                <p className="text-base font-semibold">بالتعاون مع</p>
-                <div className="w-12 h-0.5 bg-white/50 mx-auto mt-2"></div>
+              <div className="text-center py-1">
+                <div className="flex items-center justify-center gap-2">
+                  <div className="w-10 h-0.5 bg-white/50"></div>
+                  <p className="text-base font-semibold">بالتعاون مع</p>
+                  <div className="w-10 h-0.5 bg-white/50"></div>
+                </div>
               </div>
               
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 transform transition hover:scale-105">
                 <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-20 w-auto mx-auto mb-3" />
                 <h3 className="text-lg font-bold text-center">بيت الخبرة للإستشارات الهندسية</h3>
               </div>
