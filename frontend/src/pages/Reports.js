@@ -703,21 +703,26 @@ function Reports({ user, onLogout }) {
                 </select>
               </div>
               
-              {/* الحالة */}
+              {/* الحالة / الرخصة */}
               <div className="flex items-center gap-2">
                 <label className="text-sm font-medium text-gray-700">✅ الحالة:</label>
                 <select 
-                  value={exportFilters.status || ''} 
+                  value={exportFilters.license_status || ''} 
                   onChange={(e) => {
-                    setExportFilters({...exportFilters, status: e.target.value});
+                    setExportFilters({...exportFilters, license_status: e.target.value});
                     setExportCount(null);
                   }}
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[150px]"
+                  className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[200px] font-medium"
                 >
-                  <option value="">جميع الحالات</option>
-                  <option value="تم الإصلاح">تم الإصلاح</option>
-                  <option value="بانتظار الأسفلت">بانتظار الأسفلت</option>
-                  <option value="لم يتم الإصلاح">لم يتم الإصلاح</option>
+                  <option value="">🔍 جميع الحالات</option>
+                  <optgroup label="حسب الحالة">
+                    <option value="status_fixed">✅ تم الإصلاح</option>
+                    <option value="status_asphalt">🛣️ تم الإصلاح - ومتبقي الأسفلت</option>
+                  </optgroup>
+                  <optgroup label="حسب الرخصة">
+                    <option value="license_issued">📋 تم إصدار رخص</option>
+                    <option value="license_not_issued">❌ لم يتم إصدار رخصة</option>
+                  </optgroup>
                 </select>
               </div>
               
