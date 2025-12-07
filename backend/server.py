@@ -2123,12 +2123,78 @@ async def export_selected_reports_pdf(
     current_user: User = Depends(get_current_user)
 ):
     """تصدير بلاغات محددة إلى PDF"""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import inch
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from io import BytesIO
+    
     report_ids = request.query_params.getlist('report_ids')
     
     if not report_ids:
         raise HTTPException(status_code=400, detail="No report IDs provided")
     
-    raise HTTPException(status_code=501, detail="PDF export for selected reports not implemented yet")
+    # جلب البلاغات المحددة
+    query = {
+        "id": {"$in": report_ids},
+        "is_deleted": False
+    }
+    
+    # تطبيق الصلاحيات
+    if current_user.role != "admin":
+        if current_user.projects:
+            query["project"] = {"$in": current_user.projects}
+        if current_user.governorates:
+            query["governorate"] = {"$in": current_user.governorates}
+    
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    # إنشاء PDF
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=landscape(A4))
+    elements = []
+    
+    # البيانات
+    data = [["#", "المحافظة", "رقم البلاغ", "رقم الرخصة", "الحالة", "نوع البلاغ", "المقاول"]]
+    
+    for idx, report in enumerate(reports, 1):
+        data.append([
+            str(idx),
+            report.get('governorate', '')[:15],
+            report.get('report_number', '')[:15],
+            report.get('license_number', '')[:15],
+            report.get('status', '')[:20],
+            report.get('report_type', ''),
+            report.get('contractor', '')[:20]
+        ])
+    
+    # إنشاء الجدول
+    table = Table(data)
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black)
+    ]))
+    
+    elements.append(table)
+    doc.build(elements)
+    
+    buffer.seek(0)
+    filename = f"selected_reports_{len(reports)}.pdf"
+    
+    return Response(
+        content=buffer.getvalue(),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
 
 
 @api_router.get("/reports/export/excel")
