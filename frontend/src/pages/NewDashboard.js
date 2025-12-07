@@ -144,7 +144,7 @@ function NewDashboard({ user, onLogout }) {
       
       // جلب البيانات لكل مشروع
       for (const project of userProjects) {
-        const response = await axios.get(`${API}/reports/governorate-24h-counts?project=${encodeURIComponent(project)}`);
+        const response = await axios.get(`${API}/reports/governorate-48h-counts?project=${encodeURIComponent(project)}`);
         const data = response.data || [];
         
         // إضافة اسم المشروع لكل محافظة
