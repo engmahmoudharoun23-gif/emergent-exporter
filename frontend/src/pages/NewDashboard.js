@@ -601,13 +601,6 @@ function NewDashboard({ user, onLogout }) {
               })}</strong> حتى الآن
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                          {report.deleted_by_name || 'غير معروف'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                        {report.deleted_at ? new Date(report.deleted_at).toLocaleString('ar-SA', {
-                          year: 'numeric',
-                          month: '2-digit',
                           day: '2-digit',
                           hour: '2-digit',
                           minute: '2-digit'
