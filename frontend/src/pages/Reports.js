@@ -198,6 +198,29 @@ function Reports({ user, onLogout }) {
     }
   };
 
+  const handleFilterChange = (field, value) => {
+    const newFilters = {...filters, [field]: value};
+    setFilters(newFilters);
+    setCurrentPage(1);
+  };
+  
+  // تحديد/إلغاء تحديد بلاغ
+  const toggleReportSelection = (reportId) => {
+    if (selectedReports.includes(reportId)) {
+      setSelectedReports(selectedReports.filter(id => id !== reportId));
+    } else {
+      setSelectedReports([...selectedReports, reportId]);
+    }
+  };
+  
+  // تحديد/إلغاء تحديد الكل
+  const toggleSelectAll = () => {
+    if (selectedReports.length === reports.length) {
+      setSelectedReports([]);
+    } else {
+      setSelectedReports(reports.map(r => r.id));
+    }
+  };
 
   // البحث السريع عن البلاغات حسب جميع الفلاتر
   const handleSearchExportCount = async () => {
