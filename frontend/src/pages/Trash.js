@@ -40,7 +40,12 @@ function Trash({ user, onLogout }) {
 
   const handleRestore = async (id) => {
     try {
-      await axios.post(`${API}/reports-trash/${id}/restore`);
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/reports-trash/${id}/restore`, {}, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       fetchDeletedReports();
     } catch (error) {
       console.error('Failed to restore report:', error);
