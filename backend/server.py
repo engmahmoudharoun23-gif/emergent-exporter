@@ -923,19 +923,23 @@ async def get_reports(
     if status:
         query["status"] = status
     
-    # فلترة حسب حالة الرخصة
-    if license_status == 'issued':
+    # فلترة حسب حالة الرخصة أو الحالة
+    license_status = request.query_params.get('license_status')
+    if license_status == 'status_fixed':
+        # تم الإصلاح فقط
+        query["status"] = "تم الإصلاح"
+    elif license_status == 'status_asphalt':
+        # تم الإصلاح - ومتبقي الأسفلت
+        query["status"] = "تم الإصلاح-ومتبقي الأسفلت"
+    elif license_status == 'license_issued':
         # تم إصدار رخص (رقم الرخصة != "لم يتم إصدار رخصة")
-        query["$and"] = [
-            {"license_number": {"$ne": "لم يتم إصدار رخصة"}},
-            {"license_number": {"$exists": True}},
-            {"license_number": {"$ne": None}}
-        ]
-    elif license_status == 'not_issued':
+        query["license_number"] = {"$ne": "لم يتم إصدار رخصة", "$nin": [None, ""]}
+    elif license_status == 'license_not_issued':
         # لم يتم إصدار رخصة
         query["$or"] = [
             {"license_number": "لم يتم إصدار رخصة"},
             {"license_number": None},
+            {"license_number": ""},
             {"license_number": {"$exists": False}}
         ]
     
