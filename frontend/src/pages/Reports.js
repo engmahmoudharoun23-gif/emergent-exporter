@@ -554,7 +554,7 @@ function Reports({ user, onLogout }) {
               
               <button 
                 onClick={() => {
-                  setFilters({ search: '', license_number: '', project: '', governorate: '', contractor: '', report_type: '', status: '' });
+                  setFilters({ search: '', license_number: '', project: '', governorate: '', contractor: '', report_type: '', status: '', license_status: '' });
                   setCurrentPage(1);
                   fetchReports();
                 }}
