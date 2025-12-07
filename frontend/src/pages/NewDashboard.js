@@ -465,7 +465,7 @@ function NewDashboard({ user, onLogout }) {
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 sm:p-4 border-2 border-orange-300 shadow-md w-full lg:w-auto">
               <h3 className="text-sm sm:text-base font-bold text-orange-800 mb-3 flex items-center gap-2">
                 <span>🕐</span>
-                <span>بلاغات آخر 24 ساعة</span>
+                <span>بلاغات آخر 48 ساعة</span>
               </h3>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
@@ -586,14 +586,14 @@ function NewDashboard({ user, onLogout }) {
           </div>
         </div>
 
-        {/* أيقونات المحافظات - بلاغات آخر 24 ساعة */}
+        {/* أيقونات المحافظات - بلاغات آخر 48 ساعة */}
         {governorate24hBadges.length > 0 && (
           <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg shadow-md p-4 border border-green-200">
             <h3 className="text-base font-bold text-green-800 mb-3 flex items-center gap-2">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
               </svg>
-              <span>المحافظات - بلاغات آخر 24 ساعة</span>
+              <span>المحافظات - بلاغات آخر 48 ساعة</span>
             </h3>
             <div className="flex flex-wrap gap-2">
               {governorate24hBadges.slice(0, 15).map((badge, index) => (
@@ -803,7 +803,7 @@ function NewDashboard({ user, onLogout }) {
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                 <span className="text-red-600">🔴</span>
-                البلاغات المضافة خلال 24 ساعة لكل محافظة
+                البلاغات المضافة خلال 48 ساعة لكل محافظة
               </h3>
               <div className="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-lg">
                 📅 {new Date().toLocaleDateString('en-GB', { 
@@ -828,7 +828,7 @@ function NewDashboard({ user, onLogout }) {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
               {Object.entries(last24HoursCounts).length === 0 ? (
                 <div className="col-span-full text-center py-8 text-gray-500">
-                  لا توجد بلاغات جديدة خلال آخر 24 ساعة
+                  لا توجد بلاغات جديدة خلال آخر 48 ساعة
                 </div>
               ) : (
                 Object.entries(last24HoursCounts)
@@ -842,7 +842,7 @@ function NewDashboard({ user, onLogout }) {
                         <div className="text-3xl font-bold text-red-600">{count}</div>
                         <div className="text-xs text-gray-600">بلاغ</div>
                       </div>
-                      <div className="text-xs text-red-600 mt-1 font-medium">جديد خلال 24 ساعة</div>
+                      <div className="text-xs text-red-600 mt-1 font-medium">جديد خلال 48 ساعة</div>
                     </div>
                   ))
               )}
