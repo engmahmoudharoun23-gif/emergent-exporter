@@ -924,7 +924,6 @@ async def get_reports(
         query["status"] = status
     
     # فلترة حسب حالة الرخصة أو الحالة
-    license_status = request.query_params.get('license_status')
     if license_status == 'status_fixed':
         # تم الإصلاح فقط
         query["status"] = "تم الإصلاح"
