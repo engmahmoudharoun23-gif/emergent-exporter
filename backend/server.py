@@ -2152,14 +2152,19 @@ async def export_selected_reports_pdf(
     
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
-    # دالة لتحويل النص العربي
+    # دالة لتحويل النص العربي بدون تقطيع
     def arabic_text(text):
-        if not text or not isinstance(text, str):
-            return str(text) if text else ''
+        if not text:
+            return ''
+        if not isinstance(text, str):
+            text = str(text)
         try:
+            # تطبيق reshape و bidi للعربية
             reshaped = reshape(text)
-            return get_display(reshaped)
-        except:
+            bidi_text = get_display(reshaped)
+            return bidi_text
+        except Exception as e:
+            # في حالة الخطأ، إرجاع النص كما هو
             return text
     
     # إنشاء PDF
