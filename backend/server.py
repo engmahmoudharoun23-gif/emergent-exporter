@@ -1669,7 +1669,8 @@ async def update_report_review_status(
         raise HTTPException(status_code=404, detail="Report not found")
     
     # التحقق من الصلاحيات - فقط محمود هارون يمكنه المراجعة
-    if current_user.username != "mahmoud_haroun":
+    allowed_usernames = ["mahmoud_haroun", "Eng Mahmoud Haroun"]
+    if current_user.username not in allowed_usernames:
         raise HTTPException(status_code=403, detail="فقط المهندس محمود هارون يمكنه مراجعة البلاغات")
     
     # تحديث حالة المراجعة
