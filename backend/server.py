@@ -1412,11 +1412,11 @@ async def get_reports_last_24_hours(
     governorate: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
 ):
-    """الحصول على عدد البلاغات خلال 24 ساعة لكل محافظة أو محافظة محددة"""
+    """الحصول على عدد البلاغات خلال 48 ساعة لكل محافظة أو محافظة محددة"""
     from datetime import timedelta
     
-    # حساب الوقت قبل 24 ساعة (timestamp)
-    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
+    # حساب الوقت قبل 48 ساعة (timestamp)
+    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=48)
     
     query = {
         "is_deleted": False,
