@@ -17,11 +17,13 @@ function Reports({ user, onLogout }) {
     governorate: '', 
     contractor: '',
     report_type: '', 
-    status: ''
+    status: '',
+    license_status: ''  // فلتر جديد للرخص
   });
   const [contractors, setContractors] = useState([]);
   const [loadingImages, setLoadingImages] = useState({});  // تتبع الصور قيد التحميل
   const [reportImages, setReportImages] = useState({});     // تخزين الصور المحملة
+  const [selectedReports, setSelectedReports] = useState([]);  // البلاغات المحددة للتصدير
   
   // حالة الترقيم
   const [currentPage, setCurrentPage] = useState(1);
