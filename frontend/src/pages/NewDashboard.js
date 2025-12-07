@@ -93,7 +93,7 @@ function NewDashboard({ user, onLogout }) {
   });
   const [selectedMonth, setSelectedMonth] = useState('');
   
-  // States for 24-hour reports filter
+  // States for 48-hour reports filter
   const [selectedProject24h, setSelectedProject24h] = useState('');
   const [selectedGovernorate24h, setSelectedGovernorate24h] = useState('');
   const [reports24hCount, setReports24hCount] = useState(0);
@@ -107,12 +107,12 @@ function NewDashboard({ user, onLogout }) {
     north: { terrestrial: 0, tile: 0, asphalt: 0 },
     south: { terrestrial: 0, tile: 0, asphalt: 0 }
   });
-  const [last24HoursCounts, setLast24HoursCounts] = useState({});
+  const [last48HoursCounts, setLast48HoursCounts] = useState({});
   const [governorate24hBadges, setGovernorate24hBadges] = useState([]);
 
   useEffect(() => {
     fetchProjectsData();
-    fetchLast24HoursCounts();
+    fetchLast48HoursCounts();
     fetchGovernorate24hBadges();
   }, [selectedMonth]);
   
@@ -125,8 +125,8 @@ function NewDashboard({ user, onLogout }) {
     return () => clearInterval(interval);
   }, []);
   
-  // Fetch 24-hour reports count
-  // جلب أيقونات المحافظات مع العدد في آخر 24 ساعة
+  // Fetch 48-hour reports count
+  // جلب أيقونات المحافظات مع العدد في آخر 48 ساعة
   const fetchGovernorate24hBadges = async () => {
     try {
       // جلب المشاريع المتاحة للمستخدم
@@ -180,15 +180,15 @@ function NewDashboard({ user, onLogout }) {
     
     setLoading24h(true);
     try {
-      // استخدام endpoint مخصص لآخر 24 ساعة (بناءً على created_at timestamp)
+      // استخدام endpoint مخصص لآخر 48 ساعة (بناءً على created_at timestamp)
       const params = new URLSearchParams({
         project: selectedProject24h,
         governorate: selectedGovernorate24h
       });
       
-      console.log('📡 Making API call:', `${API}/reports/last-24-hours-list?${params.toString()}`);
+      console.log('📡 Making API call:', `${API}/reports/last-48-hours-list?${params.toString()}`);
       
-      const response = await axios.get(`${API}/reports/last-24-hours-list?${params.toString()}`);
+      const response = await axios.get(`${API}/reports/last-48-hours-list?${params.toString()}`);
       
       console.log('📦 API Response:', response.data);
       
@@ -211,7 +211,7 @@ function NewDashboard({ user, onLogout }) {
     fetch24hReportsCount();
   }, [selectedProject24h, selectedGovernorate24h]);
   
-  // Export 24-hour reports to Excel
+  // Export 48-hour reports to Excel
   const handleExport24hReports = async () => {
     if (!selectedProject24h || !selectedGovernorate24h) {
       alert('الرجاء اختيار المشروع والمحافظة أولاً');
@@ -219,7 +219,7 @@ function NewDashboard({ user, onLogout }) {
     }
     
     try {
-      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
       const params = new URLSearchParams({
         project: selectedProject24h,
         governorate: selectedGovernorate24h,
@@ -233,7 +233,7 @@ function NewDashboard({ user, onLogout }) {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `بلاغات_24ساعة_${selectedGovernorate24h}_${new Date().toLocaleDateString('en-GB')}.xlsx`);
+      link.setAttribute('download', `بلاغات_48ساعة_${selectedGovernorate24h}_${new Date().toLocaleDateString('en-GB')}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -305,12 +305,12 @@ function NewDashboard({ user, onLogout }) {
     }
   }, [selectedProject24h]);
 
-  const fetchLast24HoursCounts = async () => {
+  const fetchLast48HoursCounts = async () => {
     try {
-      const response = await axios.get(`${API}/reports/last-24-hours`);
-      setLast24HoursCounts(response.data);
+      const response = await axios.get(`${API}/reports/last-48-hours`);
+      setLast48HoursCounts(response.data);
     } catch (error) {
-      console.error('Error fetching 24 hours counts:', error);
+      console.error('Error fetching 48 hours counts:', error);
     }
   };
 
