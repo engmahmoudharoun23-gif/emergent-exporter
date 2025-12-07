@@ -217,6 +217,10 @@ function Reports({ user, onLogout }) {
   const handleReviewToggle = async (reportId, currentStatus) => {
     try {
       const token = localStorage.getItem('token');
+      
+      console.log('User attempting review:', user?.username);
+      console.log('Current user object:', user);
+      
       const response = await axios.put(
         `${API}/reports/${reportId}/review`,
         {},
@@ -237,7 +241,11 @@ function Reports({ user, onLogout }) {
       alert(response.data.message);
     } catch (error) {
       console.error('Failed to update review status:', error);
-      alert('حدث خطأ في تحديث حالة المراجعة');
+      if (error.response?.data?.detail) {
+        alert(error.response.data.detail);
+      } else {
+        alert('حدث خطأ في تحديث حالة المراجعة');
+      }
     }
   };
   
