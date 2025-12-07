@@ -596,10 +596,20 @@ function Reports({ user, onLogout }) {
               <option value="تم الإصلاح-ومتبقي الأسفلت">تم الإصلاح-ومتبقي الأسفلت</option>
             </select>
             
-            <select value={filters.license_status} onChange={(e) => handleFilterChange('license_status', e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">جميع الحالات</option>
-              <option value="issued">تم إصدار رخص</option>
-              <option value="not_issued">لم يتم إصدار رخصة</option>
+            <select 
+              value={filters.license_status} 
+              onChange={(e) => handleFilterChange('license_status', e.target.value)} 
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+            >
+              <option value="">🔍 جميع الحالات</option>
+              <optgroup label="حسب الحالة">
+                <option value="status_fixed">✅ تم الإصلاح</option>
+                <option value="status_asphalt">🛣️ تم الإصلاح - ومتبقي الأسفلت</option>
+              </optgroup>
+              <optgroup label="حسب الرخصة">
+                <option value="license_issued">📋 تم إصدار رخص</option>
+                <option value="license_not_issued">❌ لم يتم إصدار رخصة</option>
+              </optgroup>
             </select>
           </div>
           
