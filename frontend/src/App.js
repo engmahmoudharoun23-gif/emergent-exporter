@@ -8,7 +8,6 @@ import ReportForm from './pages/ReportForm';
 import Trash from './pages/Trash';
 import Users from './pages/Users';
 import Settings from './pages/Settings';
-import ProjectView from './pages/ProjectView';
 import TeamManagement from './pages/TeamManagement';
 import Contractors from './pages/Contractors';
 import Extracts from './pages/Extracts';
