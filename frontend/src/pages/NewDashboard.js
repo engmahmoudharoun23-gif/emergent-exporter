@@ -816,7 +816,7 @@ function NewDashboard({ user, onLogout }) {
             </div>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
               <p className="text-sm text-blue-800">
-                ⏰ يعرض البلاغات المضافة من تاريخ <strong>{new Date(Date.now() - 24*60*60*1000).toLocaleString('en-GB', { 
+                ⏰ يعرض البلاغات المضافة من تاريخ <strong>{new Date(Date.now() - 48*60*60*1000).toLocaleString('en-GB', { 
                   year: 'numeric', 
                   month: 'numeric', 
                   day: 'numeric',
