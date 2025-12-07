@@ -109,6 +109,10 @@ function NewDashboard({ user, onLogout }) {
   });
   const [last48HoursCounts, setLast48HoursCounts] = useState({});
   const [governorate48hBadges, setGovernorate48hBadges] = useState([]);
+  
+  // States for trash (deleted reports)
+  const [deletedReports, setDeletedReports] = useState([]);
+  const [loadingTrash, setLoadingTrash] = useState(false);
 
   useEffect(() => {
     fetchProjectsData();
