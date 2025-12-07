@@ -70,7 +70,6 @@ function Reports({ user, onLogout }) {
   const [exportCount, setExportCount] = useState(null);
   const [showImagesModal, setShowImagesModal] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
-  const [selectedReports, setSelectedReports] = useState([]);
   const [last24HoursCounts, setLast24HoursCounts] = useState({});
   const navigate = useNavigate();
 
