@@ -1285,7 +1285,7 @@ async def get_reports_stats(
     }
 
 
-@api_router.get("/reports/governorate-24h-counts")
+@api_router.get("/reports/governorate-48h-counts")
 async def get_governorate_24h_counts(
     project: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
