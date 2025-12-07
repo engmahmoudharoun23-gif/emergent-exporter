@@ -640,8 +640,9 @@ function NewDashboard({ user, onLogout }) {
           </div>
         </div>
 
-        {/* قسم سلة المحذوفات */}
-        <div className="bg-white rounded-xl shadow-lg p-6">
+        {/* أيقونات المحافظات - بلاغات آخر 48 ساعة */}
+        {governorate48hBadges.length > 0 && (
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg shadow-md p-4 border border-green-200">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-gray-900 flex items-center">
               <svg className="w-8 h-8 text-red-600 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
