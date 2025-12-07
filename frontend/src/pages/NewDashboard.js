@@ -307,7 +307,7 @@ function NewDashboard({ user, onLogout }) {
 
   const fetchLast48HoursCounts = async () => {
     try {
-      const response = await axios.get(`${API}/reports/last-48-hours`);
+      const response = await axios.get(`${API}/reports/governorate-48h-counts`);
       setLast48HoursCounts(response.data);
     } catch (error) {
       console.error('Error fetching 48 hours counts:', error);
