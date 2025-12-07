@@ -4137,6 +4137,387 @@ class WFMBackendTester:
         
         return True
 
+    def test_mahmoud_haroun_login(self):
+        """Test login as mahmoud_haroun with different passwords as requested in Arabic review"""
+        print("\n=== Testing Mahmoud Haroun Login (Arabic Review Request) ===")
+        
+        # Test different passwords as specified in the Arabic review
+        passwords_to_try = ["123456", "mahmoud123", "admin123"]
+        
+        for password in passwords_to_try:
+            try:
+                login_data = {
+                    "username": "mahmoud_haroun",
+                    "password": password
+                }
+                
+                response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    self.mahmoud_token = data.get('access_token')
+                    
+                    self.log_result(
+                        f"Mahmoud Haroun Login (password: {password})", 
+                        True, 
+                        f"Successfully logged in as mahmoud_haroun with password: {password}",
+                        {
+                            "username": data.get('user', {}).get('username'),
+                            "full_name": data.get('user', {}).get('full_name'),
+                            "role": data.get('user', {}).get('role'),
+                            "password_used": password
+                        }
+                    )
+                    return password  # Return successful password
+                else:
+                    self.log_result(
+                        f"Mahmoud Haroun Login (password: {password})", 
+                        False, 
+                        f"Login failed with password {password}: {response.status_code}",
+                        {"response": response.text}
+                    )
+                    
+            except Exception as e:
+                self.log_result(
+                    f"Mahmoud Haroun Login (password: {password})", 
+                    False, 
+                    f"Login error with password {password}: {str(e)}"
+                )
+        
+        # If all passwords failed
+        self.log_result(
+            "Mahmoud Haroun Login (All Passwords)", 
+            False, 
+            "All password attempts failed for mahmoud_haroun user",
+            {"passwords_tried": passwords_to_try}
+        )
+        return None
+
+    def test_mahmoud_haroun_auth_me(self):
+        """Test GET /api/auth/me for mahmoud_haroun as requested in Arabic review"""
+        print("\n=== Testing GET /api/auth/me for Mahmoud Haroun ===")
+        
+        if not hasattr(self, 'mahmoud_token') or not self.mahmoud_token:
+            self.log_result("Mahmoud /auth/me", False, "No mahmoud_haroun token available")
+            return
+        
+        try:
+            # Set mahmoud token temporarily
+            original_token = self.session.headers.get('Authorization')
+            self.session.headers.update({'Authorization': f'Bearer {self.mahmoud_token}'})
+            
+            response = self.session.get(f"{API_BASE}/auth/me")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify expected fields as specified in Arabic review
+                username = data.get('username')
+                full_name = data.get('full_name')
+                role = data.get('role')
+                
+                expected_username = "mahmoud_haroun"
+                expected_full_name = "المهندس محمود هارون"
+                expected_role = "user"
+                
+                username_correct = username == expected_username
+                full_name_correct = full_name == expected_full_name
+                role_correct = role == expected_role
+                
+                success = username_correct and full_name_correct and role_correct
+                
+                self.log_result(
+                    "Mahmoud /auth/me", 
+                    success, 
+                    "GET /api/auth/me returned correct data for mahmoud_haroun",
+                    {
+                        "username": username,
+                        "full_name": full_name,
+                        "role": role,
+                        "username_correct": username_correct,
+                        "full_name_correct": full_name_correct,
+                        "role_correct": role_correct,
+                        "complete_data": data
+                    }
+                )
+                
+                # Print complete data as requested
+                print(f"   📋 Complete mahmoud_haroun data:")
+                print(f"      - username: {username}")
+                print(f"      - full_name: {full_name}")
+                print(f"      - role: {role}")
+                print(f"      - id: {data.get('id')}")
+                print(f"      - governorates: {data.get('governorates')}")
+                print(f"      - projects: {data.get('projects')}")
+                
+            else:
+                self.log_result(
+                    "Mahmoud /auth/me", 
+                    False, 
+                    f"GET /api/auth/me failed: {response.status_code}",
+                    {"response": response.text}
+                )
+            
+            # Restore original token
+            if original_token:
+                self.session.headers.update({'Authorization': original_token})
+                
+        except Exception as e:
+            self.log_result(
+                "Mahmoud /auth/me", 
+                False, 
+                f"Error testing /auth/me: {str(e)}"
+            )
+
+    def test_mahmoud_haroun_get_reports(self):
+        """Test GET /api/reports with mahmoud_haroun token as requested in Arabic review"""
+        print("\n=== Testing GET /api/reports for Mahmoud Haroun ===")
+        
+        if not hasattr(self, 'mahmoud_token') or not self.mahmoud_token:
+            self.log_result("Mahmoud GET Reports", False, "No mahmoud_haroun token available")
+            return None
+        
+        try:
+            # Set mahmoud token temporarily
+            original_token = self.session.headers.get('Authorization')
+            self.session.headers.update({'Authorization': f'Bearer {self.mahmoud_token}'})
+            
+            response = self.session.get(f"{API_BASE}/reports")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Handle both list format and paginated format
+                if isinstance(data, list):
+                    reports = data
+                    total_count = len(reports)
+                elif isinstance(data, dict) and 'reports' in data:
+                    reports = data.get('reports', [])
+                    total_count = data.get('total_count', len(reports))
+                else:
+                    reports = []
+                    total_count = 0
+                
+                # Print report count as requested
+                print(f"   📊 عدد البلاغات: {total_count}")
+                
+                # Print first report with review_status as requested
+                if reports and len(reports) > 0:
+                    first_report = reports[0]
+                    print(f"   📋 أول بلاغ مع حالة المراجعة:")
+                    print(f"      - report_number: {first_report.get('report_number')}")
+                    print(f"      - review_status: {first_report.get('review_status')}")
+                    print(f"      - governorate: {first_report.get('governorate')}")
+                    print(f"      - status: {first_report.get('status')}")
+                    print(f"      - id: {first_report.get('id')}")
+                    
+                    self.first_report_id = first_report.get('id')  # Save for review test
+                
+                self.log_result(
+                    "Mahmoud GET Reports", 
+                    True, 
+                    f"Successfully retrieved {total_count} reports for mahmoud_haroun",
+                    {
+                        "reports_count": total_count,
+                        "first_report_id": reports[0].get('id') if reports else None,
+                        "first_report_review_status": reports[0].get('review_status') if reports else None
+                    }
+                )
+                
+                return reports[0].get('id') if reports else None
+                
+            else:
+                self.log_result(
+                    "Mahmoud GET Reports", 
+                    False, 
+                    f"GET /api/reports failed: {response.status_code}",
+                    {"response": response.text}
+                )
+                return None
+            
+            # Restore original token
+            if original_token:
+                self.session.headers.update({'Authorization': original_token})
+                
+        except Exception as e:
+            self.log_result(
+                "Mahmoud GET Reports", 
+                False, 
+                f"Error getting reports: {str(e)}"
+            )
+            return None
+
+    def test_mahmoud_haroun_review_report(self):
+        """Test PUT /api/reports/{id}/review with mahmoud_haroun token as requested in Arabic review"""
+        print("\n=== Testing PUT /api/reports/{id}/review for Mahmoud Haroun ===")
+        
+        if not hasattr(self, 'mahmoud_token') or not self.mahmoud_token:
+            self.log_result("Mahmoud Review Report", False, "No mahmoud_haroun token available")
+            return
+        
+        if not hasattr(self, 'first_report_id') or not self.first_report_id:
+            self.log_result("Mahmoud Review Report", False, "No report ID available for review test")
+            return
+        
+        try:
+            # Set mahmoud token temporarily
+            original_token = self.session.headers.get('Authorization')
+            self.session.headers.update({'Authorization': f'Bearer {self.mahmoud_token}'})
+            
+            report_id = self.first_report_id
+            
+            response = self.session.put(f"{API_BASE}/reports/{report_id}/review")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                message = data.get('message', '')
+                new_review_status = data.get('review_status', '')
+                
+                success = "تم تحديث حالة المراجعة بنجاح" in message
+                
+                # Print success message and new status as requested
+                print(f"   ✅ رسالة النجاح: {message}")
+                print(f"   📋 حالة المراجعة الجديدة: {new_review_status}")
+                
+                self.log_result(
+                    "Mahmoud Review Report", 
+                    success, 
+                    "Successfully updated review status with mahmoud_haroun",
+                    {
+                        "report_id": report_id,
+                        "message": message,
+                        "new_review_status": new_review_status
+                    }
+                )
+                
+            else:
+                self.log_result(
+                    "Mahmoud Review Report", 
+                    False, 
+                    f"Review update failed: {response.status_code}",
+                    {"response": response.text}
+                )
+            
+            # Restore original token
+            if original_token:
+                self.session.headers.update({'Authorization': original_token})
+                
+        except Exception as e:
+            self.log_result(
+                "Mahmoud Review Report", 
+                False, 
+                f"Error updating review status: {str(e)}"
+            )
+
+    def test_admin_review_permissions(self):
+        """Test that admin user cannot review reports (only mahmoud_haroun can) as requested in Arabic review"""
+        print("\n=== Testing Admin Review Permissions (Should Fail) ===")
+        
+        if not self.auth_token:
+            self.log_result("Admin Review Permissions", False, "No admin token available")
+            return
+        
+        if not hasattr(self, 'first_report_id') or not self.first_report_id:
+            self.log_result("Admin Review Permissions", False, "No report ID available for permissions test")
+            return
+        
+        try:
+            # First login as admin with password 123456 as specified
+            admin_login_data = {
+                "username": "admin",
+                "password": "123456"
+            }
+            
+            response = self.session.post(f"{API_BASE}/auth/login", json=admin_login_data)
+            
+            if response.status_code == 200:
+                admin_data = response.json()
+                admin_token = admin_data.get('access_token')
+                
+                # Set admin token
+                self.session.headers.update({'Authorization': f'Bearer {admin_token}'})
+                
+                # Try to update review status as admin (should fail)
+                report_id = self.first_report_id
+                
+                response = self.session.put(f"{API_BASE}/reports/{report_id}/review")
+                
+                if response.status_code == 403:
+                    error_data = response.json()
+                    error_message = error_data.get('detail', '')
+                    
+                    expected_message = "فقط المهندس محمود هارون يمكنه مراجعة البلاغات"
+                    success = expected_message in error_message
+                    
+                    self.log_result(
+                        "Admin Review Permissions", 
+                        success, 
+                        f"Admin correctly denied review access: {error_message}",
+                        {
+                            "report_id": report_id,
+                            "error_message": error_message,
+                            "expected_message": expected_message,
+                            "status_code": response.status_code
+                        }
+                    )
+                    
+                else:
+                    self.log_result(
+                        "Admin Review Permissions", 
+                        False, 
+                        f"Expected 403 error but got: {response.status_code}",
+                        {"response": response.text}
+                    )
+                    
+            else:
+                self.log_result(
+                    "Admin Review Permissions", 
+                    False, 
+                    f"Failed to login as admin: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Admin Review Permissions", 
+                False, 
+                f"Error testing admin permissions: {str(e)}"
+            )
+
+    def test_mahmoud_haroun_review_system_complete(self):
+        """Complete test of Mahmoud Haroun review system as requested in Arabic review"""
+        print("\n🎯 === COMPREHENSIVE MAHMOUD HAROUN REVIEW SYSTEM TEST (Arabic Review Request) ===")
+        
+        # Step 1: Test login with different passwords
+        successful_password = self.test_mahmoud_haroun_login()
+        
+        if successful_password:
+            # Step 2: Test GET /api/auth/me
+            self.test_mahmoud_haroun_auth_me()
+            
+            # Step 3: Test GET /api/reports
+            first_report_id = self.test_mahmoud_haroun_get_reports()
+            
+            if first_report_id:
+                # Step 4: Test PUT /api/reports/{id}/review
+                self.test_mahmoud_haroun_review_report()
+                
+                # Step 5: Test permissions with admin user
+                self.test_admin_review_permissions()
+            else:
+                self.log_result(
+                    "Mahmoud Review System", 
+                    False, 
+                    "No reports available for review testing"
+                )
+        else:
+            self.log_result(
+                "Mahmoud Review System", 
+                False, 
+                "Could not authenticate mahmoud_haroun user - user may not exist or passwords incorrect"
+            )
+
     def run_all_tests(self):
         """Run all backend tests"""
         print(f"🚀 Starting WFM Backend API Tests - Arabic Review Request")
