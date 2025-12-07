@@ -929,6 +929,18 @@ function Reports({ user, onLogout }) {
                         <span className="font-medium text-green-700">{report.created_by_name || 'غير معروف'}</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <button
+                          onClick={() => handleReviewToggle(report.id, report.review_status)}
+                          className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                            report.review_status === 'تمت المراجعة'
+                              ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                              : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
+                          }`}
+                        >
+                          {report.review_status || 'بانتظار المراجعة'}
+                        </button>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
                         {reportImages[report.id] ? (
                           // إذا تم تحميل الصور مسبقاً، عرض زر لفتحها
                           <button 
