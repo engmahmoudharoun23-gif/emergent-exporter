@@ -119,47 +119,76 @@ function Trash({ user, onLogout }) {
                   </tr>
                 ) : (
                   reports.map(report => (
-                    <tr key={report.id}>
+                    <tr key={report.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {report.report_number}
+                        <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded font-semibold">
+                          {report.report_number}
+                        </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {report.license_number}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {report.governorate}
+                        <span className="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs font-medium">
+                          {report.governorate}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-700">
+                        <div className="max-w-xs truncate">
+                          {report.project || '-'}
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                        <div className="flex items-center">
-                          <svg className="w-4 h-4 ml-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                          </svg>
-                          {report.deleted_by_name || report.deleted_by || 'غير معروف'}
+                        <div className="flex items-center gap-2">
+                          <div className="bg-red-100 p-1.5 rounded-full">
+                            <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                          </div>
+                          <span className="font-medium">{report.deleted_by_name || 'غير معروف'}</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        <div className="flex flex-col">
-                          <span className="font-medium">
-                            {report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('en-GB') : '-'}
-                          </span>
-                          <span className="text-xs text-gray-500">
-                            {report.deleted_at ? new Date(report.deleted_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''}
-                          </span>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span className="font-medium text-gray-700">
+                              {report.deleted_at ? new Date(report.deleted_at).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '-'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span className="text-xs text-gray-600">
+                              {report.deleted_at ? new Date(report.deleted_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true }) : ''}
+                            </span>
+                          </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 space-x-reverse">
-                        <button 
-                          onClick={() => handleRestore(report.id)} 
-                          className="text-green-600 hover:text-green-900 mr-2"
-                        >
-                          استرداد
-                        </button>
-                        <button 
-                          onClick={() => handlePermanentDelete(report.id)} 
-                          className="text-red-600 hover:text-red-900"
-                        >
-                          حذف نهائي
-                        </button>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div className="flex gap-2">
+                          <button 
+                            onClick={() => handleRestore(report.id)} 
+                            className="bg-green-100 hover:bg-green-200 text-green-700 px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-1"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            استرداد
+                          </button>
+                          <button 
+                            onClick={() => handlePermanentDelete(report.id)} 
+                            className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-1"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            حذف نهائي
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
