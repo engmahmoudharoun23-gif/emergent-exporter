@@ -887,9 +887,9 @@ function Reports({ user, onLogout }) {
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {loading ? (
-                  <tr><td colSpan="11" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
+                  <tr><td colSpan="12" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
                 ) : reports.length === 0 ? (
-                  <tr><td colSpan="11" className="px-6 py-4 text-center text-gray-500">لا توجد بلاغات</td></tr>
+                  <tr><td colSpan="12" className="px-6 py-4 text-center text-gray-500">لا توجد بلاغات</td></tr>
                 ) : (
                   reports.map(report => (
                     <tr key={report.id} className={selectedReports.includes(report.id) ? 'bg-blue-50' : ''}>
