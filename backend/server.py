@@ -2192,18 +2192,18 @@ async def export_selected_reports_pdf(
         
         row = [
             str(idx),
-            arabic_text(report.get('governorate', '')),
-            arabic_text(report.get('project', '')[:20]),
-            arabic_text(report.get('report_number', '')),
-            arabic_text(report.get('license_number', '')),
-            arabic_text(report.get('status', '')),
-            arabic_text(report.get('report_type', '')),
-            str(report.get('depth_meters', '')),
-            str(report.get('diameter_mm', '')),
-            arabic_text(report.get('contractor', '')),
-            str(report.get('latitude', ''))[:10],
-            str(report.get('longitude', ''))[:10],
-            arabic_text(report.get('notes', '')[:30]),
+            arabic_text(report.get('governorate') or ''),
+            arabic_text((report.get('project') or '')[:20]),
+            arabic_text(report.get('report_number') or ''),
+            arabic_text(report.get('license_number') or ''),
+            arabic_text(report.get('status') or ''),
+            arabic_text(report.get('report_type') or ''),
+            str(report.get('depth_meters') or ''),
+            str(report.get('diameter_mm') or ''),
+            arabic_text(report.get('contractor') or ''),
+            str(report.get('latitude') or '')[:10],
+            str(report.get('longitude') or '')[:10],
+            arabic_text((report.get('notes') or '')[:30]),
             date_str
         ]
         data.append(row)
