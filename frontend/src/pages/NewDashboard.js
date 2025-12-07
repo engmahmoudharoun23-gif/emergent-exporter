@@ -113,7 +113,7 @@ function NewDashboard({ user, onLogout }) {
   useEffect(() => {
     fetchProjectsData();
     fetchLast48HoursCounts();
-    fetchGovernorate24hBadges();
+    fetchGovernorate48hBadges();
   }, [selectedMonth]);
   
   // تحديث الأيقونات كل 10 ثوان
