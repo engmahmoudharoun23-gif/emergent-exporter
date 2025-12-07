@@ -150,6 +150,9 @@ class Report(BaseModel):
     permanently_deleted: bool = False
     permanently_deleted_at: Optional[datetime] = None
     permanently_deleted_by: Optional[str] = None
+    review_status: str = "بانتظار المراجعة"  # بانتظار المراجعة / تمت المراجعة
+    reviewed_by: Optional[str] = None  # من قام بالمراجعة
+    reviewed_at: Optional[datetime] = None  # تاريخ المراجعة
 
 
 class TeamMember(BaseModel):
