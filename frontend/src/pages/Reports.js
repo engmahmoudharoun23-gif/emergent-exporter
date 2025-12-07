@@ -213,6 +213,34 @@ function Reports({ user, onLogout }) {
     }
   };
   
+  // تبديل حالة المراجعة
+  const handleReviewToggle = async (reportId, currentStatus) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.put(
+        `${API}/reports/${reportId}/review`,
+        {},
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+      
+      // تحديث البلاغات في الـ state
+      setReports(reports.map(report => 
+        report.id === reportId 
+          ? { ...report, review_status: response.data.review_status }
+          : report
+      ));
+      
+      alert(response.data.message);
+    } catch (error) {
+      console.error('Failed to update review status:', error);
+      alert('حدث خطأ في تحديث حالة المراجعة');
+    }
+  };
+  
   // البحث السريع عن البلاغات حسب جميع الفلاتر
   const handleSearchExportCount = async () => {
     setLoading(true);
