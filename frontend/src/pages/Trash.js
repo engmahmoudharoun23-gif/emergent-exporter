@@ -39,6 +39,7 @@ function Trash({ user, onLogout }) {
   };
 
   const handleRestore = async (id) => {
+    if (!window.confirm('هل أنت متأكد من استعادة هذا البلاغ؟')) return;
     try {
       const token = localStorage.getItem('token');
       await axios.post(`${API}/reports-trash/${id}/restore`, {}, {
@@ -46,15 +47,16 @@ function Trash({ user, onLogout }) {
           'Authorization': `Bearer ${token}`
         }
       });
-      fetchDeletedReports();
+      alert('✅ تم استعادة البلاغ بنجاح!');
+      fetchDeletedReports(); // تحديث القائمة مباشرة
     } catch (error) {
       console.error('Failed to restore report:', error);
-      alert('حدث خطأ في استرداد البلاغ');
+      alert('❌ حدث خطأ في استرداد البلاغ');
     }
   };
 
   const handlePermanentDelete = async (id) => {
-    if (!window.confirm('هل أنت متأكد من حذف هذا البلاغ نهائياً؟ لا يمكن استرجاعه!')) return;
+    if (!window.confirm('⚠️ تحذير: هل أنت متأكد من حذف هذا البلاغ نهائياً؟ لا يمكن استرجاعه أبداً!')) return;
     try {
       const token = localStorage.getItem('token');
       await axios.delete(`${API}/reports-trash/${id}/permanent`, {
@@ -62,10 +64,11 @@ function Trash({ user, onLogout }) {
           'Authorization': `Bearer ${token}`
         }
       });
-      fetchDeletedReports();
+      alert('✅ تم حذف البلاغ نهائياً');
+      fetchDeletedReports(); // تحديث القائمة مباشرة
     } catch (error) {
       console.error('Failed to permanently delete report:', error);
-      alert('حدث خطأ في حذف البلاغ نهائياً');
+      alert('❌ حدث خطأ في حذف البلاغ نهائياً');
     }
   };
 
