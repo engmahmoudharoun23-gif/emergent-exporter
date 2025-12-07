@@ -313,56 +313,6 @@ function NewDashboard({ user, onLogout }) {
       console.error('Error fetching 48 hours counts:', error);
     }
   };
-  
-  // Fetch deleted reports
-  const fetchDeletedReports = async () => {
-    setLoadingTrash(true);
-    try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get(`${API}/reports-trash`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      setDeletedReports(response.data || []);
-    } catch (error) {
-      console.error('Error fetching deleted reports:', error);
-      setDeletedReports([]);
-    } finally {
-      setLoadingTrash(false);
-    }
-  };
-  
-  // Restore deleted report
-  const handleRestoreReport = async (reportId) => {
-    if (!window.confirm('هل تريد استرداد هذا البلاغ؟')) return;
-    try {
-      const token = localStorage.getItem('token');
-      await axios.post(`${API}/reports-trash/${reportId}/restore`, {}, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      alert('✅ تم استرداد البلاغ بنجاح');
-      fetchDeletedReports();
-    } catch (error) {
-      console.error('Error restoring report:', error);
-      alert('❌ حدث خطأ في استرداد البلاغ');
-    }
-  };
-  
-  // Permanently delete report
-  const handlePermanentDelete = async (reportId) => {
-    if (!window.confirm('⚠️ هل أنت متأكد من حذف هذا البلاغ نهائياً؟ لا يمكن استرجاعه!')) return;
-    try {
-      const token = localStorage.getItem('token');
-      await axios.delete(`${API}/reports-trash/${reportId}/permanent`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      alert('✅ تم حذف البلاغ نهائياً');
-      fetchDeletedReports();
-    } catch (error) {
-      console.error('Error deleting report:', error);
-      alert('❌ حدث خطأ في حذف البلاغ');
-    }
-  };
-
   const fetchProjectsData = async () => {
     setLoading(true);
     try {
