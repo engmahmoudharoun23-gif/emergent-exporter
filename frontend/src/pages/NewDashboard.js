@@ -798,7 +798,7 @@ function NewDashboard({ user, onLogout }) {
           (user.governorates && user.governorates.length >= 6) ||
           user.name === 'Eng Mahmoud Haroun' ||
           user.name === 'محمود هارون'
-        ) && Object.keys(last24HoursCounts).length > 0 && (
+        ) && Object.keys(last48HoursCounts).length > 0 && (
           <div className="bg-white rounded-lg shadow-md p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
@@ -826,12 +826,12 @@ function NewDashboard({ user, onLogout }) {
               </p>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-              {Object.entries(last24HoursCounts).length === 0 ? (
+              {Object.entries(last48HoursCounts).length === 0 ? (
                 <div className="col-span-full text-center py-8 text-gray-500">
                   لا توجد بلاغات جديدة خلال آخر 48 ساعة
                 </div>
               ) : (
-                Object.entries(last24HoursCounts)
+                Object.entries(last48HoursCounts)
                   .filter(([gov, count]) => count > 0)
                   .sort((a, b) => b[1] - a[1])
                   .map(([gov, count]) => (
