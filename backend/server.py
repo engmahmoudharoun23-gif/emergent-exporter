@@ -2122,15 +2122,15 @@ async def export_selected_reports_pdf(
     request: Request,
     current_user: User = Depends(get_current_user)
 ):
-    """تصدير بلاغات محددة إلى PDF"""
+    """تصدير بلاغات محددة إلى PDF بدعم كامل للعربية"""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from io import BytesIO
+    from arabic_reshaper import reshape
+    from bidi.algorithm import get_display
     
     report_ids = request.query_params.getlist('report_ids')
     
@@ -2152,36 +2152,82 @@ async def export_selected_reports_pdf(
     
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
+    # دالة لتحويل النص العربي
+    def arabic_text(text):
+        if not text or not isinstance(text, str):
+            return str(text) if text else ''
+        try:
+            reshaped = reshape(text)
+            return get_display(reshaped)
+        except:
+            return text
+    
     # إنشاء PDF
     buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=landscape(A4))
+    doc = SimpleDocTemplate(buffer, pagesize=landscape(A4), rightMargin=20, leftMargin=20, topMargin=30, bottomMargin=30)
     elements = []
     
-    # البيانات
-    data = [["#", "المحافظة", "رقم البلاغ", "رقم الرخصة", "الحالة", "نوع البلاغ", "المقاول"]]
+    # تسجيل خط عربي (استخدام DejaVu Sans الذي يدعم العربية)
+    try:
+        pdfmetrics.registerFont(TTFont('Arabic', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
+        font_name = 'Arabic'
+    except:
+        font_name = 'Helvetica'
     
+    # الرأس
+    headers = [
+        "#", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة", 
+        "الحالة", "نوع البلاغ", "العمق", "القطر", "المقاول", 
+        "خط العرض", "خط الطول", "الملاحظات", "التاريخ"
+    ]
+    
+    data = [[arabic_text(h) for h in headers]]
+    
+    # البيانات
     for idx, report in enumerate(reports, 1):
-        data.append([
+        created_at = report.get('created_at')
+        if isinstance(created_at, str):
+            created_at = datetime.fromisoformat(created_at)
+        date_str = created_at.strftime('%Y-%m-%d') if created_at else ''
+        
+        row = [
             str(idx),
-            report.get('governorate', '')[:15],
-            report.get('report_number', '')[:15],
-            report.get('license_number', '')[:15],
-            report.get('status', '')[:20],
-            report.get('report_type', ''),
-            report.get('contractor', '')[:20]
-        ])
+            arabic_text(report.get('governorate', '')),
+            arabic_text(report.get('project', '')[:20]),
+            arabic_text(report.get('report_number', '')),
+            arabic_text(report.get('license_number', '')),
+            arabic_text(report.get('status', '')),
+            arabic_text(report.get('report_type', '')),
+            str(report.get('depth_meters', '')),
+            str(report.get('diameter_mm', '')),
+            arabic_text(report.get('contractor', '')),
+            str(report.get('latitude', ''))[:10],
+            str(report.get('longitude', ''))[:10],
+            arabic_text(report.get('notes', '')[:30]),
+            date_str
+        ]
+        data.append(row)
     
     # إنشاء الجدول
-    table = Table(data)
+    table = Table(data, repeatRows=1)
     table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+        # تنسيق الرأس
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('FONTNAME', (0, 0), (-1, -1), font_name),
+        ('FONTSIZE', (0, 0), (-1, 0), 9),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+        ('TOPPADDING', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
+        ('TOPPADDING', (0, 1), (-1, -1), 6),
+        # تنسيق البيانات
+        ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f0f0f0')]),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ('BOX', (0, 0), (-1, -1), 1, colors.black),
     ]))
     
     elements.append(table)
