@@ -1734,22 +1734,34 @@ async def delete_report_image(
 
 @api_router.delete("/reports/{report_id}")
 async def delete_report(report_id: str, current_user: User = Depends(get_current_user)):
+    """حذف بلاغ (نقله إلى سلة المحذوفات)"""
     query = {"id": report_id, "is_deleted": False}
     
-    # فلترة حسب صلاحيات المشاريع والمحافظات
-    if current_user.role != "admin" or len(current_user.projects) > 0:
-        if len(current_user.projects) > 0:
-            query["project"] = {"$in": current_user.projects}
+    # فلترة حسب صلاحيات المستخدم
+    if current_user.role != "admin":
+        # بناء شروط الصلاحيات
+        permission_conditions = []
+        
+        if current_user.projects and len(current_user.projects) > 0:
+            permission_conditions.append({"project": {"$in": current_user.projects}})
+        
+        if current_user.governorates and len(current_user.governorates) > 0:
+            permission_conditions.append({"governorate": {"$in": current_user.governorates}})
+        
+        # إذا كان هناك شروط صلاحيات، أضفها للـ query
+        if permission_conditions:
+            if len(permission_conditions) == 1:
+                query.update(permission_conditions[0])
+            else:
+                query["$or"] = permission_conditions
     
-    if current_user.role != "admin" or len(current_user.governorates) > 0:
-        if len(current_user.governorates) > 0:
-            query["governorate"] = {"$in": current_user.governorates}
-    
+    # البحث عن البلاغ
     report_doc = await db.reports.find_one(query, {"_id": 0})
     if not report_doc:
-        raise HTTPException(status_code=404, detail="Report not found")
+        raise HTTPException(status_code=404, detail="Report not found or you don't have permission to delete it")
     
-    await db.reports.update_one(
+    # تحديث البلاغ إلى محذوف
+    result = await db.reports.update_one(
         {"id": report_id},
         {"$set": {
             "is_deleted": True,
@@ -1758,7 +1770,10 @@ async def delete_report(report_id: str, current_user: User = Depends(get_current
         }}
     )
     
-    return {"message": "تم حذف البلاغ بنجاح"}
+    if result.modified_count == 0:
+        raise HTTPException(status_code=500, detail="Failed to delete report")
+    
+    return {"message": "تم نقل البلاغ إلى سلة المحذوفات بنجاح"}
 
 
 # ============= TRASH =============
