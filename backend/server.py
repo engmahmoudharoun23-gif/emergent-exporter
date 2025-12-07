@@ -1657,6 +1657,38 @@ async def update_report(
     return ReportResponse(**updated_report)
 
 
+@api_router.put("/reports/{report_id}/review")
+async def update_report_review_status(
+    report_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """تحديث حالة مراجعة البلاغ من 'بانتظار المراجعة' إلى 'تمت المراجعة'"""
+    
+    report = await db.reports.find_one({"id": report_id, "is_deleted": False}, {"_id": 0})
+    if not report:
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    # التحقق من الصلاحيات
+    if current_user.role not in ["admin", "user"]:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # تحديث حالة المراجعة
+    new_status = "تمت المراجعة" if report.get("review_status") == "بانتظار المراجعة" else "بانتظار المراجعة"
+    
+    await db.reports.update_one(
+        {"id": report_id},
+        {
+            "$set": {
+                "review_status": new_status,
+                "reviewed_by": current_user.id if new_status == "تمت المراجعة" else None,
+                "reviewed_at": datetime.now(timezone.utc).isoformat() if new_status == "تمت المراجعة" else None
+            }
+        }
+    )
+    
+    return {"message": "تم تحديث حالة المراجعة بنجاح", "review_status": new_status}
+
+
 @api_router.delete("/reports/{report_id}/images/{image_index}")
 async def delete_report_image(
     report_id: str, 
