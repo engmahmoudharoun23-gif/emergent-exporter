@@ -298,6 +298,17 @@ function Layout({ children, user, onLogout }) {
             </Link>
             
             <Link
+              to="/trash"
+              onClick={() => setSidebarOpen(false)}
+              className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/trash') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+            >
+              <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              سلة المحذوفات
+            </Link>
+            
+            <Link
               to="/settings"
               onClick={() => setSidebarOpen(false)}
               className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/settings') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
