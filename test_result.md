@@ -315,9 +315,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Arabic Review Request Testing - ALL COMPLETED SUCCESSFULLY"
-  stuck_tasks: 
-    - "Eng Mahmoud Haroun user authentication - user may not exist or have different credentials"
+    - "Mahmoud Haroun Review System Testing - COMPLETED SUCCESSFULLY"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
