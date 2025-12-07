@@ -97,11 +97,12 @@ function Login({ onLogin }) {
           <div className="relative z-10 h-full flex flex-col justify-center">
             {/* Handshake Icon at Top */}
             <div className="absolute top-6 left-1/2 transform -translate-x-1/2">
-              <div className="bg-white/20 backdrop-blur-sm rounded-full p-4">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+              <div className="bg-white/20 backdrop-blur-sm rounded-full p-4 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-14 w-14 text-white" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11.5 21.5v-3.5h-2c-1.4 0-2.5-1.1-2.5-2.5v-2.5c0-.8.7-1.5 1.5-1.5h.5l-3-3c-.6-.6-.6-1.5 0-2.1l2.5-2.5c.6-.6 1.5-.6 2.1 0l3 3h.4v-.5c0-.8.7-1.5 1.5-1.5h2.5c1.4 0 2.5 1.1 2.5 2.5v2h3.5m-5 10v-3.5h2c1.4 0 2.5-1.1 2.5-2.5v-2.5c0-.8-.7-1.5-1.5-1.5h-.5l3-3c.6-.6.6-1.5 0-2.1l-2.5-2.5c-.6-.6-1.5-.6-2.1 0l-3 3h-.4v-.5c0-.8-.7-1.5-1.5-1.5h-2.5c-1.4 0-2.5 1.1-2.5 2.5v2h-3.5" />
                 </svg>
               </div>
+              <p className="text-center mt-2 text-sm font-semibold">أهلاً وسهلاً</p>
             </div>
 
             <div className="space-y-4 mt-12">
