@@ -1406,7 +1406,7 @@ async def get_reports_last_24_hours_list(
     return {"reports": reports}
 
 
-@api_router.get("/reports/last-24-hours")
+@api_router.get("/reports/last-48-hours")
 async def get_reports_last_24_hours(
     project: Optional[str] = Query(None),
     governorate: Optional[str] = Query(None),
