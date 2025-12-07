@@ -3211,13 +3211,13 @@ async def startup_db():
             ("license_number", 1)
         ], name="idx_reports_search_license")
         
-        # For 24-hour reports query
+        # For 48-hour reports query
         await create_index_safe(db.reports, [
             ("is_deleted", 1),
             ("created_at", -1),
             ("governorate", 1),
             ("project", 1)
-        ], name="idx_reports_24h")
+        ], name="idx_reports_48h")
         
         # For deleted reports (trash)
         await create_index_safe(db.reports, [
