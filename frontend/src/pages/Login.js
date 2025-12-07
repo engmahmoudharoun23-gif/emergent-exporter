@@ -95,21 +95,30 @@ function Login({ onLogin }) {
         {/* Left Side - Branding */}
         <div className="hidden md:block md:w-1/2 bg-gradient-to-br from-blue-600 to-blue-800 p-10 text-white relative overflow-hidden">
           <div className="relative z-10 h-full flex flex-col justify-center">
-            <div className="space-y-8">
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6">
-                <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-24 w-auto mx-auto mb-4" />
-                <h3 className="text-xl font-bold text-center">شركة المياة الوطنية</h3>
+            {/* Handshake Icon at Top */}
+            <div className="absolute top-6 left-1/2 transform -translate-x-1/2">
+              <div className="bg-white/20 backdrop-blur-sm rounded-full p-4">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="space-y-4 mt-12">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5">
+                <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-20 w-auto mx-auto mb-3" />
+                <h3 className="text-lg font-bold text-center">شركة المياة الوطنية</h3>
               </div>
               
-              <div className="text-center">
-                <div className="w-16 h-1 bg-white/50 mx-auto mb-4"></div>
-                <p className="text-lg font-semibold">بالتعاون مع</p>
-                <div className="w-16 h-1 bg-white/50 mx-auto mt-4"></div>
+              <div className="text-center py-2">
+                <div className="w-12 h-0.5 bg-white/50 mx-auto mb-2"></div>
+                <p className="text-base font-semibold">بالتعاون مع</p>
+                <div className="w-12 h-0.5 bg-white/50 mx-auto mt-2"></div>
               </div>
               
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6">
-                <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-24 w-auto mx-auto mb-4" />
-                <h3 className="text-xl font-bold text-center">بيت الخبرة للإستشارات الهندسية</h3>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5">
+                <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-20 w-auto mx-auto mb-3" />
+                <h3 className="text-lg font-bold text-center">بيت الخبرة للإستشارات الهندسية</h3>
               </div>
             </div>
           </div>
