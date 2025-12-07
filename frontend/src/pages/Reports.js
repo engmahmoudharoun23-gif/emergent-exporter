@@ -919,6 +919,7 @@ function Reports({ user, onLogout }) {
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">نوع البلاغ</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">أضيف بواسطة</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">حالة المراجعة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الملاحظات</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الصور</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th>
                 </tr>
