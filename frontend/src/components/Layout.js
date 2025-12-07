@@ -133,26 +133,6 @@ function Layout({ children, user, onLogout }) {
             </div>
           </div>
         </div>
-
-        {/* Logos - Responsive, hidden on mobile */}
-        <div className="hidden md:block absolute top-2 lg:top-4 left-0 right-0 pointer-events-none">
-          <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
-            <div className="opacity-30 hover:opacity-100 transition-opacity">
-              <img 
-                src="/bayt-alkhibra-logo.png" 
-                alt="بيت الخبرة" 
-                className="h-12 lg:h-16 xl:h-20 w-auto object-contain"
-              />
-            </div>
-            <div className="opacity-30 hover:opacity-100 transition-opacity">
-              <img 
-                src="/nwc-logo.png" 
-                alt="شركة المياة الوطنية" 
-                className="h-12 lg:h-16 xl:h-20 w-auto object-contain"
-              />
-            </div>
-          </div>
-        </div>
       </header>
 
       <div className="flex relative">
