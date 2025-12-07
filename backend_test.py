@@ -4528,7 +4528,13 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
-            # GOVERNORATE PERMISSIONS TESTS (Current Focus - Arabic Review Request)
+            # MAHMOUD HAROUN REVIEW SYSTEM TESTS (Current Focus - Arabic Review Request)
+            print("\n" + "="*60)
+            print("🎯 TESTING MAHMOUD HAROUN REVIEW SYSTEM (Arabic Review Request)")
+            print("="*60)
+            self.test_mahmoud_haroun_review_system_complete()
+            
+            # GOVERNORATE PERMISSIONS TESTS (Previous Focus - Arabic Review Request)
             print("\n" + "="*60)
             print("🏛️ TESTING GOVERNORATE PERMISSIONS (Arabic Review Request)")
             print("="*60)
