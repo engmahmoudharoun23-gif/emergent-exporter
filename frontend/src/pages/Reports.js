@@ -837,15 +837,6 @@ function Reports({ user, onLogout }) {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.report_type}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
-                        {report.wfm_closed ? (
-                          <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
-                            نعم
-                          </span>
-                        ) : (
-                          <span className="text-gray-400 text-xs">-</span>
-                        )}
-                      </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                         <span className="font-medium text-green-700">{report.created_by_name || 'غير معروف'}</span>
                       </td>
