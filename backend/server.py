@@ -873,6 +873,7 @@ async def get_reports(
     contractor: Optional[str] = Query(None),
     report_type: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
+    license_status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None),
     date_to: Optional[str] = Query(None),
     page: Optional[int] = Query(1, ge=1),
