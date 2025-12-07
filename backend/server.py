@@ -1766,43 +1766,56 @@ async def delete_report(report_id: str, current_user: User = Depends(get_current
 @api_router.get("/reports-trash", response_model=List[ReportResponse])
 async def get_deleted_reports(current_user: User = Depends(get_current_user)):
     """
-    صلاحيات عرض البلاغات المحذوفة:
+    صلاحيات عرض البلاغات المحذوفة (محدثة):
     1. المستوى الأول (Admin): يرى جميع البلاغات المحذوفة
-    2. المستوى الثاني: يرى جميع البلاغات المحذوفة (بدون قيود)
-    3. المستوى الثالث والرابع: يرى البلاغات المحذوفة في محافظاتهم + البلاغات التي حذفها
-    4. أي مستخدم: يرى البلاغات التي حذفها بنفسه
+    2. المستوى الثاني: يرى جميع البلاغات المحذوفة
+    3. المستوى الثالث الذي لديه جميع المحافظات: يرى جميع البلاغات المحذوفة
+    4. المستوى الثالث العادي: يرى البلاغات في محافظاته + البلاغات التي حذفها
+    5. أي مستخدم: يرى البلاغات التي حذفها بنفسه
     """
     query = {"is_deleted": True}
     
-    # Admin (المستوى 1) - يرى كل شيء
+    # المستوى 1 (Admin) - يرى كل البلاغات المحذوفة
     if current_user.role == "admin":
         pass  # لا توجد قيود
     
-    # المستوى 2 - يرى كل شيء (بدون قيود على المشاريع أو المحافظات)
+    # المستوى 2 - يرى كل البلاغات المحذوفة
+    # التعريف: المستخدم الذي يمكنه إنشاء مستخدمين فرعيين وليس لديه محافظات محددة
     elif current_user.can_create_subusers and (not current_user.governorates or len(current_user.governorates) == 0):
-        pass  # لا توجد قيود - المستوى 2 يرى كل البلاغات المحذوفة
+        pass  # لا توجد قيود
     
     # المستوى 3 والمستويات الأخرى
     else:
-        or_conditions = []
+        # الحصول على جميع المحافظات المتاحة في النظام
+        all_governorates_cursor = db.reports.distinct("governorate")
+        all_governorates = await all_governorates_cursor
         
-        # 1. البلاغات التي حذفها المستخدم نفسه
-        or_conditions.append({"deleted_by": current_user.id})
-        
-        # 2. البلاغات في محافظات المستخدم
+        # التحقق: هل المستخدم لديه جميع المحافظات؟
+        user_has_all_governorates = False
         if current_user.governorates and len(current_user.governorates) > 0:
-            or_conditions.append({"governorate": {"$in": current_user.governorates}})
+            if set(current_user.governorates) == set(all_governorates):
+                user_has_all_governorates = True
         
-        # 3. البلاغات في مشاريع المستخدم (إذا كانت محددة)
-        if current_user.projects and len(current_user.projects) > 0:
-            or_conditions.append({"project": {"$in": current_user.projects}})
-        
-        # تطبيق الشروط
-        if or_conditions:
-            query["$or"] = or_conditions
+        # إذا كان لديه جميع المحافظات، يرى كل البلاغات المحذوفة
+        if user_has_all_governorates:
+            pass  # لا توجد قيود
         else:
-            # إذا لم يكن هناك شروط، فقط البلاغات التي حذفها
-            query["deleted_by"] = current_user.id
+            # بناء شروط OR
+            or_conditions = []
+            
+            # 1. البلاغات التي حذفها المستخدم نفسه (دائماً)
+            or_conditions.append({"deleted_by": current_user.id})
+            
+            # 2. البلاغات في محافظات المستخدم
+            if current_user.governorates and len(current_user.governorates) > 0:
+                or_conditions.append({"governorate": {"$in": current_user.governorates}})
+            
+            # تطبيق الشروط
+            if or_conditions:
+                query["$or"] = or_conditions
+            else:
+                # إذا لم يكن هناك شروط، فقط البلاغات التي حذفها
+                query["deleted_by"] = current_user.id
     
     reports = await db.reports.find(query, {"_id": 0}).sort("deleted_at", -1).to_list(1000)
     
