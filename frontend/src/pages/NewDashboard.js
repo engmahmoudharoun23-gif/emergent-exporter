@@ -1032,9 +1032,7 @@ function NewDashboard({ user, onLogout }) {
             />
           )}
         </div>
-
-        {/* قسم سلة المحذوفات */}
-        <div className="mt-8 bg-white rounded-xl shadow-lg p-6">
+      </div>
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-gray-900 flex items-center">
               <svg className="w-8 h-8 text-red-600 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
