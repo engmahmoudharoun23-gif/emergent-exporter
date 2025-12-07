@@ -1774,13 +1774,27 @@ async def get_deleted_reports(current_user: User = Depends(get_current_user)):
     # 4. المستوى 3 العادي - يرى البلاغات المحذوفة في محافظاته فقط
     
     if current_user.role != "admin":
-        # تصفية حسب صلاحيات المشاريع
-        if current_user.projects and len(current_user.projects) > 0:
-            query["project"] = {"$in": current_user.projects}
+        # السماح برؤية:
+        # 1. البلاغات في مشاريع المستخدم
+        # 2. البلاغات في محافظات المستخدم
+        # 3. البلاغات التي حذفها المستخدم نفسه
         
-        # تصفية حسب صلاحيات المحافظات
+        or_conditions = []
+        
+        # البلاغات التي حذفها المستخدم نفسه
+        or_conditions.append({"deleted_by": current_user.id})
+        
+        # البلاغات في المشاريع
+        if current_user.projects and len(current_user.projects) > 0:
+            or_conditions.append({"project": {"$in": current_user.projects}})
+        
+        # البلاغات في المحافظات
         if current_user.governorates and len(current_user.governorates) > 0:
-            query["governorate"] = {"$in": current_user.governorates}
+            or_conditions.append({"governorate": {"$in": current_user.governorates}})
+        
+        # إضافة شرط OR إذا كان هناك شروط
+        if or_conditions:
+            query["$or"] = or_conditions
     
     reports = await db.reports.find(query, {"_id": 0}).sort("deleted_at", -1).to_list(1000)
     
