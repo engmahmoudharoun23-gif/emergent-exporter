@@ -2298,6 +2298,20 @@ async def export_reports_excel(
     if status:
         query["status"] = status
     
+    # فلترة حسب حالة الرخصة أو الحالة
+    if license_status == 'status_fixed':
+        query["status"] = "تم الإصلاح"
+    elif license_status == 'status_asphalt':
+        query["status"] = "تم الإصلاح-ومتبقي الأسفلت"
+    elif license_status == 'license_issued':
+        query["license_number"] = {"$ne": "لم يتم إصدار رخصة", "$nin": [None, ""]}
+    elif license_status == 'license_not_issued':
+        query["$or"] = [
+            {"license_number": "لم يتم إصدار رخصة"},
+            {"license_number": None},
+            {"license_number": ""}
+        ]
+    
     if date_from or date_to:
         date_query = {}
         if date_from:
