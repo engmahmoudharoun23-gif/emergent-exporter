@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://project-pulse-183.preview.emergentagent.com/
+**الموقع المنشور:** https://projmanager-5.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
