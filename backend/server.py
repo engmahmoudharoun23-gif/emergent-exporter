@@ -1720,28 +1720,20 @@ async def delete_report(report_id: str, current_user: User = Depends(get_current
 async def get_deleted_reports(current_user: User = Depends(get_current_user)):
     query = {"is_deleted": True}
     
-    # التصفية الهرمية حسب الصلاحيات - نفس منطق get_reports
+    # منطق جديد لعرض البلاغات المحذوفة:
+    # 1. Admin (المستوى 1) - يرى جميع البلاغات المحذوفة
+    # 2. المستوى 2 - يرى جميع البلاغات المحذوفة في مشاريعه
+    # 3. المستوى 3 الخاص (محمود هارون) - يرى جميع البلاغات المحذوفة في محافظاته
+    # 4. المستوى 3 العادي - يرى البلاغات المحذوفة في محافظاته فقط
+    
     if current_user.role != "admin":
         # تصفية حسب صلاحيات المشاريع
-        if current_user.projects:
+        if current_user.projects and len(current_user.projects) > 0:
             query["project"] = {"$in": current_user.projects}
         
         # تصفية حسب صلاحيات المحافظات
-        if current_user.governorates:
+        if current_user.governorates and len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
-            
-            # حساب إجمالي عدد المحافظات في مشاريع المستخدم
-            total_govs = get_total_governorates_count_for_projects(current_user.projects)
-            
-            # إذا كان لديه محافظات محدودة (أقل من 85% من إجمالي المحافظات في مشاريعه)
-            if len(current_user.governorates) < (total_govs * 0.85):
-                # مستوى 3 - جلب البلاغات التي أنشأها هو أو المستخدمين التابعين له
-                allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
-                query["created_by"] = {"$in": allowed_user_ids}
-        else:
-            # مستوى 2 - له محافظات لكن ليست محددة
-            allowed_user_ids = await get_all_subordinate_user_ids(current_user.id, include_self=True)
-            query["created_by"] = {"$in": allowed_user_ids}
     
     reports = await db.reports.find(query, {"_id": 0}).sort("deleted_at", -1).to_list(1000)
     
