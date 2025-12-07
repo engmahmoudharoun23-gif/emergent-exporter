@@ -1855,6 +1855,19 @@ async def get_deleted_reports(current_user: User = Depends(get_current_user)):
             report['longitude'] = None
         if 'asphalt_license_issued' not in report:
             report['asphalt_license_issued'] = False
+        # Ensure report_date exists
+        if 'report_date' not in report or not report['report_date']:
+            report['report_date'] = datetime.now(timezone.utc)
+        # Ensure license_number exists
+        if 'license_number' not in report:
+            report['license_number'] = ''
+        # Ensure other required fields
+        if 'status' not in report:
+            report['status'] = 'معلقة'
+        if 'governorate' not in report:
+            report['governorate'] = ''
+        if 'report_type' not in report:
+            report['report_type'] = 'بلاغ عام'
     
     return [ReportResponse(**report) for report in reports]
 
