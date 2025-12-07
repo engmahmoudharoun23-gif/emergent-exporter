@@ -601,42 +601,6 @@ function NewDashboard({ user, onLogout }) {
               })}</strong> حتى الآن
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                          day: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        }) : '-'}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => handleRestoreReport(report.id)}
-                            className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors"
-                            title="استرداد البلاغ"
-                          >
-                            استرداد
-                          </button>
-                          <button
-                            onClick={() => handlePermanentDelete(report.id)}
-                            className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors"
-                            title="حذف نهائي"
-                          >
-                            حذف نهائي
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-            <h3 className="text-base font-bold text-green-800 mb-3 flex items-center gap-2">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-              </svg>
-              <span>المحافظات - بلاغات آخر 48 ساعة</span>
-            </h3>
-            <div className="flex flex-wrap gap-2">
               {governorate48hBadges.slice(0, 15).map((badge, index) => (
                 <div 
                   key={`${badge.governorate}-${index}`}
