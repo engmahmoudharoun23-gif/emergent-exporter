@@ -15,10 +15,24 @@ function Trash({ user, onLogout }) {
 
   const fetchDeletedReports = async () => {
     try {
-      const response = await axios.get(`${API}/reports-trash`);
+      const token = localStorage.getItem('token');
+      if (!token) {
+        console.error('No authentication token found');
+        setLoading(false);
+        return;
+      }
+      
+      const response = await axios.get(`${API}/reports-trash`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       setReports(response.data);
     } catch (error) {
       console.error('Failed to fetch deleted reports:', error);
+      if (error.response?.status === 401) {
+        alert('انتهت صلاحية الجلسة. الرجاء تسجيل الدخول مرة أخرى');
+      }
     } finally {
       setLoading(false);
     }
