@@ -184,6 +184,8 @@ function ReportForm({ user, onLogout }) {
           maxBodyLength: Infinity
         });
         alert('✅ تم إضافة البلاغ بنجاح!');
+        // رسالة إضافية للمراجعة
+        alert('📋 يتم مراجعة البلاغ من قبل المهندس محمود هارون - محلل البيانات');
         navigate('/reports');
       }
     } catch (error) {
