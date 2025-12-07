@@ -64,6 +64,7 @@ function Reports({ user, onLogout }) {
     contractor: '',
     report_type: '',
     status: '',
+    license_status: '',
     date_from: '',
     date_to: ''
   });
