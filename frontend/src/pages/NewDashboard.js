@@ -720,6 +720,7 @@ function NewDashboard({ user, onLogout }) {
               </p>
             </div>
           </div>
+        </div>
         )}
 
         {/* Header with Month Filter */}
