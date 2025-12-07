@@ -2119,11 +2119,15 @@ async def export_selected_reports_excel(
 
 @api_router.get("/reports/export-selected/pdf")
 async def export_selected_reports_pdf(
-    report_ids: list[str] = Query(...),
+    request: Request,
     current_user: User = Depends(get_current_user)
 ):
     """تصدير بلاغات محددة إلى PDF"""
-    # نفس المنطق ولكن لـ PDF - يمكن إضافته لاحقاً
+    report_ids = request.query_params.getlist('report_ids')
+    
+    if not report_ids:
+        raise HTTPException(status_code=400, detail="No report IDs provided")
+    
     raise HTTPException(status_code=501, detail="PDF export for selected reports not implemented yet")
 
 
