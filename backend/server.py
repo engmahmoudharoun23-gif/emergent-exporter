@@ -252,6 +252,9 @@ class ReportResponse(BaseModel):
     deleted_at: Optional[datetime] = None
     deleted_by: Optional[str] = None
     deleted_by_name: Optional[str] = None
+    review_status: str = "بانتظار المراجعة"  # بانتظار المراجعة / تمت المراجعة
+    reviewed_by: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
 
 
 class Extract(BaseModel):
