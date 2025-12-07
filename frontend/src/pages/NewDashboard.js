@@ -223,7 +223,7 @@ function NewDashboard({ user, onLogout }) {
       const params = new URLSearchParams({
         project: selectedProject24h,
         governorate: selectedGovernorate24h,
-        date_from: twentyFourHoursAgo
+        date_from: fortyEightHoursAgo
       });
       
       const response = await axios.get(`${API}/reports/export/excel?${params.toString()}`, {
