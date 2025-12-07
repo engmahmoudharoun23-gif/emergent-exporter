@@ -1298,7 +1298,7 @@ async def get_governorate_24h_counts(
     
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": twenty_four_hours_ago.isoformat()}
+        "created_at": {"$gte": forty_eight_hours_ago.isoformat()}
     }
     
     # إضافة فلتر المشروع
@@ -1357,11 +1357,11 @@ async def get_reports_last_24_hours_list(
     from datetime import timedelta
     
     # حساب الوقت قبل 24 ساعة بالضبط (timestamp)
-    twenty_four_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
+    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
     
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": twenty_four_hours_ago.isoformat()}
+        "created_at": {"$gte": forty_eight_hours_ago.isoformat()}
     }
     
     # إضافة فلاتر المشروع والمحافظة
@@ -1416,11 +1416,11 @@ async def get_reports_last_24_hours(
     from datetime import timedelta
     
     # حساب الوقت قبل 24 ساعة (timestamp)
-    twenty_four_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
+    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=24)
     
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": twenty_four_hours_ago.isoformat()}
+        "created_at": {"$gte": forty_eight_hours_ago.isoformat()}
     }
     
     # إضافة فلاتر المشروع والمحافظة إذا تم تحديدها
