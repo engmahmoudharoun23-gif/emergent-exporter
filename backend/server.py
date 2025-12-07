@@ -1765,36 +1765,44 @@ async def delete_report(report_id: str, current_user: User = Depends(get_current
 
 @api_router.get("/reports-trash", response_model=List[ReportResponse])
 async def get_deleted_reports(current_user: User = Depends(get_current_user)):
+    """
+    صلاحيات عرض البلاغات المحذوفة:
+    1. المستوى الأول (Admin): يرى جميع البلاغات المحذوفة
+    2. المستوى الثاني: يرى جميع البلاغات المحذوفة (بدون قيود)
+    3. المستوى الثالث والرابع: يرى البلاغات المحذوفة في محافظاتهم + البلاغات التي حذفها
+    4. أي مستخدم: يرى البلاغات التي حذفها بنفسه
+    """
     query = {"is_deleted": True}
     
-    # منطق جديد لعرض البلاغات المحذوفة:
-    # 1. Admin (المستوى 1) - يرى جميع البلاغات المحذوفة
-    # 2. المستوى 2 - يرى جميع البلاغات المحذوفة في مشاريعه
-    # 3. المستوى 3 الخاص (محمود هارون) - يرى جميع البلاغات المحذوفة في محافظاته
-    # 4. المستوى 3 العادي - يرى البلاغات المحذوفة في محافظاته فقط
+    # Admin (المستوى 1) - يرى كل شيء
+    if current_user.role == "admin":
+        pass  # لا توجد قيود
     
-    if current_user.role != "admin":
-        # السماح برؤية:
-        # 1. البلاغات في مشاريع المستخدم
-        # 2. البلاغات في محافظات المستخدم
-        # 3. البلاغات التي حذفها المستخدم نفسه
-        
+    # المستوى 2 - يرى كل شيء (بدون قيود على المشاريع أو المحافظات)
+    elif current_user.can_create_subusers and (not current_user.governorates or len(current_user.governorates) == 0):
+        pass  # لا توجد قيود - المستوى 2 يرى كل البلاغات المحذوفة
+    
+    # المستوى 3 والمستويات الأخرى
+    else:
         or_conditions = []
         
-        # البلاغات التي حذفها المستخدم نفسه
+        # 1. البلاغات التي حذفها المستخدم نفسه
         or_conditions.append({"deleted_by": current_user.id})
         
-        # البلاغات في المشاريع
-        if current_user.projects and len(current_user.projects) > 0:
-            or_conditions.append({"project": {"$in": current_user.projects}})
-        
-        # البلاغات في المحافظات
+        # 2. البلاغات في محافظات المستخدم
         if current_user.governorates and len(current_user.governorates) > 0:
             or_conditions.append({"governorate": {"$in": current_user.governorates}})
         
-        # إضافة شرط OR إذا كان هناك شروط
+        # 3. البلاغات في مشاريع المستخدم (إذا كانت محددة)
+        if current_user.projects and len(current_user.projects) > 0:
+            or_conditions.append({"project": {"$in": current_user.projects}})
+        
+        # تطبيق الشروط
         if or_conditions:
             query["$or"] = or_conditions
+        else:
+            # إذا لم يكن هناك شروط، فقط البلاغات التي حذفها
+            query["deleted_by"] = current_user.id
     
     reports = await db.reports.find(query, {"_id": 0}).sort("deleted_at", -1).to_list(1000)
     
