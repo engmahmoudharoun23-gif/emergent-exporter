@@ -108,7 +108,7 @@ function NewDashboard({ user, onLogout }) {
     south: { terrestrial: 0, tile: 0, asphalt: 0 }
   });
   const [last48HoursCounts, setLast48HoursCounts] = useState({});
-  const [governorate24hBadges, setGovernorate24hBadges] = useState([]);
+  const [governorate48hBadges, setGovernorate48hBadges] = useState([]);
 
   useEffect(() => {
     fetchProjectsData();
@@ -119,7 +119,7 @@ function NewDashboard({ user, onLogout }) {
   // تحديث الأيقونات كل 10 ثوان
   useEffect(() => {
     const interval = setInterval(() => {
-      fetchGovernorate24hBadges();
+      fetchGovernorate48hBadges();
     }, 10000); // كل 10 ثوان
     
     return () => clearInterval(interval);
@@ -127,7 +127,7 @@ function NewDashboard({ user, onLogout }) {
   
   // Fetch 48-hour reports count
   // جلب أيقونات المحافظات مع العدد في آخر 48 ساعة
-  const fetchGovernorate24hBadges = async () => {
+  const fetchGovernorate48hBadges = async () => {
     try {
       // جلب المشاريع المتاحة للمستخدم
       const defaultProjects = [
@@ -159,9 +159,9 @@ function NewDashboard({ user, onLogout }) {
       // ترتيب حسب العدد تنازلياً
       allBadges.sort((a, b) => b.count - a.count);
       
-      setGovernorate24hBadges(allBadges);
+      setGovernorate48hBadges(allBadges);
     } catch (error) {
-      console.error('Failed to fetch governorate 24h badges:', error);
+      console.error('Failed to fetch governorate 48h badges:', error);
     }
   };
 
