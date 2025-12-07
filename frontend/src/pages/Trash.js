@@ -72,18 +72,36 @@ function Trash({ user, onLogout }) {
   return (
     <Layout user={user} onLogout={onLogout}>
       <div className="space-y-6">
-        <h2 className="text-3xl font-bold text-gray-900">سلة المحذوفات</h2>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-red-100 p-3 rounded-lg">
+              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900">سلة المحذوفات</h2>
+              <p className="text-sm text-gray-500 mt-1">جميع البلاغات المحذوفة حسب صلاحياتك</p>
+            </div>
+          </div>
+          <div className="bg-blue-50 px-4 py-2 rounded-lg">
+            <span className="text-sm text-gray-600">إجمالي البلاغات المحذوفة: </span>
+            <span className="text-lg font-bold text-blue-600">{reports.length}</span>
+          </div>
+        </div>
+        
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+              <thead className="bg-gradient-to-r from-red-50 to-orange-50">
                 <tr>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم البلاغ</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم الرخصة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تم الحذف بواسطة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ ووقت الحذف</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">رقم البلاغ</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">رقم الرخصة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">المحافظة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">المشروع</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">تم الحذف بواسطة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">تاريخ ووقت الحذف</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">إجراءات</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
