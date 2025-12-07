@@ -249,6 +249,9 @@ class ReportResponse(BaseModel):
     updated_at: datetime
     closed_at: Optional[datetime]
     is_deleted: bool
+    deleted_at: Optional[datetime] = None
+    deleted_by: Optional[str] = None
+    deleted_by_name: Optional[str] = None
 
 
 class Extract(BaseModel):
