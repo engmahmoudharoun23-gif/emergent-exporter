@@ -30,26 +30,47 @@ function Layout({ children, user, onLogout }) {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header - Fully Responsive */}
-      <header className="bg-blue-600 shadow-md">
+      <header className="bg-gradient-to-r from-blue-600 to-blue-700 shadow-lg">
         <div className="mx-auto px-2 sm:px-4 lg:px-8">
           <div className="flex justify-between items-center py-2 sm:py-3 lg:py-4">
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden text-white p-2 rounded-lg hover:bg-blue-700 transition-colors"
-              aria-label="Toggle menu"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
+            {/* Right Side: Mobile Menu + Logos */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden text-white p-2 rounded-lg hover:bg-blue-700 transition-colors"
+                aria-label="Toggle menu"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+              
+              {/* Company Logos - Hidden on mobile */}
+              <div className="hidden md:flex items-center gap-2">
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-1.5 border border-white/20">
+                  <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-10 w-auto" />
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-1.5 border border-white/20">
+                  <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-10 w-auto" />
+                </div>
+              </div>
+            </div>
 
-            {/* Title - Responsive */}
-            <div className="flex-1 mx-2 sm:mx-4">
-              <h1 className="text-xs sm:text-sm md:text-lg lg:text-xl xl:text-2xl font-bold text-white leading-tight">
-                نظام إدارة البلاغات المستلمة من WFM
-              </h1>
-              <div className="hidden sm:flex items-center gap-2 md:gap-3 mt-1 flex-wrap">
+            {/* Center: Title with Handshake Icon */}
+            <div className="flex-1 mx-2 sm:mx-4 text-center">
+              <div className="flex items-center justify-center gap-2 mb-1">
+                {/* Handshake Icon */}
+                <div className="bg-white/20 backdrop-blur-sm rounded-full p-2 hidden sm:block">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 md:h-8 md:w-8 text-white drop-shadow-lg" viewBox="0 0 640 512" fill="currentColor">
+                    <path d="M323.4 85.2l-96.8 78.4c-16.1 13-19.2 36.4-7 53.1c12.9 17.8 38 21.3 55.3 7.8l99.3-77.2c7-5.4 17-4.2 22.5 2.8s4.2 17-2.8 22.5l-20.9 16.2L550.2 352H592c26.5 0 48-21.5 48-48V176c0-26.5-21.5-48-48-48H516h-4-.7l-3.9-2.5L434.8 79c-15.3-9.8-33.2-15-51.4-15c-21.8 0-43 7.5-60 21.2zm22.8 124.4l-51.7 40.2C263 274.4 217.3 268 193.7 235.6c-22.2-30.5-16.6-73.1 12.7-96.8l83.2-67.3c-11.6-4.9-24.1-7.4-36.8-7.4C234 64 215.7 69.6 200 80l-72 48H48c-26.5 0-48 21.5-48 48V304c0 26.5 21.5 48 48 48H156.2l91.4 83.4c19.6 17.9 49.9 16.5 67.8-3.1c5.5-6.1 9.2-13.2 11.1-20.6l17 15.6c19.5 17.9 49.9 16.6 67.8-2.9c4.5-4.9 7.8-10.6 9.9-16.5c19.4 13 45.8 10.3 62.1-7.5c17.9-19.5 16.6-49.9-2.9-67.8l-134.2-123z"/>
+                  </svg>
+                </div>
+                <h1 className="text-xs sm:text-sm md:text-lg lg:text-xl xl:text-2xl font-bold text-white leading-tight">
+                  نظام إدارة البلاغات المستلمة من WFM
+                </h1>
+              </div>
+              <div className="hidden sm:flex items-center justify-center gap-2 md:gap-3 flex-wrap">
                 <div className="flex items-center gap-1">
                   <svg className="w-3 h-3 md:w-4 md:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
