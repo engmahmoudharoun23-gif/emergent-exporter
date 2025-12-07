@@ -105,7 +105,7 @@ function Login({ onLogin }) {
               <p className="text-white text-xl font-bold mt-3 drop-shadow-2xl tracking-wide">أهلاً وسهلاً بكم</p>
             </div>
 
-            <div className="space-y-3 mt-20 px-4">
+            <div className="space-y-3 mt-24 px-4">
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 transform transition hover:scale-105">
                 <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-20 w-auto mx-auto mb-3" />
                 <h3 className="text-lg font-bold text-center">شركة المياة الوطنية</h3>
