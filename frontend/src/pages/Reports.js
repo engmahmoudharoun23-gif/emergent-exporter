@@ -566,6 +566,12 @@ function Reports({ user, onLogout }) {
               <option value="تم الإصلاح">تم الإصلاح</option>
               <option value="تم الإصلاح-ومتبقي الأسفلت">تم الإصلاح-ومتبقي الأسفلت</option>
             </select>
+            
+            <select value={filters.license_status} onChange={(e) => handleFilterChange('license_status', e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">جميع الحالات</option>
+              <option value="issued">تم إصدار رخص</option>
+              <option value="not_issued">لم يتم إصدار رخصة</option>
+            </select>
           </div>
           
           {/* قسم التصدير مع فلاتر المحافظة والتاريخ */}
