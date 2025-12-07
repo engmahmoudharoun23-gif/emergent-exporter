@@ -3807,6 +3807,336 @@ class WFMBackendTester:
                 f"Error testing user update: {str(e)}"
             )
 
+    def test_trash_functionality_login(self):
+        """Test login with admin/admin123 credentials for trash functionality"""
+        print("\n=== Testing Trash Functionality - Login ===")
+        
+        # Test login with admin credentials as specified in Arabic review
+        login_data = {
+            "username": "admin",
+            "password": "admin123"
+        }
+        
+        try:
+            response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.auth_token = data.get('access_token')
+                self.session.headers.update({'Authorization': f'Bearer {self.auth_token}'})
+                
+                user_info = data.get('user', {})
+                
+                self.log_result(
+                    "Trash Login (admin/admin123)", 
+                    True, 
+                    "Successfully logged in as admin for trash testing",
+                    {
+                        "username": user_info.get('username'),
+                        "role": user_info.get('role'),
+                        "full_name": user_info.get('full_name'),
+                        "token_received": bool(self.auth_token)
+                    }
+                )
+                return True
+            else:
+                # Try alternative password (123456) as mentioned in test_result.md
+                login_data["password"] = "123456"
+                response = self.session.post(f"{API_BASE}/auth/login", json=login_data)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    self.auth_token = data.get('access_token')
+                    self.session.headers.update({'Authorization': f'Bearer {self.auth_token}'})
+                    
+                    user_info = data.get('user', {})
+                    
+                    self.log_result(
+                        "Trash Login (admin/123456)", 
+                        True, 
+                        "Successfully logged in as admin with alternative password",
+                        {
+                            "username": user_info.get('username'),
+                            "role": user_info.get('role'),
+                            "full_name": user_info.get('full_name'),
+                            "password_used": "123456"
+                        }
+                    )
+                    return True
+                else:
+                    self.log_result(
+                        "Trash Login", 
+                        False, 
+                        f"Login failed with both admin123 and 123456 passwords: {response.status_code}",
+                        {"response": response.text}
+                    )
+                    return False
+                
+        except Exception as e:
+            self.log_result(
+                "Trash Login", 
+                False, 
+                f"Login request failed: {str(e)}"
+            )
+            return False
+
+    def create_test_deleted_report(self):
+        """Create a test report and then delete it for trash testing"""
+        try:
+            # Create a test report first
+            image_name, image_data, content_type = self.create_test_image(50)
+            
+            form_data = {
+                'report_number': 'TEST-TRASH-001',
+                'license_number': 'LIC-TRASH-001',
+                'report_type': 'حفر بئر',
+                'status': 'تم الإصلاح',
+                'governorate': 'الدوادمي',
+                'project': 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط',
+                'depth_meters': 150.0,
+                'diameter_mm': 200.0,
+                'contractor': 'شركة الاختبار للمقاولات'
+            }
+            
+            files = {
+                'images': (image_name, image_data, content_type)
+            }
+            
+            # Create the report
+            response = self.session.post(
+                f"{API_BASE}/reports", 
+                data=form_data,
+                files=files
+            )
+            
+            if response.status_code == 200:
+                report_data = response.json()
+                report_id = report_data.get('id')
+                
+                # Now delete the report to move it to trash
+                delete_response = self.session.delete(f"{API_BASE}/reports/{report_id}")
+                
+                if delete_response.status_code == 200:
+                    return report_id, report_data
+                else:
+                    print(f"Failed to delete test report: {delete_response.status_code}")
+                    return None, None
+            else:
+                print(f"Failed to create test report: {response.status_code}")
+                return None, None
+                
+        except Exception as e:
+            print(f"Error creating test deleted report: {str(e)}")
+            return None, None
+
+    def test_trash_api_endpoint(self):
+        """Test GET /api/reports-trash endpoint as specified in Arabic review"""
+        print("\n=== Testing Trash API Endpoint ===")
+        
+        if not self.auth_token:
+            self.log_result("Trash API Endpoint", False, "No authentication token available")
+            return
+        
+        try:
+            # First, ensure we have at least one deleted report for testing
+            deleted_report_id, deleted_report_data = self.create_test_deleted_report()
+            
+            # Test GET /api/reports-trash endpoint
+            response = self.session.get(f"{API_BASE}/reports-trash")
+            
+            if response.status_code == 200:
+                trash_reports = response.json()
+                
+                if isinstance(trash_reports, list):
+                    reports_count = len(trash_reports)
+                    
+                    # Check if we have any deleted reports
+                    if reports_count > 0:
+                        first_report = trash_reports[0]
+                        
+                        # Verify required fields as specified in Arabic review
+                        required_fields = ['report_number', 'governorate', 'deleted_by', 'deleted_by_name', 'deleted_at']
+                        missing_fields = []
+                        present_fields = {}
+                        
+                        for field in required_fields:
+                            if field in first_report:
+                                present_fields[field] = first_report.get(field)
+                            else:
+                                missing_fields.append(field)
+                        
+                        success = len(missing_fields) == 0
+                        
+                        # Print details as requested in Arabic review
+                        print(f"\n📊 عدد البلاغات المحذوفة: {reports_count}")
+                        print(f"📋 تفاصيل أول بلاغ محذوف:")
+                        for field, value in present_fields.items():
+                            print(f"   - {field}: {value}")
+                        
+                        self.log_result(
+                            "Trash API Endpoint", 
+                            success, 
+                            f"Trash endpoint working - found {reports_count} deleted reports",
+                            {
+                                "reports_count": reports_count,
+                                "required_fields_present": len(required_fields) - len(missing_fields),
+                                "missing_fields": missing_fields,
+                                "first_report_fields": present_fields,
+                                "sample_report_number": first_report.get('report_number'),
+                                "sample_deleted_by_name": first_report.get('deleted_by_name'),
+                                "sample_deleted_at": first_report.get('deleted_at')
+                            }
+                        )
+                    else:
+                        # No deleted reports found
+                        self.log_result(
+                            "Trash API Endpoint", 
+                            True, 
+                            "Trash endpoint accessible but no deleted reports found",
+                            {
+                                "reports_count": 0,
+                                "endpoint_accessible": True,
+                                "note": "This is normal if no reports have been deleted yet"
+                            }
+                        )
+                else:
+                    self.log_result(
+                        "Trash API Endpoint", 
+                        False, 
+                        "Trash endpoint response is not a list",
+                        {"response_type": type(trash_reports)}
+                    )
+            else:
+                self.log_result(
+                    "Trash API Endpoint", 
+                    False, 
+                    f"Failed to access trash endpoint: {response.status_code}",
+                    {"response": response.text}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "Trash API Endpoint", 
+                False, 
+                f"Error testing trash endpoint: {str(e)}"
+            )
+
+    def test_trash_with_different_users(self):
+        """Test trash functionality with different users if possible"""
+        print("\n=== Testing Trash with Different Users ===")
+        
+        if not self.auth_token:
+            self.log_result("Trash Different Users", False, "No authentication token available")
+            return
+        
+        try:
+            # Store original admin token
+            original_token = self.auth_token
+            
+            # Try to test with different users mentioned in test_result.md
+            test_users = [
+                {"username": "Midahat", "password": "123456"},
+                {"username": "Mohamed Shawqi", "password": "123456"},
+                {"username": "Amr Tawfik", "password": "123456"}
+            ]
+            
+            successful_logins = []
+            
+            for user_creds in test_users:
+                try:
+                    # Test login with different user
+                    login_response = self.session.post(f"{API_BASE}/auth/login", json=user_creds)
+                    
+                    if login_response.status_code == 200:
+                        login_data = login_response.json()
+                        user_token = login_data.get('access_token')
+                        user_info = login_data.get('user', {})
+                        
+                        # Update session with user token
+                        self.session.headers.update({'Authorization': f'Bearer {user_token}'})
+                        
+                        # Test trash access with this user
+                        trash_response = self.session.get(f"{API_BASE}/reports-trash")
+                        
+                        if trash_response.status_code == 200:
+                            trash_data = trash_response.json()
+                            reports_count = len(trash_data) if isinstance(trash_data, list) else 0
+                            
+                            successful_logins.append({
+                                "username": user_creds["username"],
+                                "role": user_info.get('role'),
+                                "trash_access": True,
+                                "trash_reports_count": reports_count
+                            })
+                        else:
+                            successful_logins.append({
+                                "username": user_creds["username"],
+                                "role": user_info.get('role'),
+                                "trash_access": False,
+                                "error": f"Trash access failed: {trash_response.status_code}"
+                            })
+                    else:
+                        # Login failed for this user
+                        continue
+                        
+                except Exception as user_error:
+                    print(f"Error testing user {user_creds['username']}: {str(user_error)}")
+                    continue
+            
+            # Restore admin token
+            self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+            if successful_logins:
+                self.log_result(
+                    "Trash Different Users", 
+                    True, 
+                    f"Tested trash access with {len(successful_logins)} different users",
+                    {
+                        "tested_users": successful_logins,
+                        "total_users_tested": len(successful_logins)
+                    }
+                )
+            else:
+                self.log_result(
+                    "Trash Different Users", 
+                    False, 
+                    "Could not login with any alternative users",
+                    {
+                        "attempted_users": [u["username"] for u in test_users],
+                        "note": "Users may not exist or have different passwords"
+                    }
+                )
+                
+        except Exception as e:
+            # Restore admin token in case of error
+            if 'original_token' in locals():
+                self.session.headers.update({'Authorization': f'Bearer {original_token}'})
+            
+            self.log_result(
+                "Trash Different Users", 
+                False, 
+                f"Error testing with different users: {str(e)}"
+            )
+
+    def test_trash_functionality_complete(self):
+        """Complete trash functionality test as requested in Arabic review"""
+        print("\n" + "="*60)
+        print("🗑️  اختبار وظيفة سلة المهملات (Trash) بالكامل")
+        print("="*60)
+        
+        # Step 1: Test login
+        if not self.test_trash_functionality_login():
+            print("❌ فشل تسجيل الدخول - توقف الاختبار")
+            return False
+        
+        # Step 2: Test GET /api/reports-trash endpoint
+        self.test_trash_api_endpoint()
+        
+        # Step 3: Test with different users if possible
+        self.test_trash_with_different_users()
+        
+        return True
+
     def run_all_tests(self):
         """Run all backend tests"""
         print(f"🚀 Starting WFM Backend API Tests - Arabic Review Request")
