@@ -118,6 +118,7 @@ function NewDashboard({ user, onLogout }) {
     fetchProjectsData();
     fetchLast48HoursCounts();
     fetchGovernorate48hBadges();
+    fetchDeletedReports();
   }, [selectedMonth]);
   
   // تحديث الأيقونات كل 10 ثوان
