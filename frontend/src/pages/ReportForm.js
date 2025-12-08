@@ -604,7 +604,7 @@ function ReportForm({ user, onLogout }) {
                       if (navigator.geolocation) {
                         const button = document.activeElement;
                         button.disabled = true;
-                        button.innerHTML = '⏳ جاري...';
+                        button.innerHTML = '⏳ جاري الحصول...';
                         
                         navigator.geolocation.getCurrentPosition(
                           (position) => {
@@ -617,21 +617,39 @@ function ReportForm({ user, onLogout }) {
                             });
                             button.disabled = false;
                             button.innerHTML = '📍 الموقع الحالي';
-                            alert(`✅ تم الحصول على الموقع بنجاح!\n\nخط العرض: ${lat}\nخط الطول: ${lon}`);
+                            
+                            // عرض رسالة نجاح
+                            setLocationSuccess(true);
+                            setTimeout(() => setLocationSuccess(false), 4000);
                           },
                           (error) => {
                             button.disabled = false;
                             button.innerHTML = '📍 الموقع الحالي';
-                            let errorMsg = 'لم نتمكن من الحصول على الموقع';
-                            if (error.code === 1) errorMsg = 'تم رفض الإذن للوصول للموقع';
-                            else if (error.code === 2) errorMsg = 'الموقع غير متاح';
-                            else if (error.code === 3) errorMsg = 'انتهى وقت الطلب';
-                            alert('❌ ' + errorMsg + '\n\nملاحظة: يجب السماح للمتصفح بالوصول إلى الموقع');
+                            
+                            let errorMsg = '';
+                            let instructions = '';
+                            
+                            if (error.code === 1) {
+                              errorMsg = '🔒 تم رفض الإذن للوصول إلى الموقع';
+                              instructions = '\n\n📱 للسماح بالوصول:\n\n' +
+                                '1️⃣ اضغط على أيقونة 🔒 بجانب عنوان الموقع\n' +
+                                '2️⃣ اختر "إعدادات الموقع" أو "الأذونات"\n' +
+                                '3️⃣ اسمح بالوصول للموقع\n' +
+                                '4️⃣ أعد تحميل الصفحة وحاول مرة أخرى';
+                            } else if (error.code === 2) {
+                              errorMsg = '📍 الموقع غير متاح حالياً';
+                              instructions = '\n\nتأكد من:\n• تفعيل GPS على جهازك\n• الاتصال بالإنترنت';
+                            } else if (error.code === 3) {
+                              errorMsg = '⏱️ انتهى وقت الطلب';
+                              instructions = '\n\nحاول مرة أخرى';
+                            }
+                            
+                            alert(errorMsg + instructions);
                           },
                           {
-                            enableHighAccuracy: true,
-                            timeout: 10000,
-                            maximumAge: 0
+                            enableHighAccuracy: false,
+                            timeout: 15000,
+                            maximumAge: 30000
                           }
                         );
                       } else {
@@ -639,7 +657,7 @@ function ReportForm({ user, onLogout }) {
                       }
                     }}
                     className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors whitespace-nowrap"
-                    title="الحصول على الموقع الحالي"
+                    title="اضغط للحصول على موقعك الحالي"
                   >
                     📍 الموقع الحالي
                   </button>
