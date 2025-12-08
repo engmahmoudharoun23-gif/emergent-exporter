@@ -77,6 +77,10 @@ function ReportForm({ user, onLogout }) {
           setFormData(prev => {
             // تحديث فقط إذا كانت الحقول فارغة
             if (!prev.latitude && !prev.longitude) {
+              // عرض رسالة نجاح
+              setLocationSuccess(true);
+              setTimeout(() => setLocationSuccess(false), 4000);
+              
               return {
                 ...prev,
                 latitude: lat,
