@@ -1511,10 +1511,11 @@ async def get_pending_review_count(current_user: dict = Depends(get_current_user
     """
     try:
         # التحقق من صلاحيات المستخدم
+        governorates = current_user.get('governorates') or []
         is_level_2 = current_user.get('can_create_subusers') == True
         is_level_3_all_gov = (
             current_user.get('can_create_subusers') == False and 
-            len(current_user.get('governorates', [])) == 0
+            len(governorates) == 0
         )
         
         if not (is_level_2 or is_level_3_all_gov or current_user.get('role') == 'admin'):
