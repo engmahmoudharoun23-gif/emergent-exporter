@@ -13,6 +13,7 @@ function ReportForm({ user, onLogout }) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [locationSuccess, setLocationSuccess] = useState(false);
   const [formData, setFormData] = useState({
     report_number: '', license_number: '', report_type: 'ترابي',
     status: 'تم الإصلاح', governorate: '', project: 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط', 
