@@ -1735,32 +1735,38 @@ async def delete_report_image(
 @api_router.delete("/reports/{report_id}")
 async def delete_report(report_id: str, current_user: User = Depends(get_current_user)):
     """حذف بلاغ (نقله إلى سلة المحذوفات)"""
-    query = {"id": report_id, "is_deleted": False}
+    # أولاً: احصل على البلاغ
+    report_doc = await db.reports.find_one({"id": report_id, "is_deleted": False}, {"_id": 0})
     
-    # فلترة حسب صلاحيات المستخدم
-    if current_user.role != "admin":
-        # بناء شروط الصلاحيات
-        permission_conditions = []
-        
-        if current_user.projects and len(current_user.projects) > 0:
-            permission_conditions.append({"project": {"$in": current_user.projects}})
-        
-        if current_user.governorates and len(current_user.governorates) > 0:
-            permission_conditions.append({"governorate": {"$in": current_user.governorates}})
-        
-        # إذا كان هناك شروط صلاحيات، أضفها للـ query
-        if permission_conditions:
-            if len(permission_conditions) == 1:
-                query.update(permission_conditions[0])
-            else:
-                query["$or"] = permission_conditions
-    
-    # البحث عن البلاغ
-    report_doc = await db.reports.find_one(query, {"_id": 0})
     if not report_doc:
-        raise HTTPException(status_code=404, detail="Report not found or you don't have permission to delete it")
+        raise HTTPException(status_code=404, detail="Report not found")
     
-    # تحديث البلاغ إلى محذوف
+    # ثانياً: تحقق من الصلاحيات
+    has_permission = False
+    
+    if current_user.role == "admin":
+        # Admin يمكنه حذف أي بلاغ
+        has_permission = True
+    elif current_user.can_create_subusers:
+        # Level 2 يمكنه حذف أي بلاغ
+        has_permission = True
+    else:
+        # Level 3 وغيره: تحقق من المحافظات والمشاريع
+        report_governorate = report_doc.get('governorate')
+        report_project = report_doc.get('project')
+        
+        # تحقق من المحافظة
+        if current_user.governorates and report_governorate in current_user.governorates:
+            has_permission = True
+        
+        # تحقق من المشروع
+        if current_user.projects and report_project in current_user.projects:
+            has_permission = True
+    
+    if not has_permission:
+        raise HTTPException(status_code=403, detail="You don't have permission to delete this report")
+    
+    # ثالثاً: حذف البلاغ (نقله إلى سلة المحذوفات)
     result = await db.reports.update_one(
         {"id": report_id},
         {"$set": {
