@@ -615,21 +615,30 @@ function ReportForm({ user, onLogout }) {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   {id ? 'إضافة صور جديدة (سيتم الإضافة على الصور الحالية)' : 'رفع صور البلاغ'} (PDF, JPG, PNG)
                 </label>
-                <div className="flex gap-2">
-                  <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setImages(Array.from(e.target.files))} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                  <button
-                    type="button"
-                    onClick={captureFromCamera}
-                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors whitespace-nowrap"
-                    title="التقاط صورة من الكاميرا"
-                  >
-                    📸 كاميرا
-                  </button>
-                </div>
+                <input 
+                  type="file" 
+                  multiple 
+                  accept=".pdf,.jpg,.jpeg,.png" 
+                  onChange={(e) => setImages(Array.from(e.target.files))} 
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                
+                {/* زر الكاميرا تحت حقل رفع الصور */}
+                <button
+                  type="button"
+                  onClick={captureFromCamera}
+                  className="w-full mt-3 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2 shadow-md"
+                  title="التقاط صورة من الكاميرا"
+                >
+                  <span className="text-2xl">📸</span>
+                  <span>التقاط صورة من الكاميرا</span>
+                </button>
+                
                 <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-xs text-blue-800 font-medium">🔄 الضغط التلقائي للصور</p>
                   <p className="text-xs text-blue-600 mt-1">سيتم ضغط الصور تلقائياً إلى حد أقصى 3 ميجابايت لتسريع التحميل والعرض</p>
                   <p className="text-xs text-blue-600 mt-1">📸 يمكنك التقاط الصور مباشرة من الكاميرا مع إضافة معلومات البلاغ عليها تلقائياً</p>
+                  <p className="text-xs text-green-700 mt-1 font-medium">✓ المعلومات على الصورة: رقم البلاغ، المحافظة، الحي، الإحداثيات، اسمك، التاريخ والوقت</p>
                 </div>
                 {images.length > 0 && (
                   <p className="text-xs text-green-600 mt-2 font-medium">✓ {images.length} صورة محددة - سيتم ضغطها تلقائياً عند الحفظ</p>
