@@ -949,8 +949,15 @@ function Reports({ user, onLogout }) {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.governorate}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.report_number}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-blue-600 font-medium">
-                        {new Date(report.created_at).toLocaleDateString('en-GB')}
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <div className="flex flex-col">
+                          <span className="text-blue-600 font-medium">
+                            {new Date(report.created_at).toLocaleDateString('en-GB')}
+                          </span>
+                          <span className="text-xs text-gray-500 font-medium">
+                            {getDayName(report.created_at)}
+                          </span>
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.license_number}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
