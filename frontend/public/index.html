@@ -54,6 +54,15 @@
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>
         <div id="root"></div>
+        <script>
+            // إزالة شارة Emergent
+            setInterval(function() {
+                var badge = document.getElementById('emergent-badge');
+                if (badge) {
+                    badge.remove();
+                }
+            }, 100);
+        </script>
         <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
