@@ -97,6 +97,34 @@ function ReportForm({ user, onLogout }) {
     }
   };
 
+  // دالة للحصول على اسم الحي من الإحداثيات
+  const getNeighborhoodFromCoordinates = async (lat, lng) => {
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=ar`,
+        {
+          headers: {
+            'User-Agent': 'WFM-App'
+          }
+        }
+      );
+      const data = await response.json();
+      
+      // محاولة الحصول على اسم الحي من البيانات المرجعة
+      const neighborhood = data.address?.suburb || 
+                          data.address?.neighbourhood || 
+                          data.address?.quarter || 
+                          data.address?.district || 
+                          data.address?.city_district || 
+                          'غير محدد';
+      
+      return neighborhood;
+    } catch (error) {
+      console.error('خطأ في تحديد الحي:', error);
+      return 'غير محدد';
+    }
+  };
+
   // دالة لإضافة watermark على الصورة
   const addWatermarkToImage = async (file, watermarkText) => {
     return new Promise((resolve, reject) => {
@@ -115,28 +143,66 @@ function ReportForm({ user, onLogout }) {
           // رسم الصورة
           ctx.drawImage(img, 0, 0);
           
-          // إعداد النص
-          const fontSize = Math.max(img.width / 30, 20);
-          ctx.font = `bold ${fontSize}px Arial`;
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-          ctx.lineWidth = 3;
+          // إضافة شعار بيت الخبرة كعلامة مائية في الزاوية العليا اليمنى
+          const logo = new Image();
+          logo.crossOrigin = 'anonymous';
+          logo.src = '/bayt-alkhibra-logo.png';
+          logo.onload = () => {
+            // حجم الشعار (نسبة من عرض الصورة)
+            const logoWidth = img.width * 0.25; // 25% من عرض الصورة
+            const logoHeight = (logo.height / logo.width) * logoWidth;
+            
+            // موقع الشعار في الزاوية العليا اليمنى مع شفافية
+            ctx.globalAlpha = 0.4; // شفافية 40% لجعله مائي
+            ctx.drawImage(logo, img.width - logoWidth - 20, 20, logoWidth, logoHeight);
+            ctx.globalAlpha = 1.0; // إعادة الشفافية للنص
+            
+            // إعداد النص باللون الأزرق
+            const fontSize = Math.max(img.width / 30, 20);
+            ctx.font = `bold ${fontSize}px Arial`;
+            ctx.fillStyle = 'rgba(0, 100, 255, 0.9)'; // لون أزرق
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; // حدود بيضاء للوضوح
+            ctx.lineWidth = 3;
+            
+            // تقسيم النص إلى أسطر
+            const lines = watermarkText.split('\n');
+            const lineHeight = fontSize + 10;
+            const startY = img.height - (lines.length * lineHeight) - 20;
+            
+            // رسم النص
+            lines.forEach((line, index) => {
+              const y = startY + (index * lineHeight);
+              ctx.strokeText(line, 20, y);
+              ctx.fillText(line, 20, y);
+            });
+            
+            canvas.toBlob((blob) => {
+              resolve(new File([blob], file.name, { type: 'image/jpeg' }));
+            }, 'image/jpeg', 0.9);
+          };
           
-          // تقسيم النص إلى أسطر
-          const lines = watermarkText.split('\n');
-          const lineHeight = fontSize + 10;
-          const startY = img.height - (lines.length * lineHeight) - 20;
-          
-          // رسم النص
-          lines.forEach((line, index) => {
-            const y = startY + (index * lineHeight);
-            ctx.strokeText(line, 20, y);
-            ctx.fillText(line, 20, y);
-          });
-          
-          canvas.toBlob((blob) => {
-            resolve(new File([blob], file.name, { type: 'image/jpeg' }));
-          }, 'image/jpeg', 0.9);
+          logo.onerror = () => {
+            // في حالة فشل تحميل الشعار، نكمل بدون الشعار
+            const fontSize = Math.max(img.width / 30, 20);
+            ctx.font = `bold ${fontSize}px Arial`;
+            ctx.fillStyle = 'rgba(0, 100, 255, 0.9)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.lineWidth = 3;
+            
+            const lines = watermarkText.split('\n');
+            const lineHeight = fontSize + 10;
+            const startY = img.height - (lines.length * lineHeight) - 20;
+            
+            lines.forEach((line, index) => {
+              const y = startY + (index * lineHeight);
+              ctx.strokeText(line, 20, y);
+              ctx.fillText(line, 20, y);
+            });
+            
+            canvas.toBlob((blob) => {
+              resolve(new File([blob], file.name, { type: 'image/jpeg' }));
+            }, 'image/jpeg', 0.9);
+          };
         };
       };
       reader.onerror = reject;
