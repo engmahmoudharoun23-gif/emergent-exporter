@@ -116,6 +116,27 @@ function Layout({ children, user, onLogout }) {
 
             {/* User Info & Actions - Responsive */}
             <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
+              {/* جرس التنبيهات للبلاغات بانتظار المراجعة */}
+              {pendingReviewCount > 0 && (
+                <Link 
+                  to="/reports?review_status=بانتظار المراجعة"
+                  className="relative p-2 hover:bg-white/10 rounded-lg transition-colors"
+                  title={`${pendingReviewCount} بلاغات بانتظار المراجعة`}
+                >
+                  <svg 
+                    className="w-6 h-6 sm:w-7 sm:h-7 text-yellow-300 animate-pulse" 
+                    fill="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M12 2C10.9 2 10 2.9 10 4V4.29C7.03 5.17 5 7.9 5 11V17L3 19V20H21V19L19 17V11C19 7.9 16.97 5.17 14 4.29V4C14 2.9 13.1 2 12 2ZM12 23C13.11 23 14 22.11 14 21H10C10 22.11 10.89 23 12 23Z"/>
+                  </svg>
+                  {/* Badge للعدد */}
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    {pendingReviewCount > 9 ? '9+' : pendingReviewCount}
+                  </span>
+                </Link>
+              )}
+              
               {/* Profile Picture */}
               {user.profile_picture ? (
                 <img 
