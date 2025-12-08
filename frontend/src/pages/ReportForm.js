@@ -97,6 +97,123 @@ function ReportForm({ user, onLogout }) {
     }
   };
 
+  // دالة لإضافة watermark على الصورة
+  const addWatermarkToImage = async (file, watermarkText) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target.result;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          canvas.width = img.width;
+          canvas.height = img.height;
+          
+          // رسم الصورة
+          ctx.drawImage(img, 0, 0);
+          
+          // إعداد النص
+          const fontSize = Math.max(img.width / 30, 20);
+          ctx.font = `bold ${fontSize}px Arial`;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.lineWidth = 3;
+          
+          // تقسيم النص إلى أسطر
+          const lines = watermarkText.split('\n');
+          const lineHeight = fontSize + 10;
+          const startY = img.height - (lines.length * lineHeight) - 20;
+          
+          // رسم النص
+          lines.forEach((line, index) => {
+            const y = startY + (index * lineHeight);
+            ctx.strokeText(line, 20, y);
+            ctx.fillText(line, 20, y);
+          });
+          
+          canvas.toBlob((blob) => {
+            resolve(new File([blob], file.name, { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.9);
+        };
+      };
+      reader.onerror = reject;
+    });
+  };
+
+  // دالة التقاط صورة من الكاميرا
+  const captureFromCamera = async () => {
+    try {
+      // طلب الإذن للوصول للكاميرا
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' } // استخدام الكاميرا الخلفية
+      });
+      
+      // إنشاء عنصر فيديو
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.play();
+      
+      // إنشاء modal للكاميرا
+      const modal = document.createElement('div');
+      modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;';
+      
+      video.style.cssText = 'max-width:90%;max-height:70vh;border-radius:8px;';
+      
+      const captureBtn = document.createElement('button');
+      captureBtn.textContent = '📸 التقاط صورة';
+      captureBtn.style.cssText = 'margin-top:20px;padding:15px 30px;font-size:18px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer;';
+      
+      const closeBtn = document.createElement('button');
+      closeBtn.textContent = '✖ إغلاق';
+      closeBtn.style.cssText = 'margin-top:10px;padding:15px 30px;font-size:18px;background:#ef4444;color:white;border:none;border-radius:8px;cursor:pointer;';
+      
+      modal.appendChild(video);
+      modal.appendChild(captureBtn);
+      modal.appendChild(closeBtn);
+      document.body.appendChild(modal);
+      
+      // عند الضغط على زر الالتقاط
+      captureBtn.onclick = async () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0);
+        
+        canvas.toBlob(async (blob) => {
+          const file = new File([blob], `camera_${Date.now()}.jpg`, { type: 'image/jpeg' });
+          
+          // إضافة watermark
+          const watermarkText = `رقم البلاغ: ${formData.report_number || 'جديد'}\nالمحافظة: ${formData.governorate || '-'}\nالحي: ${formData.neighborhood || '-'}\nالإحداثيات: ${formData.latitude || '-'}, ${formData.longitude || '-'}\n${new Date().toLocaleString('ar-EG')}`;
+          
+          const watermarkedImage = await addWatermarkToImage(file, watermarkText);
+          
+          // إضافة الصورة للقائمة
+          setImages(prev => [...prev, watermarkedImage]);
+          
+          // إيقاف الكاميرا وإغلاق Modal
+          stream.getTracks().forEach(track => track.stop());
+          document.body.removeChild(modal);
+          
+          alert('✅ تم التقاط الصورة وإضافة المعلومات عليها!');
+        }, 'image/jpeg', 0.9);
+      };
+      
+      // عند الضغط على زر الإغلاق
+      closeBtn.onclick = () => {
+        stream.getTracks().forEach(track => track.stop());
+        document.body.removeChild(modal);
+      };
+      
+    } catch (error) {
+      console.error('خطأ في الوصول للكاميرا:', error);
+      alert('❌ لم نتمكن من الوصول للكاميرا. يرجى التأكد من السماح بالوصول للكاميرا في إعدادات المتصفح.');
+    }
+  };
+
   // دالة ضغط الصور تلقائياً إلى 3 ميجابايت
   const compressImage = async (imageFile) => {
     try {
