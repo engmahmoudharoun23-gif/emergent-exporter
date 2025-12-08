@@ -412,8 +412,20 @@ function ReportForm({ user, onLogout }) {
               
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">خط الطول (Longitude)</label>
-                <input type="text" placeholder="46.6753" value={formData.longitude} onChange={(e) => setFormData({...formData, longitude: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري</p>
+                <input 
+                  type="text" 
+                  placeholder="46.6753" 
+                  value={formData.longitude} 
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // السماح بالأرقام والنقطة والإشارة السالبة فقط
+                    if (value === '' || /^-?\d*\.?\d*$/.test(value)) {
+                      setFormData({...formData, longitude: value});
+                    }
+                  }}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                />
+                <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري (يتم تعبئتها تلقائياً عند الضغط على "الموقع الحالي")</p>
               </div>
               
               <div className="md:col-span-2 grid grid-cols-2 gap-4">
