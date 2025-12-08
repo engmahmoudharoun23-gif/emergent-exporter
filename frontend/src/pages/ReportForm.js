@@ -63,28 +63,68 @@ function ReportForm({ user, onLogout }) {
   useEffect(() => {
     // فقط للبلاغات الجديدة (ليس للتعديل)
     if (!id && navigator.geolocation) {
-      // محاولة الحصول على الموقع مباشرة
-      navigator.geolocation.getCurrentPosition(
+      console.log('🔄 محاولة الحصول على الموقع...');
+      
+      // استخدام watchPosition بدلاً من getCurrentPosition للحصول على الموقع بشكل أسرع
+      const watchId = navigator.geolocation.watchPosition(
         (position) => {
           const lat = position.coords.latitude.toFixed(6);
           const lon = position.coords.longitude.toFixed(6);
-          setFormData(prev => ({
-            ...prev,
-            latitude: lat,
-            longitude: lon
-          }));
-          console.log('✅ تم الحصول على الموقع تلقائياً');
+          
+          console.log('✅ تم الحصول على الموقع:', lat, lon);
+          
+          setFormData(prev => {
+            // تحديث فقط إذا كانت الحقول فارغة
+            if (!prev.latitude && !prev.longitude) {
+              return {
+                ...prev,
+                latitude: lat,
+                longitude: lon
+              };
+            }
+            return prev;
+          });
+          
+          // إيقاف المراقبة بعد الحصول على الموقع
+          navigator.geolocation.clearWatch(watchId);
         },
         (error) => {
-          // في حالة رفض الإذن أو خطأ، لا نفعل شيء - سيظل الحقل فارغ
-          console.log('الموقع غير متاح:', error.message);
+          console.log('⚠️ خطأ في الحصول على الموقع:', error.code, error.message);
+          // محاولة مرة أخرى باستخدام getCurrentPosition
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const lat = position.coords.latitude.toFixed(6);
+              const lon = position.coords.longitude.toFixed(6);
+              console.log('✅ تم الحصول على الموقع (محاولة ثانية):', lat, lon);
+              setFormData(prev => ({
+                ...prev,
+                latitude: lat,
+                longitude: lon
+              }));
+            },
+            (err) => {
+              console.log('❌ فشل الحصول على الموقع:', err.message);
+            },
+            {
+              enableHighAccuracy: false,
+              timeout: 10000,
+              maximumAge: 60000
+            }
+          );
         },
         {
           enableHighAccuracy: true,
-          timeout: 5000,
+          timeout: 8000,
           maximumAge: 0
         }
       );
+      
+      // تنظيف عند إلغاء التحميل
+      return () => {
+        if (watchId) {
+          navigator.geolocation.clearWatch(watchId);
+        }
+      };
     }
   }, [id]);
 
