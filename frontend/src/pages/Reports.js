@@ -7,6 +7,13 @@ import { PROJECT_GOVERNORATES } from '../utils/projectGovernoratesMap';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// دالة لتحويل التاريخ إلى اسم اليوم بالعربي
+const getDayName = (dateString) => {
+  const date = new Date(dateString);
+  const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  return days[date.getDay()];
+};
+
 function Reports({ user, onLogout }) {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
