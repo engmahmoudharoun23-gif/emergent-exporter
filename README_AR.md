@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://devmanage.preview.emergentagent.com/
+https://projtrace.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 

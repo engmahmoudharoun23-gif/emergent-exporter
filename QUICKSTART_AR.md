@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://devmanage.preview.emergentagent.com/
+**الموقع المنشور:** https://projtrace.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
