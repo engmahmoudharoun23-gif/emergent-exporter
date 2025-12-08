@@ -542,7 +542,7 @@ function ReportForm({ user, onLogout }) {
                   }}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
                 />
-                <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري (يتم تعبئتها تلقائياً عند الضغط على "الموقع الحالي")</p>
+                <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري (يتم تعبئتها تلقائياً عند الضغط على &quot;الموقع الحالي&quot;)</p>
               </div>
               
               <div className="md:col-span-2 grid grid-cols-2 gap-4">
