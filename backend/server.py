@@ -1502,7 +1502,7 @@ async def get_report_images(report_id: str, current_user: User = Depends(get_cur
 
 
 @api_router.get("/reports/pending-review-count")
-async def get_pending_review_count(current_user: dict = Depends(get_current_user)):
+async def get_pending_review_count(current_user: User = Depends(get_current_user)):
     """
     إرجاع عدد البلاغات التي بانتظار المراجعة
     يظهر فقط للمستخدمين:
@@ -1511,14 +1511,14 @@ async def get_pending_review_count(current_user: dict = Depends(get_current_user
     """
     try:
         # التحقق من صلاحيات المستخدم
-        governorates = current_user.get('governorates') or []
-        is_level_2 = current_user.get('can_create_subusers') == True
+        governorates = current_user.governorates or []
+        is_level_2 = current_user.can_create_subusers == True
         is_level_3_all_gov = (
-            current_user.get('can_create_subusers') == False and 
+            current_user.can_create_subusers == False and 
             len(governorates) == 0
         )
         
-        if not (is_level_2 or is_level_3_all_gov or current_user.get('role') == 'admin'):
+        if not (is_level_2 or is_level_3_all_gov or current_user.role == 'admin'):
             return {"count": 0}
         
         # عد البلاغات بانتظار المراجعة
@@ -1528,7 +1528,7 @@ async def get_pending_review_count(current_user: dict = Depends(get_current_user
         }
         
         # إذا كان المستخدم له مشاريع محددة (وليس admin)
-        projects = current_user.get('projects') or []
+        projects = current_user.projects or []
         if len(projects) > 0:
             query["project"] = {"$in": projects}
         # إذا كان admin أو ليس له مشاريع محددة، يرى جميع البلاغات
