@@ -1,12 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 function Layout({ children, user, onLogout }) {
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [pendingReviewCount, setPendingReviewCount] = useState(0);
   const location = useLocation();
 
   const isActive = (path) => location.pathname === path;
+  
+  // جلب عدد البلاغات بانتظار المراجعة
+  useEffect(() => {
+    const fetchPendingReviewCount = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API}/reports/pending-review-count`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setPendingReviewCount(response.data.count || 0);
+      } catch (error) {
+        console.error('Error fetching pending review count:', error);
+      }
+    };
+    
+    // جلب العدد عند التحميل
+    fetchPendingReviewCount();
+    
+    // تحديث العدد كل دقيقة
+    const interval = setInterval(fetchPendingReviewCount, 60000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   // التحقق من صلاحيات عرض المستخلصات
   // تظهر للجميع ما عدا المستوى الأخير (الذين لا يمكنهم إنشاء مستخدمين ولديهم محافظات محددة)
