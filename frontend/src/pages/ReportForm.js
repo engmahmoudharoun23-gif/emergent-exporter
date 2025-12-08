@@ -252,8 +252,14 @@ function ReportForm({ user, onLogout }) {
         canvas.toBlob(async (blob) => {
           const file = new File([blob], `camera_${Date.now()}.jpg`, { type: 'image/jpeg' });
           
-          // إضافة watermark
-          const watermarkText = `رقم البلاغ: ${formData.report_number || 'جديد'}\nالمحافظة: ${formData.governorate || '-'}\nالحي: ${formData.neighborhood || '-'}\nالإحداثيات: ${formData.latitude || '-'}, ${formData.longitude || '-'}\n${new Date().toLocaleString('ar-EG')}`;
+          // الحصول على اسم الحي من الإحداثيات
+          let neighborhoodName = 'غير محدد';
+          if (formData.latitude && formData.longitude) {
+            neighborhoodName = await getNeighborhoodFromCoordinates(formData.latitude, formData.longitude);
+          }
+          
+          // إضافة watermark مع اسم الحي واسم المستخدم
+          const watermarkText = `رقم البلاغ: ${formData.report_number || 'جديد'}\nالمحافظة: ${formData.governorate || '-'}\nالحي: ${neighborhoodName}\nالإحداثيات: ${formData.latitude || '-'}, ${formData.longitude || '-'}\nالمستخدم: ${user?.username || '-'}\n${new Date().toLocaleString('ar-EG')}`;
           
           const watermarkedImage = await addWatermarkToImage(file, watermarkText);
           
