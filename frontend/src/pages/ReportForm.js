@@ -64,10 +64,17 @@ function ReportForm({ user, onLogout }) {
   useEffect(() => {
     // فقط للبلاغات الجديدة (ليس للتعديل)
     if (!id && navigator.geolocation) {
-      console.log('🔄 محاولة الحصول على الموقع...');
+      console.log('🔄 محاولة الحصول على الموقع تلقائياً...');
       
-      // استخدام watchPosition بدلاً من getCurrentPosition للحصول على الموقع بشكل أسرع
-      const watchId = navigator.geolocation.watchPosition(
+      // استخدام إعدادات أقل صرامة لتحسين التوافق
+      const options = {
+        enableHighAccuracy: false, // استخدام دقة عادية بدلاً من عالية
+        timeout: 15000, // وقت أطول
+        maximumAge: 30000 // السماح بموقع محفوظ حديثاً
+      };
+      
+      // محاولة الحصول على الموقع
+      navigator.geolocation.getCurrentPosition(
         (position) => {
           const lat = position.coords.latitude.toFixed(6);
           const lon = position.coords.longitude.toFixed(6);
@@ -79,7 +86,7 @@ function ReportForm({ user, onLogout }) {
             if (!prev.latitude && !prev.longitude) {
               // عرض رسالة نجاح
               setLocationSuccess(true);
-              setTimeout(() => setLocationSuccess(false), 4000);
+              setTimeout(() => setLocationSuccess(false), 5000);
               
               return {
                 ...prev,
@@ -89,47 +96,14 @@ function ReportForm({ user, onLogout }) {
             }
             return prev;
           });
-          
-          // إيقاف المراقبة بعد الحصول على الموقع
-          navigator.geolocation.clearWatch(watchId);
         },
         (error) => {
-          console.log('⚠️ خطأ في الحصول على الموقع:', error.code, error.message);
-          // محاولة مرة أخرى باستخدام getCurrentPosition
-          navigator.geolocation.getCurrentPosition(
-            (position) => {
-              const lat = position.coords.latitude.toFixed(6);
-              const lon = position.coords.longitude.toFixed(6);
-              console.log('✅ تم الحصول على الموقع (محاولة ثانية):', lat, lon);
-              setFormData(prev => ({
-                ...prev,
-                latitude: lat,
-                longitude: lon
-              }));
-            },
-            (err) => {
-              console.log('❌ فشل الحصول على الموقع:', err.message);
-            },
-            {
-              enableHighAccuracy: false,
-              timeout: 10000,
-              maximumAge: 60000
-            }
-          );
+          console.log('⚠️ لم يتم الحصول على الموقع:', error.code, error.message);
+          // لا نعرض تنبيه - فقط نترك الحقول فارغة للإدخال اليدوي
+          // المستخدم يمكنه الضغط على زر "الموقع الحالي" لاحقاً
         },
-        {
-          enableHighAccuracy: true,
-          timeout: 8000,
-          maximumAge: 0
-        }
+        options
       );
-      
-      // تنظيف عند إلغاء التحميل
-      return () => {
-        if (watchId) {
-          navigator.geolocation.clearWatch(watchId);
-        }
-      };
     }
   }, [id]);
 
