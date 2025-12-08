@@ -1527,9 +1527,11 @@ async def get_pending_review_count(current_user: dict = Depends(get_current_user
             "review_status": "بانتظار المراجعة"
         }
         
-        # إذا كان المستخدم له مشاريع محددة
-        if len(current_user.get('projects', [])) > 0:
-            query["project"] = {"$in": current_user['projects']}
+        # إذا كان المستخدم له مشاريع محددة (وليس admin)
+        projects = current_user.get('projects') or []
+        if len(projects) > 0:
+            query["project"] = {"$in": projects}
+        # إذا كان admin أو ليس له مشاريع محددة، يرى جميع البلاغات
         
         count = await db.reports.count_documents(query)
         
