@@ -691,6 +691,16 @@ function ReportForm({ user, onLogout }) {
                 <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري (يتم تعبئتها تلقائياً عند الضغط على &quot;الموقع الحالي&quot;)</p>
               </div>
               
+              {/* رسالة نجاح الموقع */}
+              {locationSuccess && (
+                <div className="md:col-span-2 bg-green-50 border border-green-200 rounded-lg p-3 flex items-center gap-2 animate-pulse">
+                  <span className="text-green-500 text-xl">✅</span>
+                  <span className="text-green-700 text-sm font-medium">
+                    تم الحصول على موقعك الحالي تلقائياً!
+                  </span>
+                </div>
+              )}
+              
               <div className="md:col-span-2 grid grid-cols-2 gap-4">
                 <label className="flex items-center space-x-2 space-x-reverse cursor-pointer">
                   <input 
