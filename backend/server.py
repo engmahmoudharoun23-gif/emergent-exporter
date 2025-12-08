@@ -3174,6 +3174,44 @@ async def health_check():
     return {"status": "healthy"}
 
 
+@api_router.get("/reports/pending-review-count")
+async def get_pending_review_count(current_user: dict = Depends(get_current_user)):
+    """
+    إرجاع عدد البلاغات التي بانتظار المراجعة
+    يظهر فقط للمستخدمين:
+    - المستوى 2 (can_create_subusers = true)
+    - المستوى 3 الذين لديهم صلاحيات جميع المحافظات (governorates = [])
+    """
+    try:
+        # التحقق من صلاحيات المستخدم
+        is_level_2 = current_user.get('can_create_subusers') == True
+        is_level_3_all_gov = (
+            current_user.get('can_create_subusers') == False and 
+            len(current_user.get('governorates', [])) == 0
+        )
+        
+        if not (is_level_2 or is_level_3_all_gov or current_user.get('role') == 'admin'):
+            return {"count": 0}
+        
+        # عد البلاغات بانتظار المراجعة
+        query = {
+            "is_deleted": False,
+            "review_status": "بانتظار المراجعة"
+        }
+        
+        # إذا كان المستخدم له مشاريع محددة
+        if len(current_user.get('projects', [])) > 0:
+            query["project"] = {"$in": current_user['projects']}
+        
+        count = await db.reports.count_documents(query)
+        
+        return {"count": count}
+        
+    except Exception as e:
+        logger.error(f"Error getting pending review count: {str(e)}")
+        return {"count": 0}
+
+
 # Include router
 app.include_router(api_router)
 
