@@ -467,6 +467,25 @@ function ReportForm({ user, onLogout }) {
             </div>
           )}
           
+          {/* رسالة توضيحية للموقع - فقط للبلاغات الجديدة */}
+          {!id && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+              <div className="flex items-start gap-3">
+                <span className="text-2xl">📍</span>
+                <div className="flex-1">
+                  <h3 className="text-sm font-semibold text-blue-900 mb-1">
+                    💡 نصيحة: سنحاول الحصول على موقعك تلقائياً
+                  </h3>
+                  <p className="text-xs text-blue-700">
+                    عند فتح هذه الصفحة لأول مرة، سيطلب المتصفح إذن الوصول لموقعك.
+                    <strong> اضغط "السماح" </strong>
+                    لتعبئة الإحداثيات تلقائياً في كل مرة! 🚀
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+          
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
