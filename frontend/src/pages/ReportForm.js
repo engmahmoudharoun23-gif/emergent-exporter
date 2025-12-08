@@ -59,6 +59,35 @@ function ReportForm({ user, onLogout }) {
     if (id) fetchReport();
   }, [id]);
 
+  // الحصول على الموقع تلقائياً عند فتح صفحة إضافة بلاغ جديد
+  useEffect(() => {
+    // فقط للبلاغات الجديدة (ليس للتعديل)
+    if (!id && navigator.geolocation) {
+      // محاولة الحصول على الموقع مباشرة
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude.toFixed(6);
+          const lon = position.coords.longitude.toFixed(6);
+          setFormData(prev => ({
+            ...prev,
+            latitude: lat,
+            longitude: lon
+          }));
+          console.log('✅ تم الحصول على الموقع تلقائياً');
+        },
+        (error) => {
+          // في حالة رفض الإذن أو خطأ، لا نفعل شيء - سيظل الحقل فارغ
+          console.log('الموقع غير متاح:', error.message);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 5000,
+          maximumAge: 0
+        }
+      );
+    }
+  }, [id]);
+
   const fetchContractors = async (project) => {
     try {
       const response = await axios.get(`${API}/contractors?project=${encodeURIComponent(project)}`);
