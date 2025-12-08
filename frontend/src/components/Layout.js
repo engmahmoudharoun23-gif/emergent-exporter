@@ -49,10 +49,10 @@ function Layout({ children, user, onLogout }) {
               {/* Company Logos - Small on the right */}
               <div className="flex items-center gap-2">
                 <div className="bg-white/10 backdrop-blur-sm rounded-lg p-1.5 border border-white/20">
-                  <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-10 w-auto" />
+                  <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-10 w-auto" />
                 </div>
                 <div className="bg-white/10 backdrop-blur-sm rounded-lg p-1.5 border border-white/20">
-                  <img src="/bayt-alkhibra-logo.png" alt="بيت الخبرة" className="h-10 w-auto" />
+                  <img src="/nwc-logo.png" alt="شركة المياة الوطنية" className="h-10 w-auto" />
                 </div>
               </div>
             </div>
