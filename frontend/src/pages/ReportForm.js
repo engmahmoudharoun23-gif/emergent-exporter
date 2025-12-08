@@ -348,23 +348,57 @@ function ReportForm({ user, onLogout }) {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">خط العرض (Latitude)</label>
                 <div className="flex gap-2">
-                  <input type="text" placeholder="24.7136" value={formData.latitude} onChange={(e) => setFormData({...formData, latitude: e.target.value})} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input 
+                    type="text" 
+                    placeholder="24.7136" 
+                    value={formData.latitude} 
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      // السماح بالأرقام والنقطة والإشارة السالبة فقط
+                      if (value === '' || /^-?\d*\.?\d*$/.test(value)) {
+                        setFormData({...formData, latitude: value});
+                      }
+                    }}
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                  />
                   <button
                     type="button"
                     onClick={() => {
                       if (navigator.geolocation) {
+                        const button = document.activeElement;
+                        button.disabled = true;
+                        button.innerHTML = '⏳ جاري...';
+                        
                         navigator.geolocation.getCurrentPosition(
                           (position) => {
+                            const lat = position.coords.latitude.toFixed(6);
+                            const lon = position.coords.longitude.toFixed(6);
                             setFormData({
                               ...formData,
-                              latitude: position.coords.latitude.toString(),
-                              longitude: position.coords.longitude.toString()
+                              latitude: lat,
+                              longitude: lon
                             });
+                            button.disabled = false;
+                            button.innerHTML = '📍 الموقع الحالي';
+                            alert(`✅ تم الحصول على الموقع بنجاح!\n\nخط العرض: ${lat}\nخط الطول: ${lon}`);
                           },
-                          (error) => alert('لم نتمكن من الحصول على الموقع: ' + error.message)
+                          (error) => {
+                            button.disabled = false;
+                            button.innerHTML = '📍 الموقع الحالي';
+                            let errorMsg = 'لم نتمكن من الحصول على الموقع';
+                            if (error.code === 1) errorMsg = 'تم رفض الإذن للوصول للموقع';
+                            else if (error.code === 2) errorMsg = 'الموقع غير متاح';
+                            else if (error.code === 3) errorMsg = 'انتهى وقت الطلب';
+                            alert('❌ ' + errorMsg + '\n\nملاحظة: يجب السماح للمتصفح بالوصول إلى الموقع');
+                          },
+                          {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 0
+                          }
                         );
                       } else {
-                        alert('المتصفح لا يدعم تحديد الموقع');
+                        alert('❌ المتصفح لا يدعم تحديد الموقع\n\nيرجى إدخال الإحداثيات يدوياً');
                       }
                     }}
                     className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors whitespace-nowrap"
@@ -373,7 +407,7 @@ function ReportForm({ user, onLogout }) {
                     📍 الموقع الحالي
                   </button>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري</p>
+                <p className="text-xs text-gray-500 mt-1">الإحداثيات - اختياري (يمكن إدخالها يدوياً أو الحصول عليها تلقائياً)</p>
               </div>
               
               <div>
