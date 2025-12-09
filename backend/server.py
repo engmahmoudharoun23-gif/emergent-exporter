@@ -887,11 +887,16 @@ async def get_reports(
     license_status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None),
     date_to: Optional[str] = Query(None),
+    my_reports: Optional[bool] = Query(False),
     page: Optional[int] = Query(1, ge=1),
     limit: Optional[int] = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user)
 ):
     query = {"is_deleted": False}
+    
+    # فلتر بلاغاتي
+    if my_reports:
+        query["created_by"] = current_user.username
     
     # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
