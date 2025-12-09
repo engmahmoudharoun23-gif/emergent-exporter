@@ -896,7 +896,10 @@ async def get_reports(
     
     # فلتر بلاغاتي
     if my_reports:
-        query["created_by"] = current_user.username
+        query["$or"] = [
+            {"created_by": current_user.id},
+            {"created_by": current_user.username}
+        ]
     
     # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
