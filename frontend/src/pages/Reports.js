@@ -25,8 +25,10 @@ function Reports({ user, onLogout }) {
     contractor: '',
     report_type: '', 
     status: '',
-    license_status: ''  // فلتر جديد للرخص
+    license_status: '',  // فلتر جديد للرخص
+    my_reports: false    // فلتر بلاغاتي
   });
+  const [myReportsCount, setMyReportsCount] = useState(0);  // عدد بلاغاتي
   const [contractors, setContractors] = useState([]);
   const [loadingImages, setLoadingImages] = useState({});  // تتبع الصور قيد التحميل
   const [reportImages, setReportImages] = useState({});     // تخزين الصور المحملة
