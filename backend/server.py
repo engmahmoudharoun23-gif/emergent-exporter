@@ -1501,6 +1501,26 @@ async def get_report_images(report_id: str, current_user: User = Depends(get_cur
     return {"images": report_doc.get('images', [])}
 
 
+@api_router.get("/reports/my-count")
+async def get_my_reports_count(current_user: User = Depends(get_current_user)):
+    """
+    إرجاع عدد البلاغات التي أدخلها المستخدم الحالي
+    """
+    try:
+        query = {
+            "is_deleted": False,
+            "created_by": current_user.username
+        }
+        
+        count = await db.reports.count_documents(query)
+        
+        return {"count": count}
+        
+    except Exception as e:
+        logger.error(f"Error getting my reports count: {str(e)}")
+        return {"count": 0}
+
+
 @api_router.get("/reports/pending-review-count")
 async def get_pending_review_count(current_user: User = Depends(get_current_user)):
     """
