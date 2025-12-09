@@ -182,15 +182,19 @@ function Trash({ user, onLogout }) {
                             </svg>
                             استرداد
                           </button>
-                          <button 
-                            onClick={() => handlePermanentDelete(report.id)} 
-                            className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-1"
-                          >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                            حذف نهائي
-                          </button>
+                          {/* زر الحذف النهائي - فقط للمستخدمين المصرح لهم */}
+                          {(user.username === 'Eng Mahmoud Haroun' || user.role === 'admin') && (
+                            <button 
+                              onClick={() => handlePermanentDelete(report.id)} 
+                              className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-lg font-medium transition-colors flex items-center gap-1"
+                              title="حذف نهائي - لا يمكن استرجاعه"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                              </svg>
+                              حذف نهائي
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
