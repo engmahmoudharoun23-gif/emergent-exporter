@@ -417,12 +417,42 @@ function Reports({ user, onLogout }) {
   return (
     <Layout user={user} onLogout={onLogout}>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <h2 className="text-3xl font-bold text-gray-900">البلاغات</h2>
             <span className="text-sm text-gray-600">
               ({totalReports} بلاغ)
             </span>
+            
+            {/* أيقونة بلاغاتي - تظهر لمستخدمين محددين */}
+            {(user.username === 'Mohamed Esmat' || 
+              user.username === 'ElShazly' || 
+              user.username === 'Eng Mahmoud Haroun' ||
+              user.role === 'admin' ||
+              user.can_create_subusers === true ||
+              (user.governorates && user.governorates.length === 0)) && (
+              <button
+                onClick={toggleMyReports}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  filters.my_reports 
+                    ? 'bg-green-600 text-white shadow-lg' 
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                title="عرض البلاغات التي قمت بإدخالها"
+              >
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/>
+                </svg>
+                <span>بلاغاتي</span>
+                {myReportsCount > 0 && (
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                    filters.my_reports ? 'bg-white text-green-600' : 'bg-green-600 text-white'
+                  }`}>
+                    {myReportsCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
           <Link to="/reports/new" className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">+ إضافة بلاغ جديد</Link>
         </div>
