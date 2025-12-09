@@ -1512,9 +1512,13 @@ async def get_my_reports_count(current_user: User = Depends(get_current_user)):
     إرجاع عدد البلاغات التي أدخلها المستخدم الحالي
     """
     try:
+        # البحث بالـ user_id أو username
         query = {
             "is_deleted": False,
-            "created_by": current_user.username
+            "$or": [
+                {"created_by": current_user.id},
+                {"created_by": current_user.username}
+            ]
         }
         
         count = await db.reports.count_documents(query)
