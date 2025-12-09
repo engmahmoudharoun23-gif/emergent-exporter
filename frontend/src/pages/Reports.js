@@ -389,6 +389,30 @@ function Reports({ user, onLogout }) {
     link.download = `image_${index + 1}.jpg`;
     link.click();
   };
+  
+  // جلب عدد بلاغاتي
+  useEffect(() => {
+    const fetchMyReportsCount = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API}/reports/my-count`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setMyReportsCount(response.data.count || 0);
+      } catch (error) {
+        console.error('Error fetching my reports count:', error);
+      }
+    };
+    
+    fetchMyReportsCount();
+  }, []);
+  
+  // دالة للتبديل بين جميع البلاغات وبلاغاتي
+  const toggleMyReports = () => {
+    const newMyReports = !filters.my_reports;
+    setFilters({...filters, my_reports: newMyReports});
+    setCurrentPage(1);
+  };
 
   return (
     <Layout user={user} onLogout={onLogout}>
