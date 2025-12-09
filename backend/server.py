@@ -2001,7 +2001,11 @@ async def permanently_delete_report_v2(report_id: str, current_user: User = Depe
 
 
 @api_router.delete("/reports-trash/{report_id}/permanent")
-async def permanently_delete_report(report_id: str, current_user: User = Depends(get_current_admin_user)):
+async def permanently_delete_report(report_id: str, current_user: User = Depends(get_current_user)):
+    # التحقق من الصلاحيات: فقط Admin أو Eng Mahmoud Haroun
+    if current_user.role != "admin" and current_user.username != "Eng Mahmoud Haroun":
+        raise HTTPException(status_code=403, detail="ليس لديك صلاحية الحذف النهائي")
+    
     query = {"id": report_id, "is_deleted": True}
     
     # فلترة حسب صلاحيات المشاريع والمحافظات
