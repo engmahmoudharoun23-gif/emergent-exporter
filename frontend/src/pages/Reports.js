@@ -412,7 +412,9 @@ function Reports({ user, onLogout }) {
         const response = await axios.get(`${API}/users/level3`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        setLevel3Users(response.data.users || []);
+        const users = response.data.users || [];
+        console.log('Level 3 Users fetched:', users.length);
+        setLevel3Users(users);
       } catch (error) {
         console.error('Error fetching level3 users:', error);
       }
