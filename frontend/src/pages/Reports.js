@@ -1026,7 +1026,26 @@ function Reports({ user, onLogout }) {
                 {loading ? (
                   <tr><td colSpan="13" className="px-6 py-4 text-center text-gray-500">جاري التحميل...</td></tr>
                 ) : reports.length === 0 ? (
-                  <tr><td colSpan="13" className="px-6 py-4 text-center text-gray-500">لا توجد بلاغات</td></tr>
+                  <tr>
+                    <td colSpan="13" className="px-6 py-8 text-center">
+                      <div className="flex flex-col items-center justify-center space-y-3">
+                        <svg className="w-16 h-16 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <div className="text-lg font-semibold text-gray-600">
+                          {filters.project ? (
+                            <>
+                              <p className="text-xl">📭 لا توجد بلاغات لهذا المشروع</p>
+                              <p className="text-sm text-gray-500 mt-2">المشروع: {filters.project}</p>
+                              <p className="text-xs text-gray-400 mt-1">هذا المشروع لا يحتوي على بلاغات حالياً</p>
+                            </>
+                          ) : (
+                            <p>لا توجد بلاغات</p>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
                 ) : (
                   reports.map(report => (
                     <tr key={report.id} className={selectedReports.includes(report.id) ? 'bg-blue-50' : ''}>
