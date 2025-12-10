@@ -985,6 +985,21 @@ async def get_reports(
     if status:
         query["status"] = status
     
+    # فلتر حسب المستخدم (للـ Admin ومستوى 2 ومحمود هارون ومدحت)
+    if created_by:
+        # البحث بـ username أو user_id
+        if "$and" in query:
+            # إذا كان هناك $and موجود، نضيف شرط جديد
+            query["$and"].append({
+                "$or": [
+                    {"created_by": created_by},
+                    {"created_by": {"$regex": created_by, "$options": "i"}}
+                ]
+            })
+        else:
+            # إذا لم يكن هناك $and، نستخدم created_by مباشرة
+            query["created_by"] = created_by
+    
     # فلترة حسب حالة الرخصة أو الحالة
     if license_status == 'status_fixed':
         # تم الإصلاح فقط
@@ -2545,6 +2560,21 @@ async def export_reports_excel(
     if status:
         query["status"] = status
     
+    # فلتر حسب المستخدم (للـ Admin ومستوى 2 ومحمود هارون ومدحت)
+    if created_by:
+        # البحث بـ username أو user_id
+        if "$and" in query:
+            # إذا كان هناك $and موجود، نضيف شرط جديد
+            query["$and"].append({
+                "$or": [
+                    {"created_by": created_by},
+                    {"created_by": {"$regex": created_by, "$options": "i"}}
+                ]
+            })
+        else:
+            # إذا لم يكن هناك $and، نستخدم created_by مباشرة
+            query["created_by"] = created_by
+    
     # فلترة حسب حالة الرخصة أو الحالة
     if license_status == 'status_fixed':
         query["status"] = "تم الإصلاح"
@@ -3094,6 +3124,21 @@ async def export_reports_pdf(
     
     if status:
         query["status"] = status
+    
+    # فلتر حسب المستخدم (للـ Admin ومستوى 2 ومحمود هارون ومدحت)
+    if created_by:
+        # البحث بـ username أو user_id
+        if "$and" in query:
+            # إذا كان هناك $and موجود، نضيف شرط جديد
+            query["$and"].append({
+                "$or": [
+                    {"created_by": created_by},
+                    {"created_by": {"$regex": created_by, "$options": "i"}}
+                ]
+            })
+        else:
+            # إذا لم يكن هناك $and، نستخدم created_by مباشرة
+            query["created_by"] = created_by
     
     # فلترة حسب حالة الرخصة أو الحالة
     if license_status == 'status_fixed':
