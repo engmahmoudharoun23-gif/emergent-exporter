@@ -907,13 +907,24 @@ async def get_reports(
         if len(current_user.projects) > 0:
             query["project"] = {"$in": current_user.projects}
         
-        # فلترة حسب صلاحيات المحافظات إذا كانت محددة
+        # فلترة حسب صلاحيات المحافظات
         if len(current_user.governorates) > 0:
+            # مستوى 3 له محافظات محددة - يرى بلاغاته فقط في محافظاته
             query["governorate"] = {"$in": current_user.governorates}
-            # جميع المستخدمين يروا البلاغات في محافظاتهم بغض النظر عن من أنشأها
-            # هذا يسمح للمستوى الثالث برؤية بلاغات المستويات الأعلى في محافظاتهم
+            
+            # إضافة فلتر created_by ليرى بلاغاته فقط
+            if not my_reports:  # إذا لم يكن فلتر "بلاغاتي" مفعل
+                # نضيف شرط created_by تلقائياً لمستوى 3
+                if "$or" not in query:
+                    query["$or"] = [
+                        {"created_by": current_user.id},
+                        {"created_by": current_user.username}
+                    ]
+                else:
+                    # إذا كان هناك $or موجود (من my_reports)، نبقيه كما هو
+                    pass
         else:
-            # لديه صلاحية جميع المحافظات (قائمة فارغة) = لا نحدد المنشئ
+            # لديه صلاحية جميع المحافظات (قائمة فارغة) = مستوى 2 أو محمود هارون
             # سيرى جميع البلاغات في مشاريعه
             pass
     
