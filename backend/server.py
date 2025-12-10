@@ -25,6 +25,11 @@ import base64
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from PIL import Image
 from io import BytesIO
+import time
+
+# Simple in-memory cache for dashboard stats
+stats_cache = {}
+CACHE_TTL = 300  # 5 minutes
 
 
 ROOT_DIR = Path(__file__).parent
