@@ -530,23 +530,21 @@ function Reports({ user, onLogout }) {
                 </div>
                 
                 {/* فلتر المستخدم - يظهر فقط للمستخدمين المصرح لهم */}
-                {level3Users && level3Users.length > 0 ? (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">المستخدم</label>
-                    <select 
-                      value={filters.created_by} 
-                      onChange={(e) => setFilters({...filters, created_by: e.target.value})} 
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="">جميع المستخدمين</option>
-                      {level3Users.map(user => (
-                        <option key={user.id} value={user.id}>
-                          {user.full_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : null}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">المستخدم</label>
+                  <select 
+                    value={filters.created_by} 
+                    onChange={(e) => setFilters({...filters, created_by: e.target.value})} 
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">جميع المستخدمين</option>
+                    {level3Users && level3Users.map(user => (
+                      <option key={user.id} value={user.id}>
+                        {user.full_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">المقاول</label>
