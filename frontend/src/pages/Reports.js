@@ -26,9 +26,11 @@ function Reports({ user, onLogout }) {
     report_type: '', 
     status: '',
     license_status: '',  // فلتر جديد للرخص
-    my_reports: false    // فلتر بلاغاتي
+    my_reports: false,   // فلتر بلاغاتي
+    created_by: ''       // فلتر حسب المستخدم
   });
   const [myReportsCount, setMyReportsCount] = useState(0);  // عدد بلاغاتي
+  const [level3Users, setLevel3Users] = useState([]);  // قائمة مستخدمي المستوى 3
   const [contractors, setContractors] = useState([]);
   const [loadingImages, setLoadingImages] = useState({});  // تتبع الصور قيد التحميل
   const [reportImages, setReportImages] = useState({});     // تخزين الصور المحملة
