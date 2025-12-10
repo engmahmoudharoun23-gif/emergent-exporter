@@ -2222,6 +2222,9 @@ async def get_dashboard_stats(
     """الحصول على إحصائيات لوحة التحكم"""
     query = {"is_deleted": False}
     
+    # قائمة المستخدمين الذين يرون بلاغاتهم فقط تلقائياً
+    restricted_users = ["Mohamed Esmat", "ElShazly"]
+    
     # التصفية الهرمية: عرض إحصائيات تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
         # تصفية حسب صلاحيات المشاريع إذا كانت محددة
@@ -2231,7 +2234,13 @@ async def get_dashboard_stats(
         # تصفية حسب صلاحيات المحافظات إذا كانت محددة
         if current_user.governorates:
             query["governorate"] = {"$in": current_user.governorates}
-            # جميع المستخدمين يروا البلاغات في محافظاتهم بغض النظر عن من أنشأها
+            
+            # فقط محمد عصمت والشاذلي يرون إحصائيات بلاغاتهم فقط
+            if current_user.username in restricted_users:
+                query["$or"] = [
+                    {"created_by": current_user.id},
+                    {"created_by": current_user.username}
+                ]
     
     # إحصائيات عامة
     total_reports = await db.reports.count_documents(query)
