@@ -503,12 +503,10 @@ function Reports({ user, onLogout }) {
                 />
               </div>
               
-              {/* فلتر المستخدم - صف منفصل - يظهر فقط للمشروع الغربي */}
-              {level3Users && level3Users.length > 0 && (
-                filters.project === '' || 
-                filters.project === 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط' ||
-                !filters.project
-              ) && (
+              {/* فلتر المستخدم - صف منفصل - يظهر فقط للمشروع الغربي أو عند عدم اختيار مشروع */}
+              {level3Users && level3Users.length > 0 && 
+               filters.project !== 'مشروع إصلاح أعمال المحافظات الشمالية' &&
+               filters.project !== 'مشروع إصلاح أعمال المحافظات الجنوبية' && (
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-1">فلترة حسب المستخدم (المشروع الغربي)</label>
                   <select 
