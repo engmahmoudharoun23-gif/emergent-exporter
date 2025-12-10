@@ -1314,7 +1314,8 @@ async def get_reports_stats(
         }
     ]
     
-    result = await db.reports.aggregate(pipeline).to_list(1)
+    # استخدام allowDiskUse للعمليات الكبيرة
+    result = await db.reports.aggregate(pipeline, allowDiskUse=True).to_list(1)
     
     if not result:
         return {
