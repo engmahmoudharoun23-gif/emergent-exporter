@@ -897,6 +897,9 @@ async def get_reports(
     # متغير لتتبع فلتر created_by
     created_by_filter = None
     
+    # قائمة المستخدمين الذين يرون بلاغاتهم فقط تلقائياً
+    restricted_users = ["Mohamed Esmat", "ElShazly"]
+    
     # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
         # فلترة حسب صلاحيات المشاريع إذا كانت محددة
@@ -905,18 +908,27 @@ async def get_reports(
         
         # فلترة حسب صلاحيات المحافظات
         if len(current_user.governorates) > 0:
-            # مستوى 3 له محافظات محددة - يرى بلاغاته فقط في محافظاته
+            # يرى بلاغات في محافظاته
             query["governorate"] = {"$in": current_user.governorates}
             
-            # إضافة فلتر created_by تلقائياً لمستوى 3
-            created_by_filter = {
-                "$or": [
-                    {"created_by": current_user.id},
-                    {"created_by": current_user.username}
-                ]
-            }
+            # فقط المستخدمون المحددون (محمد عصمت والشاذلي) يرون بلاغاتهم فقط
+            if current_user.username in restricted_users:
+                created_by_filter = {
+                    "$or": [
+                        {"created_by": current_user.id},
+                        {"created_by": current_user.username}
+                    ]
+                }
+            elif my_reports:
+                # المستخدمون الآخرون مثل محمود هارون ومدحت - فقط عند تفعيل "بلاغاتي"
+                created_by_filter = {
+                    "$or": [
+                        {"created_by": current_user.id},
+                        {"created_by": current_user.username}
+                    ]
+                }
         else:
-            # لديه صلاحية جميع المحافظات (قائمة فارغة) = مستوى 2 أو محمود هارون
+            # لديه صلاحية جميع المحافظات (قائمة فارغة) = مستوى 2
             # سيرى جميع البلاغات في مشاريعه
             # فقط إذا كان فلتر "بلاغاتي" مفعل
             if my_reports:
