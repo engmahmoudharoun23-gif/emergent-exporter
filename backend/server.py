@@ -1154,12 +1154,22 @@ async def get_reports_stats(
     # بناء الفلتر - يجب تضمين البلاغات غير المحذوفة فقط
     query_filter = {"is_deleted": False}
     
+    # قائمة المستخدمين الذين يرون بلاغاتهم فقط
+    restricted_users = ["Mohamed Esmat", "ElShazly"]
+    
     # التصفية الهرمية: عرض إحصائيات تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != 'admin':
         # إذا كان لديه صلاحيات محافظات محددة (ليس جميع المحافظات)
         if len(current_user.governorates) > 0:
-            # جميع المستخدمين يروا البلاغات في محافظاتهم بغض النظر عن من أنشأها
+            # المحافظات
             query_filter['governorate'] = {'$in': current_user.governorates}
+            
+            # فقط محمد عصمت والشاذلي يرون بلاغاتهم فقط
+            if current_user.username in restricted_users:
+                query_filter['$or'] = [
+                    {'created_by': current_user.id},
+                    {'created_by': current_user.username}
+                ]
         else:
             # لديه صلاحية جميع المحافظات (قائمة فارغة) - لا يوجد فلتر محافظات
             pass
