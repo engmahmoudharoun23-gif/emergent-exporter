@@ -546,7 +546,7 @@ function Reports({ user, onLogout }) {
                       ))}
                     </select>
                   </div>
-                )}
+                ) : null}
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">المقاول</label>
