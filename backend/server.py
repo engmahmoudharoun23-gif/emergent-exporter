@@ -1363,7 +1363,7 @@ async def get_reports_stats(
     # دعم كل من "أسفلت" و "إسفلت"
     asphalt = by_type.get('أسفلت', 0) + by_type.get('إسفلت', 0) + by_type.get('اسفلت', 0)
     
-    return {
+    result = {
         'total': total,
         'fixed': fixed,
         'asphalt_remaining': asphalt_remaining,
@@ -1375,6 +1375,11 @@ async def get_reports_stats(
         'tile': tile,
         'asphalt': asphalt
     }
+    
+    # Store in cache
+    stats_cache[cache_key] = (result, current_time)
+    
+    return result
 
 
 @api_router.get("/reports/governorate-48h-counts")
