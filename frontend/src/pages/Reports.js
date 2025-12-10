@@ -503,7 +503,24 @@ function Reports({ user, onLogout }) {
                 />
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
+              {/* فلتر المستخدم - صف منفصل */}
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">فلترة حسب المستخدم</label>
+                <select 
+                  value={filters.created_by} 
+                  onChange={(e) => setFilters({...filters, created_by: e.target.value})} 
+                  className="w-full md:w-1/3 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                >
+                  <option value="">جميع المستخدمين</option>
+                  {level3Users && level3Users.map(user => (
+                    <option key={user.id} value={user.id}>
+                      {user.full_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">المحافظة</label>
                   <select 
