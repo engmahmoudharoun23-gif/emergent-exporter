@@ -888,6 +888,7 @@ async def get_reports(
     date_from: Optional[str] = Query(None),
     date_to: Optional[str] = Query(None),
     my_reports: Optional[bool] = Query(False),
+    created_by: Optional[str] = Query(None),
     page: Optional[int] = Query(1, ge=1),
     limit: Optional[int] = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user)
