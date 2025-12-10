@@ -111,9 +111,23 @@ function NewDashboard({ user, onLogout }) {
   const [governorate48hBadges, setGovernorate48hBadges] = useState([]);
 
   useEffect(() => {
-    fetchProjectsData();
-    fetchLast48HoursCounts();
-    fetchGovernorate48hBadges();
+    // تحميل البيانات بشكل تدريجي لتحسين الأداء
+    const loadData = async () => {
+      // 1. تحميل البيانات الأساسية أولاً (الأسرع)
+      await fetchLast48HoursCounts();
+      
+      // 2. تأخير بسيط ثم تحميل الأيقونات
+      setTimeout(() => {
+        fetchGovernorate48hBadges();
+      }, 500);
+      
+      // 3. تأخير أكبر ثم تحميل بيانات المشاريع (الأثقل)
+      setTimeout(() => {
+        fetchProjectsData();
+      }, 1000);
+    };
+    
+    loadData();
   }, [selectedMonth]);
   
   // تحديث الأيقونات كل 10 ثوان
