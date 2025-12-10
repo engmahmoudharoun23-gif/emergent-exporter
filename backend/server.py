@@ -894,6 +894,9 @@ async def get_reports(
 ):
     query = {"is_deleted": False}
     
+    # متغير لتتبع فلتر created_by
+    created_by_filter = None
+    
     # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
         # فلترة حسب صلاحيات المشاريع إذا كانت محددة
@@ -905,27 +908,51 @@ async def get_reports(
             # مستوى 3 له محافظات محددة - يرى بلاغاته فقط في محافظاته
             query["governorate"] = {"$in": current_user.governorates}
             
-            # إضافة فلتر created_by تلقائياً لمستوى 3 (إلا إذا كان فلتر "بلاغاتي" مفعل)
-            query["$or"] = [
-                {"created_by": current_user.id},
-                {"created_by": current_user.username}
-            ]
+            # إضافة فلتر created_by تلقائياً لمستوى 3
+            created_by_filter = {
+                "$or": [
+                    {"created_by": current_user.id},
+                    {"created_by": current_user.username}
+                ]
+            }
         else:
             # لديه صلاحية جميع المحافظات (قائمة فارغة) = مستوى 2 أو محمود هارون
             # سيرى جميع البلاغات في مشاريعه
             # فقط إذا كان فلتر "بلاغاتي" مفعل
             if my_reports:
-                query["$or"] = [
-                    {"created_by": current_user.id},
-                    {"created_by": current_user.username}
-                ]
+                created_by_filter = {
+                    "$or": [
+                        {"created_by": current_user.id},
+                        {"created_by": current_user.username}
+                    ]
+                }
+    elif my_reports:
+        # Admin مع فلتر "بلاغاتي"
+        created_by_filter = {
+            "$or": [
+                {"created_by": current_user.id},
+                {"created_by": current_user.username}
+            ]
+        }
     
+    # دمج فلتر created_by مع البحث إذا لزم الأمر
+    search_filter = None
     if search:
         # البحث في رقم البلاغ أو رقم الرخصة
-        query["$or"] = [
-            {"report_number": {"$regex": search, "$options": "i"}},
-            {"license_number": {"$regex": search, "$options": "i"}}
-        ]
+        search_filter = {
+            "$or": [
+                {"report_number": {"$regex": search, "$options": "i"}},
+                {"license_number": {"$regex": search, "$options": "i"}}
+            ]
+        }
+    
+    # دمج الفلاتر باستخدام $and
+    if created_by_filter and search_filter:
+        query["$and"] = [created_by_filter, search_filter]
+    elif created_by_filter:
+        query.update(created_by_filter)
+    elif search_filter:
+        query.update(search_filter)
     
     if license_number:
         query["license_number"] = {"$regex": license_number, "$options": "i"}
