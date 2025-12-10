@@ -894,13 +894,6 @@ async def get_reports(
 ):
     query = {"is_deleted": False}
     
-    # فلتر بلاغاتي
-    if my_reports:
-        query["$or"] = [
-            {"created_by": current_user.id},
-            {"created_by": current_user.username}
-        ]
-    
     # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
     if current_user.role != "admin":
         # فلترة حسب صلاحيات المشاريع إذا كانت محددة
@@ -912,21 +905,20 @@ async def get_reports(
             # مستوى 3 له محافظات محددة - يرى بلاغاته فقط في محافظاته
             query["governorate"] = {"$in": current_user.governorates}
             
-            # إضافة فلتر created_by ليرى بلاغاته فقط
-            if not my_reports:  # إذا لم يكن فلتر "بلاغاتي" مفعل
-                # نضيف شرط created_by تلقائياً لمستوى 3
-                if "$or" not in query:
-                    query["$or"] = [
-                        {"created_by": current_user.id},
-                        {"created_by": current_user.username}
-                    ]
-                else:
-                    # إذا كان هناك $or موجود (من my_reports)، نبقيه كما هو
-                    pass
+            # إضافة فلتر created_by تلقائياً لمستوى 3 (إلا إذا كان فلتر "بلاغاتي" مفعل)
+            query["$or"] = [
+                {"created_by": current_user.id},
+                {"created_by": current_user.username}
+            ]
         else:
             # لديه صلاحية جميع المحافظات (قائمة فارغة) = مستوى 2 أو محمود هارون
             # سيرى جميع البلاغات في مشاريعه
-            pass
+            # فقط إذا كان فلتر "بلاغاتي" مفعل
+            if my_reports:
+                query["$or"] = [
+                    {"created_by": current_user.id},
+                    {"created_by": current_user.username}
+                ]
     
     if search:
         # البحث في رقم البلاغ أو رقم الرخصة
