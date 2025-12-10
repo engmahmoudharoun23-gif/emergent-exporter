@@ -2524,6 +2524,7 @@ async def export_reports_excel(
     license_status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None),
     date_to: Optional[str] = Query(None),
+    created_by: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
 ):
     query = {"is_deleted": False}
