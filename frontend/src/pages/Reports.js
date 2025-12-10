@@ -93,6 +93,38 @@ function Reports({ user, onLogout }) {
     fetchContractors();
   }, [currentPage, reportsPerPage]);
   
+  // جلب قائمة المستخدمين والعدد مرة واحدة عند التحميل
+  useEffect(() => {
+    const fetchLevel3Users = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API}/users/level3`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const users = response.data.users || [];
+        console.log('Level 3 Users fetched:', users.length);
+        setLevel3Users(users);
+      } catch (error) {
+        console.error('Error fetching level3 users:', error);
+      }
+    };
+    
+    const fetchMyReportsCount = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API}/reports/my-count`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setMyReportsCount(response.data.count || 0);
+      } catch (error) {
+        console.error('Error fetching my reports count:', error);
+      }
+    };
+    
+    fetchLevel3Users();
+    fetchMyReportsCount();
+  }, []);
+  
   const fetchContractors = async () => {
     try {
       const response = await axios.get(`${API}/contractors`);
