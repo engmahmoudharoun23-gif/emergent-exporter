@@ -424,38 +424,6 @@ function Reports({ user, onLogout }) {
     link.click();
   };
   
-  // جلب عدد بلاغاتي وقائمة المستخدمين
-  useEffect(() => {
-    const fetchMyReportsCount = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        const response = await axios.get(`${API}/reports/my-count`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        setMyReportsCount(response.data.count || 0);
-      } catch (error) {
-        console.error('Error fetching my reports count:', error);
-      }
-    };
-    
-    const fetchLevel3Users = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        const response = await axios.get(`${API}/users/level3`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const users = response.data.users || [];
-        console.log('Level 3 Users fetched:', users.length);
-        setLevel3Users(users);
-      } catch (error) {
-        console.error('Error fetching level3 users:', error);
-      }
-    };
-    
-    fetchMyReportsCount();
-    fetchLevel3Users();
-  }, []);
-  
   // دالة للتبديل بين جميع البلاغات وبلاغاتي
   const toggleMyReports = () => {
     const newMyReports = !filters.my_reports;
