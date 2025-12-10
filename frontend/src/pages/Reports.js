@@ -530,7 +530,7 @@ function Reports({ user, onLogout }) {
                 </div>
                 
                 {/* فلتر المستخدم - يظهر فقط للمستخدمين المصرح لهم */}
-                {level3Users.length > 0 && (
+                {level3Users && level3Users.length > 0 ? (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">المستخدم</label>
                     <select 
