@@ -1154,10 +1154,17 @@ async def get_reports_stats(
     month: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
 ):
-    """الحصول على إحصائيات البلاغات بسرعة"""
+    """الحصول على إحصائيات البلاغات بسرعة مع caching"""
     
-    # تحسين: للمستخدمين الذين لديهم بيانات كثيرة، استخدم allowDiskUse
-    # هذا يسمح لـ MongoDB باستخدام disk للعمليات الكبيرة
+    # Check cache first
+    cache_key = f"stats_{current_user.id}_{project}_{month}"
+    current_time = time.time()
+    
+    if cache_key in stats_cache:
+        cached_data, cached_time = stats_cache[cache_key]
+        if current_time - cached_time < CACHE_TTL:
+            # Return cached data
+            return cached_data
     
     # بناء الفلتر - يجب تضمين البلاغات غير المحذوفة فقط
     query_filter = {"is_deleted": False}
