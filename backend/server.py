@@ -1551,6 +1551,43 @@ async def get_report_images(report_id: str, current_user: User = Depends(get_cur
     return {"images": report_doc.get('images', [])}
 
 
+@api_router.get("/users/level3")
+async def get_level3_users(current_user: User = Depends(get_current_user)):
+    """
+    إرجاع قائمة مستخدمي المستوى 3 للفلترة
+    يظهر فقط للـ Admin ومستوى 2 ومحمود هارون ومدحت
+    """
+    try:
+        # التحقق من الصلاحيات
+        is_admin = current_user.role == "admin"
+        is_level_2 = current_user.can_create_subusers == True
+        is_mahmoud = current_user.username == "Eng Mahmoud Haroun"
+        is_medhat = current_user.username == "Medhat Hussien"
+        
+        if not (is_admin or is_level_2 or is_mahmoud or is_medhat):
+            return {"users": []}
+        
+        # الحصول على مستخدمي المستوى 3 المحددين
+        users = await db.users.find(
+            {
+                "username": {"$in": ["Mohamed Esmat", "ElShazly"]},
+                "can_create_subusers": False
+            },
+            {
+                "_id": 0,
+                "id": 1,
+                "username": 1,
+                "full_name": 1
+            }
+        ).to_list(10)
+        
+        return {"users": users}
+        
+    except Exception as e:
+        logger.error(f"Error getting level3 users: {str(e)}")
+        return {"users": []}
+
+
 @api_router.get("/reports/my-count")
 async def get_my_reports_count(current_user: User = Depends(get_current_user)):
     """
