@@ -3868,8 +3868,7 @@ async def get_simple_messages(other_user_id: str, current_user: User = Depends(g
 # إرسال رسالة
 @api_router.post("/chat/simple/send")
 async def send_simple_message(
-    receiver_id: str,
-    message: str,
+    request: dict,
     current_user: User = Depends(get_current_user)
 ):
     msg = {
