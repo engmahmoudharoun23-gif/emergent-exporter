@@ -87,7 +87,17 @@
     "last": "الأخيرة",
     "previous": "السابق",
     "next": "التالي",
-    "reportsPerPage": "عدد البلاغات في الصفحة"
+    "reportsPerPage": "عدد البلاغات في الصفحة",
+    "searchAndFilter": "البحث والفلترة",
+    "project": "المشروع",
+    "licenseStatus": "حالة الرخصة",
+    "allLicenseStatuses": "جميع حالات الرخص",
+    "dateFrom": "من تاريخ",
+    "dateTo": "إلى تاريخ",
+    "newBadge": "جديد",
+    "pending": "بانتظار المراجعة",
+    "reviewed": "تمت المراجعة",
+    "noReports": "لا توجد بلاغات لهذا المشروع"
   },
   "dashboard": {
     "title": "لوحة التحكم",
