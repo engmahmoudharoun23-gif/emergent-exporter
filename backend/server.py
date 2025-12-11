@@ -3891,6 +3891,16 @@ async def send_simple_message(
     return {"success": True, "message_id": msg["id"]}
 
 
+# عدد الرسائل غير المقروءة
+@api_router.get("/chat/unread-count")
+async def get_unread_count(current_user: User = Depends(get_current_user)):
+    count = await db.simple_messages.count_documents({
+        "receiver_id": current_user.id,
+        "is_read": False
+    })
+    return {"count": count}
+
+
 @api_router.get("/health")
 async def health_check():
     return {"status": "healthy"}
