@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://field-reports-4.preview.emergentagent.com/
+**الموقع المنشور:** https://fullstack-sync-3.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`

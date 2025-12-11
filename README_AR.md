@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://field-reports-4.preview.emergentagent.com/
+https://fullstack-sync-3.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 
