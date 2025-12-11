@@ -3740,21 +3740,21 @@ async def get_conversations(current_user: User = Depends(get_current_user)):
 async def get_messages(other_user_id: str, current_user: User = Depends(get_current_user)):
     messages = await db.messages.find({
         "$or": [
-            {"sender_id": current_user['id'], "receiver_id": other_user_id},
-            {"sender_id": other_user_id, "receiver_id": current_user['id']}
+            {"sender_id": current_user.id, "receiver_id": other_user_id},
+            {"sender_id": other_user_id, "receiver_id": current_user.id}
         ]
     }, {"_id": 0}).sort("created_at", 1).to_list(1000)
     
     # تحديث الرسائل كـ مقروءة
     await db.messages.update_many(
-        {"sender_id": other_user_id, "receiver_id": current_user['id'], "is_read": False},
+        {"sender_id": other_user_id, "receiver_id": current_user.id, "is_read": False},
         {"$set": {"is_read": True, "read_at": datetime.now(timezone.utc).isoformat()}}
     )
     
     # إرسال إشعار بالقراءة
     await manager.send_personal_message({
         'type': 'messages_read',
-        'reader_id': current_user['id']
+        'reader_id': current_user.id
     }, other_user_id)
     
     return messages
