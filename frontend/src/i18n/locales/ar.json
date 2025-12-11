@@ -97,7 +97,27 @@
     "newBadge": "جديد",
     "pending": "بانتظار المراجعة",
     "reviewed": "تمت المراجعة",
-    "noReports": "لا توجد بلاغات لهذا المشروع"
+    "noReports": "لا توجد بلاغات لهذا المشروع",
+    "tableHeaders": {
+      "governorate": "المحافظة",
+      "reportNumber": "رقم البلاغ",
+      "receiveDate": "تاريخ الاستلام",
+      "licenseNumber": "رقم الرخصة",
+      "contractor": "المقاول",
+      "closedDate": "تاريخ الإغلاق",
+      "status": "الحالة",
+      "reportType": "نوع البلاغ",
+      "createdBy": "أضيف بواسطة",
+      "reviewStatus": "حالة المراجعة",
+      "notes": "الملاحظات",
+      "images": "الصور",
+      "actions": "إجراءات"
+    },
+    "actions": {
+      "edit": "تعديل",
+      "delete": "حذف",
+      "viewImages": "عرض الصور"
+    }
   },
   "dashboard": {
     "title": "لوحة التحكم",

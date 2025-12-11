@@ -97,7 +97,27 @@
     "newBadge": "New",
     "pending": "Pending Review",
     "reviewed": "Reviewed",
-    "noReports": "No reports for this project"
+    "noReports": "No reports for this project",
+    "tableHeaders": {
+      "governorate": "Governorate",
+      "reportNumber": "Report Number",
+      "receiveDate": "Receive Date",
+      "licenseNumber": "License Number",
+      "contractor": "Contractor",
+      "closedDate": "Closed Date",
+      "status": "Status",
+      "reportType": "Report Type",
+      "createdBy": "Created By",
+      "reviewStatus": "Review Status",
+      "notes": "Notes",
+      "images": "Images",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "viewImages": "View Images"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
