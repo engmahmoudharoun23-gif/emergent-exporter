@@ -308,11 +308,12 @@ function Reports({ user, onLogout }) {
     }
   };
   
-  // دالة للتحقق من البلاغ الجديد (آخر 24 ساعة)
-  const isNewReport = (createdAt) => {
-    const reportDate = new Date(createdAt);
+  // دالة للتحقق من البلاغ الجديد (آخر 24 ساعة من تاريخ الإضافة)
+  const isNewReport = (addedAt) => {
+    if (!addedAt) return false;
+    const reportAddedDate = new Date(addedAt);
     const now = new Date();
-    const hoursDiff = (now - reportDate) / (1000 * 60 * 60);
+    const hoursDiff = (now - reportAddedDate) / (1000 * 60 * 60);
     return hoursDiff <= 24;
   };
   
@@ -1080,7 +1081,7 @@ function Reports({ user, onLogout }) {
                   </tr>
                 ) : (
                   reports.map(report => {
-                    const isNew = isNewReport(report.created_at);
+                    const isNew = isNewReport(report.added_at || report.created_at);
                     return (
                     <tr key={report.id} className={`${selectedReports.includes(report.id) ? 'bg-blue-50' : ''} ${isNew ? 'bg-green-50 border-l-4 border-green-500' : ''}`}>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
