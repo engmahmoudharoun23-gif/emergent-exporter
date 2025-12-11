@@ -1210,7 +1210,9 @@ function Reports({ user, onLogout }) {
                         <button onClick={() => handleDelete(report.id)} className="text-red-600 hover:text-red-900">حذف</button>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
+                )
                 )}
               </tbody>
             </table>
