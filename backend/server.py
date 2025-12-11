@@ -3767,7 +3767,7 @@ async def edit_message(
     new_message: str = Form(...),
     current_user: User = Depends(get_current_user)
 ):
-    msg = await db.messages.find_one({"id": message_id, "sender_id": current_user['id']}, {"_id": 0})
+    msg = await db.messages.find_one({"id": message_id, "sender_id": current_user.id}, {"_id": 0})
     
     if not msg:
         raise HTTPException(404, "الرسالة غير موجودة")
