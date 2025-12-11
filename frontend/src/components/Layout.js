@@ -384,12 +384,17 @@ function Layout({ children, user, onLogout }) {
             <Link
               to="/chat"
               onClick={() => setSidebarOpen(false)}
-              className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/chat') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/chat') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'} relative`}
             >
               <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
               {t('sidebar.chat')}
+              {unreadMessagesCount > 0 && (
+                <span className="absolute top-1 right-1 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse shadow-lg">
+                  {unreadMessagesCount}
+                </span>
+              )}
             </Link>
 
             <Link
