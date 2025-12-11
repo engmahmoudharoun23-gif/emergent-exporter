@@ -7,10 +7,19 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 function Layout({ children, user, onLogout }) {
+  const { t, i18n } = useTranslation();
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
   const location = useLocation();
+  
+  // تبديل اللغة
+  const toggleLanguage = () => {
+    const newLang = i18n.language === 'ar' ? 'en' : 'ar';
+    i18n.changeLanguage(newLang);
+    document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = newLang;
+  };
 
   const isActive = (path) => location.pathname === path;
   
