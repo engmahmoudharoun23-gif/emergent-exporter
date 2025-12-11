@@ -112,7 +112,7 @@ function Layout({ children, user, onLogout }) {
                   </svg>
                 </div>
                 <h1 className="text-xs sm:text-sm md:text-lg lg:text-xl xl:text-2xl font-bold text-white leading-tight">
-                  نظام إدارة البلاغات المستلمة من WFM
+                  {t('header.title')}
                 </h1>
               </div>
               <div className="hidden sm:flex items-center justify-center gap-2 md:gap-3 flex-wrap">
