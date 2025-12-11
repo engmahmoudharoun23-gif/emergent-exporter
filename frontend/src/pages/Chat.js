@@ -24,15 +24,15 @@ function Chat({ user, onLogout }) {
     fetchUsers();
   }, []);
 
-  // تحديث الرسائل تلقائياً كل 3 ثواني
+  // تحديث الرسائل تلقائياً كل 5 ثواني (تقليل الحمل)
   useEffect(() => {
     if (selectedUser) {
       const interval = setInterval(() => {
         fetchMessages(selectedUser.id, true);
-      }, 3000);
+      }, 5000); // زيادة الفترة من 3 إلى 5 ثواني
       return () => clearInterval(interval);
     }
-  }, [selectedUser]);
+  }, [selectedUser, messages]); // إضافة messages كـ dependency
   
   const fetchUsers = async () => {
     try {
