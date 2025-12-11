@@ -3595,8 +3595,6 @@ async def startup_db():
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
-
-
 # ============= CHAT WEBSOCKET & ENDPOINTS =============
 
 # WebSocket endpoint للدردشة الفورية
@@ -3818,8 +3816,143 @@ async def get_all_users(current_user: User = Depends(get_current_user)):
         ).to_list(1000)
     
     # إضافة معلومات المشروع لكل مستخدم
-    for user in users:
-        user['shared_projects'] = [p for p in user.get('projects', []) if p in user_projects]
-    
-    return users
+    return {"message": "نظام إدارة البلاغات المستلمة على WFM - API"}
 
+
+@api_router.get("/health")
+async def health_check():
+    return {"status": "healthy"}
+
+
+# Include router
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def startup_db():
+    """إنشاء الـ indexes لتحسين الأداء"""
+    
+    # Helper function to create index safely
+    async def create_index_safe(collection, keys, **kwargs):
+        try:
+            await collection.create_index(keys, **kwargs)
+            logger.info(f"Index created: {kwargs.get('name', 'unnamed')}")
+        except Exception as e:
+            error_msg = str(e)
+            # Ignore if index already exists or there's a name conflict
+            if 'IndexOptionsConflict' in error_msg or 'already exists' in error_msg.lower():
+                logger.info(f"Index already exists (skipped): {kwargs.get('name', 'unnamed')}")
+            else:
+                logger.error(f"Error creating index {kwargs.get('name', 'unnamed')}: {error_msg}")
+                raise
+    
+    try:
+        # ============= REPORTS COLLECTION INDEXES =============
+        
+        # Primary indexes - Single field
+        # Using custom names to avoid conflicts with existing indexes
+        # Note: MongoDB uses _id as primary key, so we create index on 'id' field for queries
+        await create_index_safe(db.reports, "id", name="idx_id")
+        await create_index_safe(db.reports, "report_number", name="idx_report_number")
+        await create_index_safe(db.reports, "license_number", name="idx_license_number")
+        await create_index_safe(db.reports, "governorate", name="idx_governorate")
+        await create_index_safe(db.reports, "project", name="idx_project")
+        await create_index_safe(db.reports, "contractor", name="idx_contractor")
+        await create_index_safe(db.reports, "status", name="idx_status")
+        await create_index_safe(db.reports, "report_type", name="idx_report_type")
+        await create_index_safe(db.reports, "is_deleted", name="idx_is_deleted")
+        await create_index_safe(db.reports, "created_at", name="idx_created_at")
+        await create_index_safe(db.reports, "created_by", name="idx_created_by")
+        
+        # Compound indexes for common queries - ORDER MATTERS!
+        # Most selective field first (is_deleted), then other filters, then sort field last
+        
+        # For main reports queries (filtered by is_deleted + other fields, sorted by created_at)
+        await create_index_safe(db.reports, [
+            ("is_deleted", 1),
+            ("project", 1),
+            ("governorate", 1),
+            ("created_at", -1)
+        ], name="idx_reports_main_query")
+        
+        await create_index_safe(db.reports, [
+            ("is_deleted", 1),
+            ("contractor", 1),
+            ("status", 1),
+            ("created_at", -1)
+        ], name="idx_reports_contractor_status")
+        
+        await create_index_safe(db.reports, [
+            ("is_deleted", 1),
+            ("report_type", 1),
+            ("created_at", -1)
+        ], name="idx_reports_type")
+        
+        # For search queries (report_number and license_number)
+        await create_index_safe(db.reports, [
+            ("is_deleted", 1),
+            ("report_number", 1)
+        ], name="idx_reports_search_number")
+        
+        await create_index_safe(db.reports, [
+            ("is_deleted", 1),
+            ("license_number", 1)
+        ], name="idx_reports_search_license")
+        
+        # For 48-hour reports query
+        await create_index_safe(db.reports, [
+            ("is_deleted", 1),
+            ("created_at", -1),
+            ("governorate", 1),
+            ("project", 1)
+        ], name="idx_reports_48h")
+        
+        # For deleted reports (trash)
+        await create_index_safe(db.reports, [
+            ("is_deleted", 1),
+            ("deleted_at", -1)
+        ], name="idx_reports_trash")
+        
+        # ============= USERS COLLECTION INDEXES =============
+        await create_index_safe(db.users, "id", name="idx_users_id")
+        await create_index_safe(db.users, "username", unique=True, name="idx_users_username_unique")
+        await create_index_safe(db.users, "email", name="idx_users_email")
+        await create_index_safe(db.users, "created_by", name="idx_users_created_by")
+        await create_index_safe(db.users, "role", name="idx_users_role")
+        
+        # ============= CONTRACTORS COLLECTION INDEXES =============
+        await create_index_safe(db.contractors, "id", name="idx_contractors_id")
+        await create_index_safe(db.contractors, [("name", 1), ("project", 1)], unique=True, name="idx_contractors_name_project")
+        await create_index_safe(db.contractors, "project", name="idx_contractors_project")
+        
+        # ============= EXTRACTS COLLECTION INDEXES =============
+        await create_index_safe(db.extracts, "id", name="idx_extracts_id")
+        await create_index_safe(db.extracts, [("project", 1), ("month", 1), ("year", 1)], name="idx_extracts_project_month_year")
+        await create_index_safe(db.extracts, "status", name="idx_extracts_status")
+        await create_index_safe(db.extracts, "created_at", name="idx_extracts_created_at")
+        
+        logger.info("Database indexes created successfully")
+    except Exception as e:
+        logger.error(f"Error creating indexes: {str(e)}")
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
+
+
+# ============= CHAT WEBSOCKET & ENDPOINTS =============
+
+# WebSocket endpoint للدردشة الفورية
