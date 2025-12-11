@@ -3846,7 +3846,7 @@ async def get_all_users(current_user: User = Depends(get_current_user)):
 
 # ============= نظام دردشة بسيط =============
 
-# جلب الرسائل مع مستخدم
+# جلب الرسائل مع مستخدم (آخر 100 رسالة فقط للأداء)
 @api_router.get("/chat/simple/messages/{other_user_id}")
 async def get_simple_messages(other_user_id: str, current_user: User = Depends(get_current_user)):
     messages = await db.simple_messages.find({
@@ -3854,7 +3854,10 @@ async def get_simple_messages(other_user_id: str, current_user: User = Depends(g
             {"sender_id": current_user.id, "receiver_id": other_user_id},
             {"sender_id": other_user_id, "receiver_id": current_user.id}
         ]
-    }, {"_id": 0}).sort("created_at", 1).to_list(1000)
+    }, {"_id": 0}).sort("created_at", -1).limit(100).to_list(100)
+    
+    # عكس الترتيب لعرضها من الأقدم للأحدث
+    messages.reverse()
     
     # تحديث الرسائل كمقروءة
     await db.simple_messages.update_many(
