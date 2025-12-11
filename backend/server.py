@@ -3598,7 +3598,7 @@ async def shutdown_db_client():
 # ============= CHAT WEBSOCKET & ENDPOINTS =============
 
 # WebSocket endpoint للدردشة الفورية
-@app.websocket("/ws/chat/{user_id}")
+@app.websocket("/api/ws/chat/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: str, token: str = None):
     # التحقق من التوكن
     if not token:
