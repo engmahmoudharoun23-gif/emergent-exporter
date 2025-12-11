@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Layout from '../components/Layout';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
+import { useTranslation } from 'react-i18next';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -15,7 +16,7 @@ const PROJECT_NAMES = {
 };
 
 // Project Card Component
-const ProjectCard = ({ title, stats, projectKey }) => (
+const ProjectCard = ({ title, stats, projectKey, t }) => (
   <div className="bg-white rounded-xl shadow-lg p-6 border-t-4 border-blue-600">
     <h3 className="text-xl font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200">
       {title}
