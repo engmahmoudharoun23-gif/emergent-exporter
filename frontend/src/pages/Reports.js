@@ -1038,19 +1038,19 @@ function Reports({ user, onLogout }) {
                       className="w-4 h-4 text-blue-600 rounded"
                     />
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المحافظة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم البلاغ</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الاستلام</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم الرخصة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المقاول</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ الإغلاق</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">نوع البلاغ</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">أضيف بواسطة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">حالة المراجعة</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الملاحظات</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الصور</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">إجراءات</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.governorate')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.reportNumber')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.receiveDate')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.licenseNumber')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.contractor')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.closedDate')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.status')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.reportType')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.createdBy')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.reviewStatus')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.notes')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.images')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('common.actions')}</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
