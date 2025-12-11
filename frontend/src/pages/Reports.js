@@ -793,7 +793,7 @@ function Reports({ user, onLogout }) {
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[150px]"
                 >
                   <option value="">
-                    {user?.governorates && user.governorates.length > 0 ? '{t('reports.allGovernorates')} المسموح بها' : '{t('reports.allGovernorates')}'}
+                    {user?.governorates && user.governorates.length > 0 ? `${t('reports.allGovernorates')} المسموح بها` : t('reports.allGovernorates')}
                   </option>
                   {/* إذا كان المستخدم لديه صلاحيات محددة، عرض تلك المحافظات فقط */}
                   {user?.governorates && user.governorates.length > 0 ? (
