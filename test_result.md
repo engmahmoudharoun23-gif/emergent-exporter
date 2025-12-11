@@ -315,7 +315,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Mahmoud Haroun Review System Testing - COMPLETED SUCCESSFULLY"
+    - "User Filter Fix Testing - COMPLETED SUCCESSFULLY"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
