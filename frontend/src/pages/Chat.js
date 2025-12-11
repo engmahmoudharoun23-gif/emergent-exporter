@@ -38,7 +38,7 @@ function Chat({ user, onLogout }) {
       return;
     }
     
-    const websocket = new WebSocket(`${WS_URL}/ws/chat/${user.id}?token=${token}`);
+    const websocket = new WebSocket(`${WS_URL}/api/ws/chat/${user.id}?token=${token}`);
     
     websocket.onopen = () => {
       console.log('✅ WebSocket connected');
