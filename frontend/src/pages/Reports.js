@@ -344,6 +344,7 @@ function Reports({ user, onLogout }) {
       if (exportFilters.license_status) params.append('license_status', exportFilters.license_status);
       if (exportFilters.date_from) params.append('date_from', exportFilters.date_from);
       if (exportFilters.date_to) params.append('date_to', exportFilters.date_to);
+      if (exportFilters.created_by) params.append('created_by', exportFilters.created_by);
       
       const response = await axios.get(`${API}/reports/export/${format}?${params}`, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([response.data]));
