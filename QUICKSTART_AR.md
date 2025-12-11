@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://projtrace.preview.emergentagent.com/
+**الموقع المنشور:** https://field-reports-4.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
