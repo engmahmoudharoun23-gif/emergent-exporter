@@ -381,9 +381,14 @@ function Chat({ user, onLogout }) {
                     <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
                       {u.full_name?.charAt(0) || u.username?.charAt(0)}
                     </div>
-                    <div>
+                    <div className="flex-1">
                       <p className="font-semibold">{u.full_name || u.username}</p>
                       <p className="text-sm text-gray-500">{u.role}</p>
+                      {u.shared_projects && u.shared_projects.length > 0 && (
+                        <p className="text-xs text-blue-600 mt-1">
+                          📁 {u.shared_projects.length === 1 ? u.shared_projects[0].substring(0, 20) : `${u.shared_projects.length} مشاريع مشتركة`}
+                        </p>
+                      )}
                     </div>
                   </div>
                 ))}
