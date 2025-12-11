@@ -3794,29 +3794,35 @@ async def delete_message(message_id: str, current_user: User = Depends(get_curre
 @api_router.get("/chat/users")
 async def get_all_users(current_user: User = Depends(get_current_user)):
     # جلب مشاريع المستخدم الحالي
-    user_projects = current_user.get('projects', [])
+    user_projects = current_user.projects or []
     
     # إذا كان admin بدون مشاريع محددة، يرى الجميع
-    if current_user.get('role') == 'admin' and not user_projects:
+    if current_user.role == 'admin' and not user_projects:
         users = await db.users.find(
-            {"id": {"$ne": current_user['id']}},
-            {"_id": 0, "password": 0}
+            {"id": {"$ne": current_user.id}},
+            {"_id": 0, "hashed_password": 0}
         ).to_list(1000)
     else:
         # فلترة المستخدمين الذين لديهم مشروع مشترك
         users = await db.users.find(
             {
-                "id": {"$ne": current_user['id']},
+                "id": {"$ne": current_user.id},
                 "$or": [
                     {"projects": {"$in": user_projects}},
                     {"projects": {"$size": 0}}  # المستخدمين بدون مشاريع محددة
                 ]
             },
-            {"_id": 0, "password": 0}
+            {"_id": 0, "hashed_password": 0}
         ).to_list(1000)
     
-    # إضافة معلومات المشروع لكل مستخدم
-    return {"message": "نظام إدارة البلاغات المستلمة على WFM - API"}
+    # إضافة معلومات المشاريع المشتركة لكل مستخدم
+    for user in users:
+        user_shared_projects = []
+        if user.get('projects'):
+            user_shared_projects = list(set(user['projects']) & set(user_projects))
+        user['shared_projects'] = user_shared_projects
+    
+    return users
 
 
 @api_router.get("/health")
