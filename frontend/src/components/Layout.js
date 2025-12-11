@@ -54,6 +54,26 @@ function Layout({ children, user, onLogout }) {
     return () => clearInterval(interval);
   }, []);
 
+  // جلب عدد الرسائل غير المقروءة
+  useEffect(() => {
+    const fetchUnreadMessages = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API}/chat/unread-count`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setUnreadMessagesCount(response.data.count || 0);
+      } catch (error) {
+        // تجاهل الأخطاء
+      }
+    };
+    
+    fetchUnreadMessages();
+    const interval = setInterval(fetchUnreadMessages, 5000); // كل 5 ثواني
+    
+    return () => clearInterval(interval);
+  }, []);
+
   // التحقق من صلاحيات عرض المستخلصات
   // تظهر للجميع ما عدا المستوى الأخير (الذين لا يمكنهم إنشاء مستخدمين ولديهم محافظات محددة)
   const canViewExtracts = () => {
