@@ -3792,13 +3792,34 @@ async def delete_message(message_id: str, current_user: User = Depends(get_curre
     return {"success": True}
 
 
-# جلب قائمة جميع المستخدمين لبدء محادثة جديدة
+# جلب قائمة جميع المستخدمين لبدء محادثة جديدة (حسب المشروع)
 @api_router.get("/chat/users")
 async def get_all_users(current_user: User = Depends(get_current_user)):
-    users = await db.users.find(
-        {"id": {"$ne": current_user['id']}},
-        {"_id": 0, "password": 0}
-    ).to_list(1000)
+    # جلب مشاريع المستخدم الحالي
+    user_projects = current_user.get('projects', [])
+    
+    # إذا كان admin بدون مشاريع محددة، يرى الجميع
+    if current_user.get('role') == 'admin' and not user_projects:
+        users = await db.users.find(
+            {"id": {"$ne": current_user['id']}},
+            {"_id": 0, "password": 0}
+        ).to_list(1000)
+    else:
+        # فلترة المستخدمين الذين لديهم مشروع مشترك
+        users = await db.users.find(
+            {
+                "id": {"$ne": current_user['id']},
+                "$or": [
+                    {"projects": {"$in": user_projects}},
+                    {"projects": {"$size": 0}}  # المستخدمين بدون مشاريع محددة
+                ]
+            },
+            {"_id": 0, "password": 0}
+        ).to_list(1000)
+    
+    # إضافة معلومات المشروع لكل مستخدم
+    for user in users:
+        user['shared_projects'] = [p for p in user.get('projects', []) if p in user_projects]
     
     return users
 
