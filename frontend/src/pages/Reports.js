@@ -308,6 +308,14 @@ function Reports({ user, onLogout }) {
     }
   };
   
+  // دالة للتحقق من البلاغ الجديد (آخر 24 ساعة)
+  const isNewReport = (createdAt) => {
+    const reportDate = new Date(createdAt);
+    const now = new Date();
+    const hoursDiff = (now - reportDate) / (1000 * 60 * 60);
+    return hoursDiff <= 24;
+  };
+  
   // البحث السريع عن البلاغات حسب جميع الفلاتر
   const handleSearchExportCount = async () => {
     setLoading(true);
