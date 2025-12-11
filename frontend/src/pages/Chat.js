@@ -1,26 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import Layout from '../components/Layout';
-import { useTranslation } from 'react-i18next';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
-// إنشاء WebSocket URL بشكل صحيح
-const WS_URL = BACKEND_URL.replace(/^https?:/, (match) => match === 'https:' ? 'wss:' : 'ws:');
 
 function Chat({ user, onLogout }) {
-  const { t } = useTranslation();
-  const [conversations, setConversations] = useState([]);
+  const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
-  const [ws, setWs] = useState(null);
-  const [allUsers, setAllUsers] = useState([]);
-  const [showNewChatModal, setShowNewChatModal] = useState(false);
-  const [editingMessageId, setEditingMessageId] = useState(null);
-  const [editText, setEditText] = useState('');
+  const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef(null);
-  const fileInputRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -28,17 +19,20 @@ function Chat({ user, onLogout }) {
 
   useEffect(scrollToBottom, [messages]);
 
-  // WebSocket connection
+  // جلب المستخدمين من نفس المشروع
   useEffect(() => {
-    if (!user) return;
-    
-    const token = localStorage.getItem('token');
-    if (!token) {
-      console.error('❌ No authentication token found');
-      return;
+    fetchUsers();
+  }, []);
+
+  // تحديث الرسائل تلقائياً كل 3 ثواني
+  useEffect(() => {
+    if (selectedUser) {
+      const interval = setInterval(() => {
+        fetchMessages(selectedUser.id, true);
+      }, 3000);
+      return () => clearInterval(interval);
     }
-    
-    const websocket = new WebSocket(`${WS_URL}/api/ws/chat/${user.id}?token=${token}`);
+  }, [selectedUser]);
     
     websocket.onopen = () => {
       console.log('✅ WebSocket connected');
