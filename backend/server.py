@@ -3702,14 +3702,14 @@ async def get_conversations(current_user: User = Depends(get_current_user)):
     # جلب بيانات المستخدمين
     users = []
     for user_id in user_ids:
-        user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
+        user = await db.users.find_one({"id": user_id}, {"_id": 0, "hashed_password": 0})
         if user:
             # جلب آخر رسالة
             last_msg = await db.messages.find_one(
                 {
                     "$or": [
-                        {"sender_id": current_user['id'], "receiver_id": user_id},
-                        {"sender_id": user_id, "receiver_id": current_user['id']}
+                        {"sender_id": current_user.id, "receiver_id": user_id},
+                        {"sender_id": user_id, "receiver_id": current_user.id}
                     ]
                 },
                 {"_id": 0},
@@ -3719,7 +3719,7 @@ async def get_conversations(current_user: User = Depends(get_current_user)):
             # عد الرسائل غير المقروءة
             unread_count = await db.messages.count_documents({
                 "sender_id": user_id,
-                "receiver_id": current_user['id'],
+                "receiver_id": current_user.id,
                 "is_read": False
             })
             
