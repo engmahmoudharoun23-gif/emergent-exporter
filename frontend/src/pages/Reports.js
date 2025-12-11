@@ -100,7 +100,6 @@ function Reports({ user, onLogout }) {
   const [showImagesModal, setShowImagesModal] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
   const [last24HoursCounts, setLast24HoursCounts] = useState({});
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchReports();
