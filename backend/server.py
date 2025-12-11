@@ -3595,3 +3595,210 @@ async def startup_db():
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+
+
+# ============= CHAT WEBSOCKET & ENDPOINTS =============
+
+# WebSocket endpoint للدردشة الفورية
+@app.websocket("/ws/chat/{user_id}")
+async def websocket_endpoint(websocket: WebSocket, user_id: str):
+    await manager.connect(websocket, user_id)
+    try:
+        while True:
+            data = await websocket.receive_json()
+            # إرسال الرسالة للمستقبل
+            if data.get('type') == 'message':
+                await manager.send_personal_message(data, data['receiver_id'])
+            elif data.get('type') == 'delivered':
+                await manager.send_personal_message(data, data['sender_id'])
+            elif data.get('type') == 'read':
+                await manager.send_personal_message(data, data['sender_id'])
+    except WebSocketDisconnect:
+        manager.disconnect(user_id)
+
+
+# إرسال رسالة جديدة
+@api_router.post("/chat/messages")
+async def send_message(
+    receiver_id: str = Form(...),
+    message: Optional[str] = Form(None),
+    file: Optional[UploadFile] = File(None),
+    current_user: User = Depends(get_current_user)
+):
+    file_url = None
+    file_type = None
+    
+    # رفع الملف إن وجد
+    if file:
+        file_ext = file.filename.split('.')[-1].lower()
+        file_type = 'image' if file_ext in ['jpg', 'jpeg', 'png', 'gif'] else 'audio'
+        file_name = f"chat_{current_user['id']}_{int(time.time())}.{file_ext}"
+        file_path = Path(f"/app/backend/uploads/chat/{file_name}")
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        
+        with open(file_path, "wb") as f:
+            f.write(await file.read())
+        
+        file_url = f"/api/uploads/chat/{file_name}"
+    
+    # حفظ الرسالة في قاعدة البيانات
+    msg = Message(
+        sender_id=current_user['id'],
+        receiver_id=receiver_id,
+        message=message,
+        file_url=file_url,
+        file_type=file_type
+    )
+    
+    doc = msg.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.messages.insert_one(doc)
+    
+    # إرسال عبر WebSocket للمستقبل
+    await manager.send_personal_message({
+        'type': 'new_message',
+        'message': doc
+    }, receiver_id)
+    
+    return {"success": True, "message_id": msg.id}
+
+
+# جلب المحادثات (قائمة المستخدمين الذين تواصلت معهم)
+@api_router.get("/chat/conversations")
+async def get_conversations(current_user: User = Depends(get_current_user)):
+    # جلب جميع المستخدمين الذين أرسلت لهم أو استقبلت منهم رسائل
+    messages = await db.messages.find({
+        "$or": [
+            {"sender_id": current_user['id']},
+            {"receiver_id": current_user['id']}
+        ]
+    }, {"_id": 0}).to_list(10000)
+    
+    # استخراج user_ids الفريدة
+    user_ids = set()
+    for msg in messages:
+        if msg['sender_id'] != current_user['id']:
+            user_ids.add(msg['sender_id'])
+        if msg['receiver_id'] != current_user['id']:
+            user_ids.add(msg['receiver_id'])
+    
+    # جلب بيانات المستخدمين
+    users = []
+    for user_id in user_ids:
+        user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
+        if user:
+            # جلب آخر رسالة
+            last_msg = await db.messages.find_one(
+                {
+                    "$or": [
+                        {"sender_id": current_user['id'], "receiver_id": user_id},
+                        {"sender_id": user_id, "receiver_id": current_user['id']}
+                    ]
+                },
+                {"_id": 0},
+                sort=[("created_at", -1)]
+            )
+            
+            # عد الرسائل غير المقروءة
+            unread_count = await db.messages.count_documents({
+                "sender_id": user_id,
+                "receiver_id": current_user['id'],
+                "is_read": False
+            })
+            
+            users.append({
+                **user,
+                "last_message": last_msg,
+                "unread_count": unread_count
+            })
+    
+    # ترتيب حسب آخر رسالة
+    users.sort(key=lambda x: x['last_message']['created_at'] if x.get('last_message') else '', reverse=True)
+    
+    return users
+
+
+# جلب الرسائل مع مستخدم معين
+@api_router.get("/chat/messages/{other_user_id}")
+async def get_messages(other_user_id: str, current_user: User = Depends(get_current_user)):
+    messages = await db.messages.find({
+        "$or": [
+            {"sender_id": current_user['id'], "receiver_id": other_user_id},
+            {"sender_id": other_user_id, "receiver_id": current_user['id']}
+        ]
+    }, {"_id": 0}).sort("created_at", 1).to_list(1000)
+    
+    # تحديث الرسائل كـ مقروءة
+    await db.messages.update_many(
+        {"sender_id": other_user_id, "receiver_id": current_user['id'], "is_read": False},
+        {"$set": {"is_read": True, "read_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    # إرسال إشعار بالقراءة
+    await manager.send_personal_message({
+        'type': 'messages_read',
+        'reader_id': current_user['id']
+    }, other_user_id)
+    
+    return messages
+
+
+# تعديل رسالة (خلال 10 دقائق)
+@api_router.put("/chat/messages/{message_id}")
+async def edit_message(
+    message_id: str,
+    new_message: str = Form(...),
+    current_user: User = Depends(get_current_user)
+):
+    msg = await db.messages.find_one({"id": message_id, "sender_id": current_user['id']}, {"_id": 0})
+    
+    if not msg:
+        raise HTTPException(404, "الرسالة غير موجودة")
+    
+    # التحقق من مرور 10 دقائق
+    created_at = datetime.fromisoformat(msg['created_at'])
+    now = datetime.now(timezone.utc)
+    if (now - created_at).total_seconds() > 600:  # 10 دقائق
+        raise HTTPException(400, "انتهت مدة التعديل (10 دقائق)")
+    
+    # تحديث الرسالة
+    await db.messages.update_one(
+        {"id": message_id},
+        {"$set": {
+            "message": new_message,
+            "is_edited": True,
+            "edited_at": now.isoformat()
+        }}
+    )
+    
+    # إرسال التحديث عبر WebSocket
+    await manager.send_personal_message({
+        'type': 'message_edited',
+        'message_id': message_id,
+        'new_message': new_message
+    }, msg['receiver_id'])
+    
+    return {"success": True}
+
+
+# حذف رسالة
+@api_router.delete("/chat/messages/{message_id}")
+async def delete_message(message_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.messages.delete_one({"id": message_id, "sender_id": current_user['id']})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(404, "الرسالة غير موجودة")
+    
+    return {"success": True}
+
+
+# جلب قائمة جميع المستخدمين لبدء محادثة جديدة
+@api_router.get("/chat/users")
+async def get_all_users(current_user: User = Depends(get_current_user)):
+    users = await db.users.find(
+        {"id": {"$ne": current_user['id']}},
+        {"_id": 0, "password": 0}
+    ).to_list(1000)
+    
+    return users
+
