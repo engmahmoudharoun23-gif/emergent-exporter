@@ -22,6 +22,11 @@ function Chat({ user, onLogout }) {
   // جلب المستخدمين من نفس المشروع
   useEffect(() => {
     fetchUsers();
+    
+    // طلب إذن الإشعارات
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
   }, []);
 
   // تحديث الرسائل تلقائياً كل 5 ثواني (تقليل الحمل)
