@@ -231,7 +231,7 @@ function Layout({ children, user, onLogout }) {
         `}>
           {/* Close button for mobile */}
           <div className="lg:hidden flex justify-between items-center p-4 border-b">
-            <h2 className="text-lg font-bold text-gray-800">القائمة</h2>
+            <h2 className="text-lg font-bold text-gray-800">{t('sidebar.dashboard')}</h2>
             <button
               onClick={() => setSidebarOpen(false)}
               className="text-gray-600 hover:text-gray-800 p-1"
