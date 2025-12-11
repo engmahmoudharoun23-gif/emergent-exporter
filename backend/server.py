@@ -870,6 +870,7 @@ async def create_report(
     if doc['report_date']:
         doc['report_date'] = doc['report_date'].isoformat()
     doc['created_at'] = doc['created_at'].isoformat()
+    doc['added_at'] = doc['added_at'].isoformat()
     doc['updated_at'] = doc['updated_at'].isoformat()
     if doc['closed_at']:
         doc['closed_at'] = doc['closed_at'].isoformat()
