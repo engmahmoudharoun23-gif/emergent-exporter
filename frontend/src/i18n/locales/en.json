@@ -87,7 +87,17 @@
     "last": "Last",
     "previous": "Previous",
     "next": "Next",
-    "reportsPerPage": "Reports per page"
+    "reportsPerPage": "Reports per page",
+    "searchAndFilter": "Search & Filter",
+    "project": "Project",
+    "licenseStatus": "License Status",
+    "allLicenseStatuses": "All License Statuses",
+    "dateFrom": "From Date",
+    "dateTo": "To Date",
+    "newBadge": "New",
+    "pending": "Pending Review",
+    "reviewed": "Reviewed",
+    "noReports": "No reports for this project"
   },
   "dashboard": {
     "title": "Dashboard",
