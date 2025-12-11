@@ -20,6 +20,13 @@ function Layout({ children, user, onLogout }) {
     document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = newLang;
   };
+  
+  // تعيين اتجاه الصفحة عند التحميل
+  useEffect(() => {
+    const currentLang = i18n.language;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = currentLang;
+  }, [i18n.language]);
 
   const isActive = (path) => location.pathname === path;
   
