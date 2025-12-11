@@ -3844,6 +3844,48 @@ async def get_all_users(current_user: User = Depends(get_current_user)):
     return users
 
 
+# ============= نظام دردشة بسيط =============
+
+# جلب الرسائل مع مستخدم
+@api_router.get("/chat/simple/messages/{other_user_id}")
+async def get_simple_messages(other_user_id: str, current_user: User = Depends(get_current_user)):
+    messages = await db.simple_messages.find({
+        "$or": [
+            {"sender_id": current_user.id, "receiver_id": other_user_id},
+            {"sender_id": other_user_id, "receiver_id": current_user.id}
+        ]
+    }, {"_id": 0}).sort("created_at", 1).to_list(1000)
+    
+    # تحديث الرسائل كمقروءة
+    await db.simple_messages.update_many(
+        {"sender_id": other_user_id, "receiver_id": current_user.id, "is_read": False},
+        {"$set": {"is_read": True}}
+    )
+    
+    return messages
+
+
+# إرسال رسالة
+@api_router.post("/chat/simple/send")
+async def send_simple_message(
+    receiver_id: str,
+    message: str,
+    current_user: User = Depends(get_current_user)
+):
+    msg = {
+        "id": str(uuid.uuid4()),
+        "sender_id": current_user.id,
+        "receiver_id": receiver_id,
+        "message": message,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "is_read": False
+    }
+    
+    await db.simple_messages.insert_one(msg)
+    
+    return {"success": True, "message_id": msg["id"]}
+
+
 @api_router.get("/health")
 async def health_check():
     return {"status": "healthy"}
