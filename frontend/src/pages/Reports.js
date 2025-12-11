@@ -15,6 +15,9 @@ const getDayName = (dateString) => {
 };
 
 function Reports({ user, onLogout }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({ 
@@ -43,6 +46,17 @@ function Reports({ user, onLogout }) {
   const [reportsPerPage, setReportsPerPage] = useState(20);
   const [totalReports, setTotalReports] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  
+  // قراءة المشروع من URL عند التحميل أو تغيير URL
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const projectFromUrl = searchParams.get('project');
+    
+    if (projectFromUrl && projectFromUrl !== filters.project) {
+      console.log('Project from URL:', projectFromUrl);
+      setFilters(prev => ({...prev, project: projectFromUrl, governorate: ''}));
+    }
+  }, [location.search]);
   
   // حساب المحافظات المتاحة حسب صلاحيات المستخدم
   const getAvailableGovernorates = () => {
