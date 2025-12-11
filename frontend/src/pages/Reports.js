@@ -1212,7 +1212,6 @@ function Reports({ user, onLogout }) {
                     </tr>
                     );
                   })
-                )
                 )}
               </tbody>
             </table>
