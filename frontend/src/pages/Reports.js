@@ -79,7 +79,8 @@ function Reports({ user, onLogout }) {
     status: '',
     license_status: '',
     date_from: '',
-    date_to: ''
+    date_to: '',
+    created_by: ''  // فلتر المستخدم
   });
   const [exportCount, setExportCount] = useState(null);
   const [showImagesModal, setShowImagesModal] = useState(false);
