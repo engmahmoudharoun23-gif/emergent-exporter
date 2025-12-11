@@ -3649,7 +3649,7 @@ async def send_message(
     if file:
         file_ext = file.filename.split('.')[-1].lower()
         file_type = 'image' if file_ext in ['jpg', 'jpeg', 'png', 'gif'] else 'audio'
-        file_name = f"chat_{current_user['id']}_{int(time.time())}.{file_ext}"
+        file_name = f"chat_{current_user.id}_{int(time.time())}.{file_ext}"
         file_path = Path(f"/app/backend/uploads/chat/{file_name}")
         file_path.parent.mkdir(parents=True, exist_ok=True)
         
@@ -3660,7 +3660,7 @@ async def send_message(
     
     # حفظ الرسالة في قاعدة البيانات
     msg = Message(
-        sender_id=current_user['id'],
+        sender_id=current_user.id,
         receiver_id=receiver_id,
         message=message,
         file_url=file_url,
