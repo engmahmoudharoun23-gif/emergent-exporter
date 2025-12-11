@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
-const WS_URL = BACKEND_URL.replace('http', 'ws');
+// إنشاء WebSocket URL بشكل صحيح
+const WS_URL = BACKEND_URL.replace(/^https?:/, (match) => match === 'https:' ? 'wss:' : 'ws:');
 
 function Chat({ user, onLogout }) {
   const { t } = useTranslation();
