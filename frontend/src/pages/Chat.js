@@ -244,25 +244,26 @@ function Chat({ user, onLogout }) {
               </div>
 
               {/* إرسال رسالة */}
-              <div className="bg-white border-t border-gray-200 p-4 shadow-lg">
+              <div className="bg-white border-t-2 border-gray-200 p-3 shadow-lg">
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && !loading && sendMessage()}
-                    placeholder="اكتب رسالتك هنا..."
+                    placeholder="💬 اكتب رسالتك..."
                     disabled={loading}
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                    className="flex-1 px-4 py-2.5 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 text-sm"
                   />
                   <button
                     onClick={sendMessage}
                     disabled={loading || !newMessage.trim()}
-                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-6 py-3 rounded-full font-medium transition-colors shadow-md"
+                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-full font-medium transition-all shadow-md hover:shadow-lg active:scale-95 text-sm"
                   >
-                    {loading ? '⏳' : '📤 إرسال'}
+                    {loading ? '⏳' : '📤'}
                   </button>
                 </div>
+                <p className="text-xs text-gray-500 mt-2 text-center">🔔 التحديث التلقائي كل 5 ثواني</p>
               </div>
             </>
           ) : (
