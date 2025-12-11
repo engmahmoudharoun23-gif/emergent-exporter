@@ -146,7 +146,8 @@ class Report(BaseModel):
     notes: Optional[str] = None  # ملاحظات على البلاغ
     images: List[str] = []
     created_by: str
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))  # تاريخ استلام البلاغ (قد يكون قديم)
+    added_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))  # تاريخ إضافة البلاغ للنظام (فعلياً)
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     closed_at: Optional[datetime] = None
     is_deleted: bool = False
