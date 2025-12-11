@@ -98,45 +98,39 @@ function Chat({ user, onLogout }) {
   return (
     <Layout user={user} onLogout={onLogout}>
       <div className="h-[calc(100vh-80px)] flex">
-        {/* Sidebar - قائمة المحادثات */}
+        {/* قائمة المستخدمين */}
         <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
           <div className="p-4 border-b border-gray-200">
-            <h2 className="text-xl font-bold text-gray-900">{t('chat.title')}</h2>
-            <button
-              onClick={fetchAllUsers}
-              className="mt-2 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-            >
-              + محادثة جديدة
-            </button>
+            <h2 className="text-xl font-bold text-gray-900">💬 المحادثات</h2>
+            <p className="text-sm text-gray-500 mt-1">فريق عملك</p>
           </div>
           
           <div className="flex-1 overflow-y-auto">
-            {conversations.length === 0 ? (
-              <div className="p-4 text-center text-gray-500">لا توجد محادثات</div>
+            {users.length === 0 ? (
+              <div className="p-4 text-center text-gray-500">لا يوجد مستخدمون</div>
             ) : (
-              conversations.map((conv) => (
+              users.map((u) => (
                 <div
-                  key={conv.id}
-                  onClick={() => selectConversation(conv)}
+                  key={u.id}
+                  onClick={() => selectUser(u)}
                   className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
-                    selectedUser?.id === conv.id ? 'bg-blue-50' : ''
+                    selectedUser?.id === u.id ? 'bg-blue-50 border-r-4 border-blue-600' : ''
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3 flex-1">
-                      <div className="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                        {conv.full_name?.charAt(0) || conv.username?.charAt(0)}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900">{conv.full_name || conv.username}</h3>
-                        <p className="text-sm text-gray-500 truncate">
-                          {conv.last_message?.message || 'صورة/صوت'}
-                        </p>
-                      </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
+                      {u.full_name?.charAt(0) || u.username?.charAt(0)}
                     </div>
-                    {conv.unread_count > 0 && (
-                      <span className="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full">
-                        {conv.unread_count}
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-gray-900">{u.full_name || u.username}</h3>
+                      <p className="text-xs text-gray-500">{u.role === 'admin' ? 'مسؤول' : 'مستخدم'}</p>
+                      {u.shared_projects && u.shared_projects.length > 0 && (
+                        <p className="text-xs text-blue-600 mt-1">📁 {u.shared_projects[0].substring(0, 25)}...</p>
+                      )}
+                    </div>
+                    {u.unread_count > 0 && (
+                      <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse">
+                        {u.unread_count}
                       </span>
                     )}
                   </div>
