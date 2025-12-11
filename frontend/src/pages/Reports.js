@@ -105,7 +105,7 @@ function Reports({ user, onLogout }) {
     fetchReports();
     fetchLast24HoursCounts();
     fetchContractors();
-  }, [currentPage, reportsPerPage]);
+  }, [currentPage, reportsPerPage, filters.project]);
   
   // جلب قائمة المستخدمين والعدد مرة واحدة عند التحميل
   useEffect(() => {
