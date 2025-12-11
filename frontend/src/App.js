@@ -12,6 +12,7 @@ import TeamManagement from './pages/TeamManagement';
 import Contractors from './pages/Contractors';
 import Extracts from './pages/Extracts';
 import ExtractForm from './pages/ExtractForm';
+import Chat from './pages/Chat';
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -118,6 +119,10 @@ function App() {
         <Route
           path="/extracts/edit/:id"
           element={user ? <ExtractForm user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/chat"
+          element={user ? <Chat user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
         />
 
       </Routes>
