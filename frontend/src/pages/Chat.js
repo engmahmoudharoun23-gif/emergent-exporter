@@ -140,159 +140,84 @@ function Chat({ user, onLogout }) {
           </div>
         </div>
 
-        {/* Main Chat Area */}
+        {/* منطقة الدردشة */}
         <div className="flex-1 flex flex-col bg-gray-50">
           {selectedUser ? (
             <>
-              {/* Header */}
-              <div className="bg-white border-b border-gray-200 p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                  {selectedUser.full_name?.charAt(0) || selectedUser.username?.charAt(0)}
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">{selectedUser.full_name || selectedUser.username}</h3>
-                  <p className="text-sm text-gray-500">{selectedUser.role}</p>
+              {/* رأس الدردشة */}
+              <div className="bg-white border-b border-gray-200 p-4 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
+                    {selectedUser.full_name?.charAt(0) || selectedUser.username?.charAt(0)}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900">{selectedUser.full_name || selectedUser.username}</h3>
+                    <p className="text-sm text-gray-500">{selectedUser.role === 'admin' ? '🔹 مسؤول' : '👤 مستخدم'}</p>
+                  </div>
                 </div>
               </div>
 
-              {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {messages.map((msg) => {
-                  const isMe = msg.sender_id === user.id;
-                  return (
-                    <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-md ${isMe ? 'bg-blue-600 text-white' : 'bg-white text-gray-900'} rounded-lg p-3 shadow`}>
-                        {editingMessageId === msg.id ? (
-                          <div>
-                            <input
-                              type="text"
-                              value={editText}
-                              onChange={(e) => setEditText(e.target.value)}
-                              className="w-full px-2 py-1 border rounded text-gray-900"
-                            />
-                            <div className="flex gap-2 mt-2">
-                              <button onClick={() => editMessage(msg.id)} className="text-xs bg-green-500 text-white px-2 py-1 rounded">حفظ</button>
-                              <button onClick={() => setEditingMessageId(null)} className="text-xs bg-gray-500 text-white px-2 py-1 rounded">إلغاء</button>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            {msg.file_url && (
-                              msg.file_type === 'image' ? (
-                                <img src={`${BACKEND_URL}${msg.file_url}`} alt="" className="rounded mb-2 max-w-xs" />
-                              ) : (
-                                <audio controls src={`${BACKEND_URL}${msg.file_url}`} className="mb-2" />
-                              )
-                            )}
-                            {msg.message && <p>{msg.message}</p>}
-                            <div className="flex items-center justify-between mt-1">
-                              <span className="text-xs opacity-70">
-                                {new Date(msg.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
-                                {msg.is_edited && ' (معدلة)'}
+              {/* الرسائل */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                {messages.length === 0 ? (
+                  <div className="text-center text-gray-400 mt-20">
+                    <p className="text-4xl mb-2">💬</p>
+                    <p>ابدأ المحادثة الآن</p>
+                  </div>
+                ) : (
+                  messages.map((msg) => {
+                    const isMe = msg.sender_id === user.id;
+                    return (
+                      <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-md ${isMe ? 'bg-blue-600 text-white' : 'bg-white text-gray-900'} rounded-2xl px-4 py-2 shadow-md`}>
+                          <p className="break-words">{msg.message}</p>
+                          <div className="flex items-center justify-between gap-2 mt-1">
+                            <span className="text-xs opacity-70">
+                              {new Date(msg.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                            {isMe && (
+                              <span className="text-xs">
+                                {msg.is_read ? '✓✓' : '✓'}
                               </span>
-                              {isMe && (
-                                <span className="text-xs">
-                                  {msg.is_read ? '✓✓' : msg.is_delivered ? '✓' : '⏱'}
-                                </span>
-                              )}
-                            </div>
-                            {isMe && canEdit(msg.created_at) && msg.message && (
-                              <button
-                                onClick={() => {
-                                  setEditingMessageId(msg.id);
-                                  setEditText(msg.message);
-                                }}
-                                className="text-xs opacity-70 hover:opacity-100 mt-1"
-                              >
-                                تعديل
-                              </button>
                             )}
-                          </>
-                        )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Input */}
-              <div className="bg-white border-t border-gray-200 p-4">
+              {/* إرسال رسالة */}
+              <div className="bg-white border-t border-gray-200 p-4 shadow-lg">
                 <div className="flex items-center gap-2">
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={(e) => sendMessage(e.target.files[0])}
-                    accept="image/*,audio/*"
-                    className="hidden"
-                  />
-                  <button
-                    onClick={() => fileInputRef.current.click()}
-                    className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100"
-                  >
-                    📎
-                  </button>
                   <input
                     type="text"
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-                    placeholder={t('chat.typeMessage')}
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onKeyPress={(e) => e.key === 'Enter' && !loading && sendMessage()}
+                    placeholder="اكتب رسالتك هنا..."
+                    disabled={loading}
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
                   />
                   <button
-                    onClick={() => sendMessage()}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                    onClick={sendMessage}
+                    disabled={loading || !newMessage.trim()}
+                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-6 py-3 rounded-full font-medium transition-colors shadow-md"
                   >
-                    {t('chat.send')}
+                    {loading ? '⏳' : '📤 إرسال'}
                   </button>
                 </div>
               </div>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-gray-500">
-              {t('chat.selectUser')}
+            <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
+              <p className="text-6xl mb-4">💬</p>
+              <p className="text-xl">اختر مستخدم من القائمة لبدء المحادثة</p>
             </div>
           )}
         </div>
-
-        {/* Modal - محادثة جديدة */}
-        {showNewChatModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-96 max-h-96 overflow-y-auto">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-bold">اختر مستخدم</h3>
-                <button onClick={() => setShowNewChatModal(false)} className="text-gray-500 hover:text-gray-700">✕</button>
-              </div>
-              <div className="space-y-2">
-                {allUsers.map((u) => (
-                  <div
-                    key={u.id}
-                    onClick={() => {
-                      setSelectedUser(u);
-                      setShowNewChatModal(false);
-                      fetchMessages(u.id);
-                    }}
-                    className="p-3 hover:bg-gray-100 rounded-lg cursor-pointer flex items-center gap-3"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                      {u.full_name?.charAt(0) || u.username?.charAt(0)}
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-semibold">{u.full_name || u.username}</p>
-                      <p className="text-sm text-gray-500">{u.role}</p>
-                      {u.shared_projects && u.shared_projects.length > 0 && (
-                        <p className="text-xs text-blue-600 mt-1">
-                          📁 {u.shared_projects.length === 1 ? u.shared_projects[0].substring(0, 20) : `${u.shared_projects.length} مشاريع مشتركة`}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </Layout>
   );
