@@ -31,7 +31,13 @@ function Chat({ user, onLogout }) {
   useEffect(() => {
     if (!user) return;
     
-    const websocket = new WebSocket(`${WS_URL}/ws/chat/${user.id}`);
+    const token = localStorage.getItem('token');
+    if (!token) {
+      console.error('❌ No authentication token found');
+      return;
+    }
+    
+    const websocket = new WebSocket(`${WS_URL}/ws/chat/${user.id}?token=${token}`);
     
     websocket.onopen = () => {
       console.log('✅ WebSocket connected');
