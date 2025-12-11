@@ -3871,6 +3871,12 @@ async def send_simple_message(
     request: dict,
     current_user: User = Depends(get_current_user)
 ):
+    receiver_id = request.get("receiver_id")
+    message = request.get("message")
+    
+    if not receiver_id or not message:
+        raise HTTPException(status_code=400, detail="receiver_id and message are required")
+    
     msg = {
         "id": str(uuid.uuid4()),
         "sender_id": current_user.id,
