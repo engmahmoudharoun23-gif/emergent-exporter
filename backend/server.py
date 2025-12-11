@@ -3686,17 +3686,17 @@ async def get_conversations(current_user: User = Depends(get_current_user)):
     # جلب جميع المستخدمين الذين أرسلت لهم أو استقبلت منهم رسائل
     messages = await db.messages.find({
         "$or": [
-            {"sender_id": current_user['id']},
-            {"receiver_id": current_user['id']}
+            {"sender_id": current_user.id},
+            {"receiver_id": current_user.id}
         ]
     }, {"_id": 0}).to_list(10000)
     
     # استخراج user_ids الفريدة
     user_ids = set()
     for msg in messages:
-        if msg['sender_id'] != current_user['id']:
+        if msg['sender_id'] != current_user.id:
             user_ids.add(msg['sender_id'])
-        if msg['receiver_id'] != current_user['id']:
+        if msg['receiver_id'] != current_user.id:
             user_ids.add(msg['receiver_id'])
     
     # جلب بيانات المستخدمين
