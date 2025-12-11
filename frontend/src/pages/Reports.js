@@ -1205,8 +1205,8 @@ function Reports({ user, onLogout }) {
                         )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 space-x-reverse">
-                        <button onClick={() => navigate(`/reports/edit/${report.id}`)} className="text-blue-600 hover:text-blue-900">تعديل</button>
-                        <button onClick={() => handleDelete(report.id)} className="text-red-600 hover:text-red-900">حذف</button>
+                        <button onClick={() => navigate(`/reports/edit/${report.id}`)} className="text-blue-600 hover:text-blue-900">{t('reports.actions.edit')}</button>
+                        <button onClick={() => handleDelete(report.id)} className="text-red-600 hover:text-red-900">{t('reports.actions.delete')}</button>
                       </td>
                     </tr>
                     );
