@@ -33,164 +33,66 @@ function Chat({ user, onLogout }) {
       return () => clearInterval(interval);
     }
   }, [selectedUser]);
-    
-    websocket.onopen = () => {
-      console.log('✅ WebSocket connected');
-    };
-    
-    websocket.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      
-      if (data.type === 'new_message') {
-        // رسالة جديدة
-        setMessages(prev => [...prev, data.message]);
-        
-        // تحديث المحادثات
-        fetchConversations();
-        
-        // صوت التنبيه
-        const audio = new Audio('/notification.mp3');
-        audio.play().catch(() => {});
-        
-        // إرسال تأكيد التوصيل
-        websocket.send(JSON.stringify({
-          type: 'delivered',
-          message_id: data.message.id,
-          sender_id: data.message.sender_id
-        }));
-      } else if (data.type === 'message_edited') {
-        // تحديث رسالة معدلة
-        setMessages(prev => prev.map(msg => 
-          msg.id === data.message_id 
-            ? {...msg, message: data.new_message, is_edited: true} 
-            : msg
-        ));
-      } else if (data.type === 'messages_read') {
-        // تحديث حالة القراءة
-        setMessages(prev => prev.map(msg => 
-          msg.receiver_id === data.reader_id 
-            ? {...msg, is_read: true} 
-            : msg
-        ));
-      }
-    };
-    
-    websocket.onerror = (error) => {
-      console.error('❌ WebSocket error:', error);
-    };
-    
-    setWs(websocket);
-    
-    return () => {
-      websocket.close();
-    };
-  }, [user]);
-
-  // جلب المحادثات
-  const fetchConversations = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get(`${API}/chat/conversations`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setConversations(response.data);
-    } catch (error) {
-      console.error('Error fetching conversations:', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchConversations();
-  }, []);
-
-  // جلب الرسائل مع مستخدم
-  const fetchMessages = async (userId) => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get(`${API}/chat/messages/${userId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setMessages(response.data);
-    } catch (error) {
-      console.error('Error fetching messages:', error);
-    }
-  };
-
-  // اختيار محادثة
-  const selectConversation = (otherUser) => {
-    setSelectedUser(otherUser);
-    fetchMessages(otherUser.id);
-  };
-
-  // إرسال رسالة
-  const sendMessage = async (file = null) => {
-    if (!newMessage.trim() && !file) return;
-    
-    try {
-      const token = localStorage.getItem('token');
-      const formData = new FormData();
-      formData.append('receiver_id', selectedUser.id);
-      if (newMessage.trim()) {
-        formData.append('message', newMessage);
-      }
-      if (file) {
-        formData.append('file', file);
-      }
-      
-      await axios.post(`${API}/chat/messages`, formData, {
-        headers: { 
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'multipart/form-data'
-        }
-      });
-      
-      setNewMessage('');
-      fetchMessages(selectedUser.id);
-    } catch (error) {
-      console.error('Error sending message:', error);
-    }
-  };
-
-  // تعديل رسالة
-  const editMessage = async (messageId) => {
-    if (!editText.trim()) return;
-    
-    try {
-      const token = localStorage.getItem('token');
-      const formData = new FormData();
-      formData.append('new_message', editText);
-      
-      await axios.put(`${API}/chat/messages/${messageId}`, formData, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      
-      setEditingMessageId(null);
-      setEditText('');
-      fetchMessages(selectedUser.id);
-    } catch (error) {
-      alert(error.response?.data?.detail || 'فشل التعديل');
-    }
-  };
-
-  // جلب جميع المستخدمين
-  const fetchAllUsers = async () => {
+  
+  const fetchUsers = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await axios.get(`${API}/chat/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setAllUsers(response.data);
-      setShowNewChatModal(true);
+      setUsers(response.data);
     } catch (error) {
-      console.error('Error fetching users:', error);
+      console.error('خطأ في جلب المستخدمين:', error);
     }
   };
 
-  // التحقق من إمكانية التعديل (10 دقائق)
-  const canEdit = (createdAt) => {
-    const msgTime = new Date(createdAt);
-    const now = new Date();
-    return (now - msgTime) / 1000 <= 600; // 10 دقائق
+  const fetchMessages = async (userId, silent = false) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/chat/simple/messages/${userId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setMessages(response.data);
+      
+      // تشغيل صوت للرسائل الجديدة
+      if (!silent && response.data.length > messages.length) {
+        try {
+          const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE=');
+          audio.volume = 0.3;
+          audio.play().catch(() => {});
+        } catch (e) {}
+      }
+    } catch (error) {
+      console.error('خطأ في جلب الرسائل:', error);
+    }
+  };
+
+  const sendMessage = async () => {
+    if (!newMessage.trim() || loading) return;
+    
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/chat/simple/send`, {
+        receiver_id: selectedUser.id,
+        message: newMessage
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      setNewMessage('');
+      fetchMessages(selectedUser.id, true);
+      fetchUsers(); // تحديث قائمة المستخدمين
+    } catch (error) {
+      alert('فشل إرسال الرسالة');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const selectUser = (u) => {
+    setSelectedUser(u);
+    fetchMessages(u.id);
   };
 
   return (
