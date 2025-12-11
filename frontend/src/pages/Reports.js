@@ -84,7 +84,7 @@ function Reports({ user, onLogout }) {
       return [...new Set(govs)]; // إزالة التكرار
     }
     
-    // افتراضياً (Admin بدون مشاريع) - جميع المحافظات
+    // افتراضياً (Admin بدون مشاريع) - {t('reports.allGovernorates')}
     return [...new Set(Object.values(PROJECT_GOVERNORATES).flat())];
   };
   // حقول التصدير منفصلة
@@ -535,7 +535,7 @@ function Reports({ user, onLogout }) {
                     onChange={(e) => setFilters({...filters, governorate: e.target.value})} 
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="">جميع المحافظات</option>
+                    <option value="">{t('reports.allGovernorates')}</option>
                     {getAvailableGovernorates().map(gov => (
                       <option key={gov} value={gov}>
                         {gov}
@@ -560,7 +560,7 @@ function Reports({ user, onLogout }) {
                     onChange={(e) => setFilters({...filters, contractor: e.target.value})} 
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="">جميع المقاولين</option>
+                    <option value="">{t('reports.allContractors')}</option>
                     {contractors.map(contractor => (
                       <option key={contractor.id} value={contractor.name}>
                         {contractor.name}
@@ -571,7 +571,7 @@ function Reports({ user, onLogout }) {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">نوع البلاغ</label>
                   <select value={filters.report_type} onChange={(e) => setFilters({...filters, report_type: e.target.value})} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">جميع الأنواع</option>
+                    <option value="">{t('reports.allTypes')}</option>
                     <option value="ترابي">ترابي</option>
                     <option value="بلاط">بلاط</option>
                     <option value="أسفلت">أسفلت</option>
@@ -584,7 +584,7 @@ function Reports({ user, onLogout }) {
                     onChange={(e) => handleFilterChange('license_status', e.target.value)} 
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
                   >
-                    <option value="">🔍 جميع الحالات</option>
+                    <option value="">🔍 {t('reports.allStatuses')}</option>
                     <optgroup label="حسب الحالة">
                       <option value="status_fixed">✅ تم الإصلاح</option>
                       <option value="status_asphalt">🛣️ تم الإصلاح - ومتبقي الأسفلت</option>
@@ -654,7 +654,7 @@ function Reports({ user, onLogout }) {
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 disabled={!filters.project}
               >
-                <option value="">جميع المحافظات</option>
+                <option value="">{t('reports.allGovernorates')}</option>
                 {filters.project && PROJECT_GOVERNORATES[filters.project]?.map(gov => (
                   <option key={gov} value={gov}>{gov}</option>
               ))}
@@ -666,7 +666,7 @@ function Reports({ user, onLogout }) {
                 onChange={(e) => setFilters({...filters, contractor: e.target.value})} 
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="">جميع المقاولين</option>
+                <option value="">{t('reports.allContractors')}</option>
                 {contractors.map(contractor => (
                   <option key={contractor.id} value={contractor.name}>
                     {contractor.name}
@@ -675,7 +675,7 @@ function Reports({ user, onLogout }) {
               </select>
               
               <select value={filters.report_type} onChange={(e) => setFilters({...filters, report_type: e.target.value})} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">جميع الأنواع</option>
+                <option value="">{t('reports.allTypes')}</option>
                 <option value="ترابي">ترابي</option>
                 <option value="بلاط">بلاط</option>
                 <option value="أسفلت">أسفلت</option>
@@ -686,7 +686,7 @@ function Reports({ user, onLogout }) {
                 onChange={(e) => handleFilterChange('license_status', e.target.value)} 
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
               >
-                <option value="">🔍 جميع الحالات</option>
+                <option value="">🔍 {t('reports.allStatuses')}</option>
                 <optgroup label="حسب الحالة">
                   <option value="status_fixed">✅ تم الإصلاح</option>
                   <option value="status_asphalt">🛣️ تم الإصلاح - ومتبقي الأسفلت</option>
@@ -759,7 +759,7 @@ function Reports({ user, onLogout }) {
               onChange={(e) => handleFilterChange('license_status', e.target.value)} 
               className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
             >
-              <option value="">🔍 جميع الحالات</option>
+              <option value="">🔍 {t('reports.allStatuses')}</option>
               <optgroup label="حسب الحالة">
                 <option value="status_fixed">✅ تم الإصلاح</option>
                 <option value="status_asphalt">🛣️ تم الإصلاح - ومتبقي الأسفلت</option>
@@ -793,7 +793,7 @@ function Reports({ user, onLogout }) {
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[150px]"
                 >
                   <option value="">
-                    {user?.governorates && user.governorates.length > 0 ? 'جميع المحافظات المسموح بها' : 'جميع المحافظات'}
+                    {user?.governorates && user.governorates.length > 0 ? '{t('reports.allGovernorates')} المسموح بها' : '{t('reports.allGovernorates')}'}
                   </option>
                   {/* إذا كان المستخدم لديه صلاحيات محددة، عرض تلك المحافظات فقط */}
                   {user?.governorates && user.governorates.length > 0 ? (
@@ -820,7 +820,7 @@ function Reports({ user, onLogout }) {
                   }}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[150px]"
                 >
-                  <option value="">جميع المقاولين</option>
+                  <option value="">{t('reports.allContractors')}</option>
                   {contractors.map(contractor => (
                     <option key={contractor.id} value={contractor.name}>
                       {contractor.name}
@@ -840,7 +840,7 @@ function Reports({ user, onLogout }) {
                   }}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[120px]"
                 >
-                  <option value="">جميع الأنواع</option>
+                  <option value="">{t('reports.allTypes')}</option>
                   <option value="ترابي">ترابي</option>
                   <option value="بلاط">بلاط</option>
                   <option value="أسفلت">أسفلت</option>
@@ -858,7 +858,7 @@ function Reports({ user, onLogout }) {
                   }}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[200px] font-medium"
                 >
-                  <option value="">🔍 جميع الحالات</option>
+                  <option value="">🔍 {t('reports.allStatuses')}</option>
                   <optgroup label="حسب الحالة">
                     <option value="status_fixed">✅ تم الإصلاح</option>
                     <option value="status_asphalt">🛣️ تم الإصلاح - ومتبقي الأسفلت</option>
