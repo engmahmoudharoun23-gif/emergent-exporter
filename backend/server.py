@@ -161,6 +161,22 @@ class Report(BaseModel):
     reviewed_at: Optional[datetime] = None  # تاريخ المراجعة
 
 
+class Message(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    sender_id: str
+    receiver_id: str
+    message: Optional[str] = None
+    file_url: Optional[str] = None  # للصور/الصوت
+    file_type: Optional[str] = None  # image/audio
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    edited_at: Optional[datetime] = None
+    is_edited: bool = False
+    is_delivered: bool = False
+    is_read: bool = False
+    delivered_at: Optional[datetime] = None
+    read_at: Optional[datetime] = None
+
+
 class TeamMember(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
