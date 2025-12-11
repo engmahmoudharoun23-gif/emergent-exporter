@@ -52,16 +52,23 @@ function Chat({ user, onLogout }) {
       const response = await axios.get(`${API}/chat/simple/messages/${userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setMessages(response.data);
       
-      // تشغيل صوت للرسائل الجديدة
+      // صوت تنبيه للرسائل الجديدة
       if (!silent && response.data.length > messages.length) {
-        try {
-          const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE=');
-          audio.volume = 0.3;
+        const hasNewMessages = response.data.some(msg => 
+          msg.sender_id !== user.id && 
+          !messages.find(m => m.id === msg.id)
+        );
+        
+        if (hasNewMessages) {
+          // صوت تنبيه عالي وواضح
+          const audio = new Audio('data:audio/mpeg;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAAESAAzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMz////////////////////////////////////////////AAABLAMAAABMQAABIAAABEgAAAAA//sQxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV');
+          audio.volume = 1.0;
           audio.play().catch(() => {});
-        } catch (e) {}
+        }
       }
+      
+      setMessages(response.data);
     } catch (error) {
       console.error('خطأ في جلب الرسائل:', error);
     }
