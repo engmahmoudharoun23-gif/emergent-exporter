@@ -46,6 +46,43 @@ function Chat({ user, onLogout }) {
     }
   };
 
+  const playNotificationSound = () => {
+    try {
+      // استخدام Web Audio API لإنشاء صوت beep بسيط
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = 800; // تردد عالي
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(1, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.5);
+      
+      // تشغيل مرتين للتنبيه
+      setTimeout(() => {
+        const osc2 = audioContext.createOscillator();
+        const gain2 = audioContext.createGain();
+        osc2.connect(gain2);
+        gain2.connect(audioContext.destination);
+        osc2.frequency.value = 1000;
+        osc2.type = 'sine';
+        gain2.gain.setValueAtTime(1, audioContext.currentTime);
+        gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+        osc2.start(audioContext.currentTime);
+        osc2.stop(audioContext.currentTime + 0.5);
+      }, 200);
+    } catch (e) {
+      console.log('صوت التنبيه غير مدعوم');
+    }
+  };
+
   const fetchMessages = async (userId, silent = false) => {
     try {
       const token = localStorage.getItem('token');
@@ -53,18 +90,23 @@ function Chat({ user, onLogout }) {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      // صوت تنبيه للرسائل الجديدة
-      if (!silent && response.data.length > messages.length) {
-        const hasNewMessages = response.data.some(msg => 
+      // التحقق من وجود رسائل جديدة
+      if (!silent && messages.length > 0) {
+        const newMessages = response.data.filter(msg => 
           msg.sender_id !== user.id && 
           !messages.find(m => m.id === msg.id)
         );
         
-        if (hasNewMessages) {
-          // صوت تنبيه عالي وواضح
-          const audio = new Audio('data:audio/mpeg;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAAESAAzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMz////////////////////////////////////////////AAABLAMAAABMQAABIAAABEgAAAAA//sQxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV');
-          audio.volume = 1.0;
-          audio.play().catch(() => {});
+        if (newMessages.length > 0) {
+          playNotificationSound();
+          
+          // إظهار إشعار المتصفح
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('رسالة جديدة', {
+              body: `رسالة من ${selectedUser?.full_name || 'مستخدم'}`,
+              icon: '/logo192.png'
+            });
+          }
         }
       }
       
