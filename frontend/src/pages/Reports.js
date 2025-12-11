@@ -308,13 +308,9 @@ function Reports({ user, onLogout }) {
     }
   };
   
-  // دالة للتحقق من البلاغ الجديد (آخر 24 ساعة من تاريخ الإضافة)
-  const isNewReport = (addedAt) => {
-    if (!addedAt) return false;
-    const reportAddedDate = new Date(addedAt);
-    const now = new Date();
-    const hoursDiff = (now - reportAddedDate) / (1000 * 60 * 60);
-    return hoursDiff <= 24;
+  // دالة للتحقق من البلاغ الجديد (لم تتم مراجعته بعد)
+  const isNewReport = (reviewStatus) => {
+    return reviewStatus === 'بانتظار المراجعة';
   };
   
   // البحث السريع عن البلاغات حسب جميع الفلاتر
@@ -1081,7 +1077,7 @@ function Reports({ user, onLogout }) {
                   </tr>
                 ) : (
                   reports.map(report => {
-                    const isNew = isNewReport(report.added_at || report.created_at);
+                    const isNew = isNewReport(report.review_status);
                     return (
                     <tr key={report.id} className={`${selectedReports.includes(report.id) ? 'bg-blue-50' : ''} ${isNew ? 'bg-green-50 border-l-4 border-green-500' : ''}`}>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
