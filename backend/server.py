@@ -1054,6 +1054,11 @@ async def get_reports(
             report['report_date'] = datetime.fromisoformat(report['report_date'])
         if isinstance(report.get('created_at'), str):
             report['created_at'] = datetime.fromisoformat(report['created_at'])
+        if isinstance(report.get('added_at'), str):
+            report['added_at'] = datetime.fromisoformat(report['added_at'])
+        elif not report.get('added_at'):
+            # للبلاغات القديمة التي لا تحتوي على added_at، استخدم created_at
+            report['added_at'] = report.get('created_at')
         if isinstance(report.get('updated_at'), str):
             report['updated_at'] = datetime.fromisoformat(report['updated_at'])
         if report.get('deleted_at') and isinstance(report['deleted_at'], str):
@@ -2038,6 +2043,11 @@ async def get_deleted_reports(current_user: User = Depends(get_current_user)):
             report['report_date'] = datetime.fromisoformat(report['report_date'])
         if isinstance(report.get('created_at'), str):
             report['created_at'] = datetime.fromisoformat(report['created_at'])
+        if isinstance(report.get('added_at'), str):
+            report['added_at'] = datetime.fromisoformat(report['added_at'])
+        elif not report.get('added_at'):
+            # للبلاغات القديمة التي لا تحتوي على added_at، استخدم created_at
+            report['added_at'] = report.get('created_at')
         if isinstance(report.get('updated_at'), str):
             report['updated_at'] = datetime.fromisoformat(report['updated_at'])
         if report.get('deleted_at') and isinstance(report['deleted_at'], str):
