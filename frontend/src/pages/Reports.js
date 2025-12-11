@@ -1079,8 +1079,10 @@ function Reports({ user, onLogout }) {
                     </td>
                   </tr>
                 ) : (
-                  reports.map(report => (
-                    <tr key={report.id} className={selectedReports.includes(report.id) ? 'bg-blue-50' : ''}>
+                  reports.map(report => {
+                    const isNew = isNewReport(report.created_at);
+                    return (
+                    <tr key={report.id} className={`${selectedReports.includes(report.id) ? 'bg-blue-50' : ''} ${isNew ? 'bg-green-50 border-l-4 border-green-500' : ''}`}>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
                         <input 
                           type="checkbox" 
@@ -1089,7 +1091,16 @@ function Reports({ user, onLogout }) {
                           className="w-4 h-4 text-blue-600 rounded"
                         />
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.governorate}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <div className="flex items-center gap-2">
+                          {report.governorate}
+                          {isNew && (
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold bg-green-500 text-white animate-pulse">
+                              ⭐ جديد
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{report.report_number}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         <div className="flex flex-col">
