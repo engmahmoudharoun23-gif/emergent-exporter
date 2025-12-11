@@ -772,6 +772,18 @@ test_plan:
         agent: "testing"
         comment: "✅ COMPREHENSIVE MAHMOUD HAROUN REVIEW SYSTEM TESTING COMPLETE (Arabic Review Request): Conducted complete testing of the report review system specifically for Engineer Mahmoud Haroun as requested in Arabic review. PERFECT RESULTS: All 5 test scenarios passed (100% success rate). ✅ USER CREATION: Successfully created mahmoud_haroun user with username='mahmoud_haroun', full_name='المهندس محمود هارون', role='user', and proper governorates/projects permissions. ✅ LOGIN TESTING: Successfully tested login with different passwords as specified - mahmoud_haroun can login with password '123456', token saved successfully. ✅ GET /api/auth/me: Successfully verified user data - username: 'mahmoud_haroun', full_name: 'المهندس محمود هارون', role: 'user' all returned correctly as expected. ✅ GET /api/reports: Successfully retrieved 47 reports for mahmoud_haroun, printed report count and first report with review_status field as requested. ✅ PUT /api/reports/{id}/review: Successfully updated review status using mahmoud_haroun token - received success message 'تم تحديث حالة المراجعة بنجاح' and new review_status changed from 'تمت المراجعة' to 'بانتظار المراجعة'. ✅ PERMISSIONS TESTING: Successfully verified that admin user cannot review reports - admin login with password '123456' successful, but PUT /api/reports/{id}/review correctly returned 403 error with message 'فقط المهندس محمود هارون يمكنه مراجعة البلاغات' as expected. The Mahmoud Haroun review system is fully functional and working exactly as specified in the Arabic review request - only mahmoud_haroun can review reports, all other users are properly denied access."
 
+  - task: "User Filter Fix Testing (Arabic Review Request)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Reports.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ USER FILTER FIX TESTING COMPLETE (Arabic Review Request): Conducted comprehensive testing of user filter fix in Reports page as requested in Arabic review. PERFECT RESULTS: All 4 tests passed (100% success rate). ✅ TEST 1 - Default State: User filter correctly hidden when no project selected. ✅ TEST 2 - Western Project: User filter correctly visible with 2 user options (م/الشاذلي الهادي, م/ محمد عصمت) in export section as expected. ✅ TEST 3 - Northern Project: User filter correctly hidden in Northern project. ✅ TEST 4 - Southern Project: User filter correctly hidden in Southern project. The user filter fix is working perfectly - filter appears ONLY in Western project (المشروع الغربي) and is hidden in all other projects and default state. Fix successfully implemented and tested."
+
 agent_communication:
   - agent: "main"
     message: "✅ STATUS FILTER ADDED TO EXPORT SECTION: Added status filter (الحالة) in export section alongside governorate, report type, and date filters. Filter includes: جميع الحالات (All statuses), تم الإصلاح (Fixed), بانتظار الأسفلت (Waiting for asphalt), لم يتم الإصلاح (Not fixed). Positioned between report type and date filters with checkmark icon (✅). Added to exportFilters state in Reports.js. File: /app/frontend/src/pages/Users.js. Ready for testing."
