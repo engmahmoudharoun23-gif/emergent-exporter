@@ -16,6 +16,7 @@ const getDayName = (dateString) => {
 };
 
 function Reports({ user, onLogout }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   
