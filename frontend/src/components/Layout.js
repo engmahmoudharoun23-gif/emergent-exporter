@@ -120,13 +120,13 @@ function Layout({ children, user, onLogout }) {
                   <svg className="w-3 h-3 md:w-4 md:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  <p className="text-[10px] md:text-xs text-white/90">م/ أحمد عبيدات - مدير المشاريع</p>
+                  <p className="text-[10px] md:text-xs text-white/90">{t('header.projectManager')}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   <svg className="w-3 h-3 md:w-4 md:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  <p className="text-[10px] md:text-xs text-white/90">أ/ أحمد حافظ - منسق المشاريع</p>
+                  <p className="text-[10px] md:text-xs text-white/90">{t('header.projectCoordinator')}</p>
                 </div>
               </div>
             </div>
