@@ -3599,7 +3599,26 @@ async def shutdown_db_client():
 
 # WebSocket endpoint للدردشة الفورية
 @app.websocket("/ws/chat/{user_id}")
-async def websocket_endpoint(websocket: WebSocket, user_id: str):
+async def websocket_endpoint(websocket: WebSocket, user_id: str, token: str = None):
+    # التحقق من التوكن
+    if not token:
+        await websocket.close(code=1008, reason="Missing authentication token")
+        return
+    
+    try:
+        # التحقق من صحة التوكن
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        token_user_id = payload.get("sub")
+        
+        # التأكد من أن المستخدم يتصل بـ WebSocket الخاص به فقط
+        if token_user_id != user_id:
+            await websocket.close(code=1008, reason="Unauthorized")
+            return
+            
+    except JWTError:
+        await websocket.close(code=1008, reason="Invalid token")
+        return
+    
     await manager.connect(websocket, user_id)
     try:
         while True:
