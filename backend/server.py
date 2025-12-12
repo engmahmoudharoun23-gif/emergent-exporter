@@ -2672,11 +2672,11 @@ async def export_reports_excel(
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
         
-        # ✅ استثناء: محمود هارون يرى جميع بلاغات المشروع الغربي (لأنه المراجع)
-        # المستخدمون الآخرون يرون بلاغاتهم فقط + بلاغات المستخدمين الفرعيين
-        is_reviewer = current_user.username in ["mahmoud_haroun", "Eng Mahmoud Haroun"]
+        # ✅ فلترة حسب created_by فقط للمستخدمين المحددين (محمد عصمت والشاذلي)
+        # المستخدمون الآخرون (مثل محمود هارون) يرون جميع البلاغات في محافظاتهم
+        restricted_users = ["Mohamed Esmat", "ElShazly", "mohamed_esmat", "elshazly"]
         
-        if not is_reviewer:
+        if current_user.username in restricted_users or current_user.full_name in restricted_users:
             # جلب المستخدم الحالي + المستخدمين الفرعيين التابعين له
             sub_users = await db.users.find(
                 {"parent_user_id": current_user.id},
@@ -3262,11 +3262,11 @@ async def export_reports_pdf(
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
         
-        # ✅ استثناء: محمود هارون يرى جميع بلاغات المشروع الغربي (لأنه المراجع)
-        # المستخدمون الآخرون يرون بلاغاتهم فقط + بلاغات المستخدمين الفرعيين
-        is_reviewer = current_user.username in ["mahmoud_haroun", "Eng Mahmoud Haroun"]
+        # ✅ فلترة حسب created_by فقط للمستخدمين المحددين (محمد عصمت والشاذلي)
+        # المستخدمون الآخرون (مثل محمود هارون) يرون جميع البلاغات في محافظاتهم
+        restricted_users = ["Mohamed Esmat", "ElShazly", "mohamed_esmat", "elshazly"]
         
-        if not is_reviewer:
+        if current_user.username in restricted_users or current_user.full_name in restricted_users:
             # جلب المستخدم الحالي + المستخدمين الفرعيين التابعين له
             sub_users = await db.users.find(
                 {"parent_user_id": current_user.id},
