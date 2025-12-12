@@ -398,6 +398,7 @@ function Reports({ user, onLogout }) {
       const params = new URLSearchParams();
       
       // إضافة جميع فلاتر التصدير
+      if (exportFilters.project) params.append('project', exportFilters.project);
       if (exportFilters.governorate) params.append('governorate', exportFilters.governorate);
       if (exportFilters.contractor) params.append('contractor', exportFilters.contractor);
       if (exportFilters.report_type) params.append('report_type', exportFilters.report_type);
