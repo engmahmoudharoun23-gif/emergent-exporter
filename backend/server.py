@@ -1930,10 +1930,28 @@ async def update_report_review_status(
     if not report:
         raise HTTPException(status_code=404, detail="Report not found")
     
-    # التحقق من الصلاحيات - فقط محمود هارون يمكنه المراجعة
-    allowed_usernames = ["mahmoud_haroun", "Eng Mahmoud Haroun"]
-    if current_user.username not in allowed_usernames:
-        raise HTTPException(status_code=403, detail="فقط المهندس محمود هارون يمكنه مراجعة البلاغات")
+    # التحقق من الصلاحيات حسب المشروع
+    report_project = report.get("project", "")
+    
+    # المشروع الغربي: فقط محمود هارون يمكنه المراجعة
+    if report_project == "مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط":
+        allowed_usernames = ["mahmoud_haroun", "Eng Mahmoud Haroun"]
+        if current_user.username not in allowed_usernames:
+            raise HTTPException(status_code=403, detail="فقط المهندس محمود هارون يمكنه مراجعة بلاغات المشروع الغربي")
+    
+    # المشروع الشمالي والجنوبي: المستخدم الذي أضاف البلاغ يمكنه المراجعة
+    elif report_project in ["مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط", 
+                             "مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط"]:
+        # المستخدم الذي أضاف البلاغ أو Admin
+        report_creator = report.get("created_by", "")
+        if current_user.role != "admin" and current_user.id != report_creator and current_user.username != report_creator:
+            raise HTTPException(status_code=403, detail="فقط المستخدم الذي أضاف البلاغ يمكنه المراجعة")
+    
+    # مشروع آخر أو غير محدد: المستخدم الذي أضافه يمكنه المراجعة
+    else:
+        report_creator = report.get("created_by", "")
+        if current_user.role != "admin" and current_user.id != report_creator and current_user.username != report_creator:
+            raise HTTPException(status_code=403, detail="فقط المستخدم الذي أضاف البلاغ يمكنه المراجعة")
     
     # تحديث حالة المراجعة
     new_status = "تمت المراجعة" if report.get("review_status") == "بانتظار المراجعة" else "بانتظار المراجعة"
