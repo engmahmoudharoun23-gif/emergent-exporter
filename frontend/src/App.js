@@ -12,7 +12,7 @@ import TeamManagement from './pages/TeamManagement';
 import Contractors from './pages/Contractors';
 import Extracts from './pages/Extracts';
 import ExtractForm from './pages/ExtractForm';
-import Chat from './pages/Chat';
+// import Chat from './pages/Chat'; // تم تعطيل نظام الدردشة
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
