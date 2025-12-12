@@ -2503,9 +2503,9 @@ async def export_selected_reports_excel(
     )
 
 
-@api_router.get("/reports/export-selected/pdf")
+@api_router.post("/reports/export-selected/pdf")
 async def export_selected_reports_pdf(
-    request: Request,
+    request: dict,
     current_user: User = Depends(get_current_user)
 ):
     """تصدير بلاغات محددة إلى PDF بدعم كامل للعربية"""
@@ -2518,7 +2518,8 @@ async def export_selected_reports_pdf(
     from arabic_reshaper import reshape
     from bidi.algorithm import get_display
     
-    report_ids = request.query_params.getlist('report_ids')
+    # الحصول على report_ids من request body
+    report_ids = request.get('report_ids', [])
     
     if not report_ids:
         raise HTTPException(status_code=400, detail="No report IDs provided")
