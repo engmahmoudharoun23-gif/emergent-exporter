@@ -2672,15 +2672,19 @@ async def export_reports_excel(
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
         
-        # ✅ فلترة حسب المستخدم - كل مستخدم يرى بلاغاته فقط (ما لم يكن admin)
-        # جلب المستخدم الحالي + المستخدمين الفرعيين التابعين له
-        sub_users = await db.users.find(
-            {"parent_user_id": current_user.id},
-            {"_id": 0, "id": 1}
-        ).to_list(100)
+        # ✅ استثناء: محمود هارون يرى جميع بلاغات المشروع الغربي (لأنه المراجع)
+        # المستخدمون الآخرون يرون بلاغاتهم فقط + بلاغات المستخدمين الفرعيين
+        is_reviewer = current_user.username in ["mahmoud_haroun", "Eng Mahmoud Haroun"]
         
-        allowed_user_ids = [current_user.id] + [u['id'] for u in sub_users]
-        query["created_by"] = {"$in": allowed_user_ids}
+        if not is_reviewer:
+            # جلب المستخدم الحالي + المستخدمين الفرعيين التابعين له
+            sub_users = await db.users.find(
+                {"parent_user_id": current_user.id},
+                {"_id": 0, "id": 1}
+            ).to_list(100)
+            
+            allowed_user_ids = [current_user.id] + [u['id'] for u in sub_users]
+            query["created_by"] = {"$in": allowed_user_ids}
     
     if search:
         query["$or"] = [
