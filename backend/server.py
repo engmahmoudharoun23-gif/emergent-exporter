@@ -1020,8 +1020,19 @@ async def get_reports(
     if governorate:
         query["governorate"] = governorate
     
+    # فلترة حسب المشروع المحدد (مع التأكد من الصلاحيات)
     if project:
-        query["project"] = project
+        # إذا كان المستخدم غير admin وله مشاريع محددة
+        if current_user.role != "admin" and len(current_user.projects) > 0:
+            # تأكد أن المشروع المطلوب ضمن صلاحيات المستخدم
+            if project in current_user.projects:
+                query["project"] = project  # فلترة حسب المشروع المحدد فقط
+            else:
+                # المشروع خارج صلاحيات المستخدم - لن يتم إرجاع أي بلاغات
+                query["project"] = {"$in": []}  # استعلام فارغ
+        else:
+            # Admin أو مستخدم بدون قيود - يمكنه رؤية أي مشروع
+            query["project"] = project
     
     if contractor:
         query["contractor"] = contractor
