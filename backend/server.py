@@ -1080,9 +1080,20 @@ async def get_reports(
     if date_from or date_to:
         date_query = {}
         if date_from:
+            # التاريخ من: بداية اليوم (00:00:00)
             date_query["$gte"] = date_from
         if date_to:
-            date_query["$lte"] = date_to
+            # التاريخ إلى: نهاية اليوم (23:59:59)
+            # إضافة يوم كامل ثم استخدام $lt بدلاً من $lte
+            from datetime import datetime, timedelta
+            try:
+                # تحويل التاريخ إلى datetime وإضافة يوم واحد
+                date_obj = datetime.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_obj + timedelta(days=1)
+                date_query["$lt"] = next_day.isoformat()
+            except:
+                # في حالة فشل التحويل، استخدم الطريقة القديمة مع T23:59:59
+                date_query["$lte"] = date_to + "T23:59:59" if "T" not in date_to else date_to
         if date_query:
             query["created_at"] = date_query
     
@@ -2724,9 +2735,20 @@ async def export_reports_excel(
     if date_from or date_to:
         date_query = {}
         if date_from:
+            # التاريخ من: بداية اليوم (00:00:00)
             date_query["$gte"] = date_from
         if date_to:
-            date_query["$lte"] = date_to
+            # التاريخ إلى: نهاية اليوم (23:59:59)
+            # إضافة يوم كامل ثم استخدام $lt بدلاً من $lte
+            from datetime import datetime, timedelta
+            try:
+                # تحويل التاريخ إلى datetime وإضافة يوم واحد
+                date_obj = datetime.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_obj + timedelta(days=1)
+                date_query["$lt"] = next_day.isoformat()
+            except:
+                # في حالة فشل التحويل، استخدم الطريقة القديمة مع T23:59:59
+                date_query["$lte"] = date_to + "T23:59:59" if "T" not in date_to else date_to
         if date_query:
             query["created_at"] = date_query
     
@@ -3299,9 +3321,20 @@ async def export_reports_pdf(
     if date_from or date_to:
         date_query = {}
         if date_from:
+            # التاريخ من: بداية اليوم (00:00:00)
             date_query["$gte"] = date_from
         if date_to:
-            date_query["$lte"] = date_to
+            # التاريخ إلى: نهاية اليوم (23:59:59)
+            # إضافة يوم كامل ثم استخدام $lt بدلاً من $lte
+            from datetime import datetime, timedelta
+            try:
+                # تحويل التاريخ إلى datetime وإضافة يوم واحد
+                date_obj = datetime.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_obj + timedelta(days=1)
+                date_query["$lt"] = next_day.isoformat()
+            except:
+                # في حالة فشل التحويل، استخدم الطريقة القديمة مع T23:59:59
+                date_query["$lte"] = date_to + "T23:59:59" if "T" not in date_to else date_to
         if date_query:
             query["created_at"] = date_query
     
