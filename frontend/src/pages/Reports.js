@@ -1059,12 +1059,40 @@ function Reports({ user, onLogout }) {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                    <input 
-                      type="checkbox" 
-                      checked={selectedReports.length === reports.length && reports.length > 0}
-                      onChange={toggleSelectAll}
-                      className="w-4 h-4 text-blue-600 rounded"
-                    />
+                    <div className="flex flex-col items-center gap-1">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedReports.length === reports.length && reports.length > 0}
+                        onChange={toggleSelectAll}
+                        className="w-4 h-4 text-blue-600 rounded"
+                        title="تحديد البلاغات في الصفحة الحالية"
+                      />
+                      <div className="flex gap-1 mt-1">
+                        <button
+                          onClick={toggleSelectAll}
+                          className="text-xs text-blue-600 hover:text-blue-800 underline"
+                          title="تحديد/إلغاء تحديد البلاغات في هذه الصفحة"
+                        >
+                          الصفحة
+                        </button>
+                        <span className="text-gray-400">|</span>
+                        <button
+                          onClick={selectAllReports}
+                          className="text-xs text-green-600 hover:text-green-800 underline font-bold"
+                          title={`تحديد جميع البلاغات (${totalReports} بلاغ)`}
+                        >
+                          الكل ({totalReports})
+                        </button>
+                        <span className="text-gray-400">|</span>
+                        <button
+                          onClick={() => setSelectedReports([])}
+                          className="text-xs text-red-600 hover:text-red-800 underline"
+                          title="إلغاء جميع التحديدات"
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                    </div>
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.governorate')}</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('reports.tableHeaders.reportNumber')}</th>
