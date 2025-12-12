@@ -120,10 +120,11 @@ function App() {
           path="/extracts/edit/:id"
           element={user ? <ExtractForm user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
         />
-        <Route
+        {/* تم تعطيل نظام الدردشة */}
+        {/* <Route
           path="/chat"
           element={user ? <Chat user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
-        />
+        /> */}
 
       </Routes>
     </BrowserRouter>
