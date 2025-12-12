@@ -105,7 +105,7 @@ function Reports({ user, onLogout }) {
 
   useEffect(() => {
     fetchReports();
-    fetchLast24HoursCounts();
+    // fetchLast24HoursCounts(); // تم تعطيله لتحسين الأداء
     fetchContractors();
   }, [currentPage, reportsPerPage, filters.project]);
   
