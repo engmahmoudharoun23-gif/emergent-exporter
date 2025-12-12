@@ -11,7 +11,6 @@ function Layout({ children, user, onLogout }) {
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const location = useLocation();
   
   // تبديل اللغة
