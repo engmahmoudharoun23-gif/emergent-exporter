@@ -89,6 +89,7 @@ function Reports({ user, onLogout }) {
   };
   // حقول التصدير منفصلة
   const [exportFilters, setExportFilters] = useState({
+    project: '',  // إضافة فلتر المشروع
     governorate: '',
     contractor: '',
     report_type: '',
