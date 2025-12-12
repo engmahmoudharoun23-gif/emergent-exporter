@@ -836,6 +836,34 @@ function Reports({ user, onLogout }) {
             </h3>
             
             <div className="flex items-center gap-3 flex-wrap">
+              {/* اختيار المشروع */}
+              {(user?.role === 'admin' || (user?.projects && user.projects.length > 1)) && (
+                <div className="flex items-center gap-2">
+                  <label className="text-sm font-medium text-gray-700">📁 المشروع:</label>
+                  <select 
+                    value={exportFilters.project} 
+                    onChange={(e) => {
+                      setExportFilters({...exportFilters, project: e.target.value, governorate: ''});
+                      setExportCount(null);
+                    }}
+                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[200px]"
+                  >
+                    <option value="">جميع المشاريع</option>
+                    {user?.role === 'admin' ? (
+                      <>
+                        <option value="مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط">المشروع الغربي</option>
+                        <option value="مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط">المشروع الشمالي</option>
+                        <option value="مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط">المشروع الجنوبي</option>
+                      </>
+                    ) : (
+                      user?.projects?.map((project) => (
+                        <option key={project} value={project}>{project}</option>
+                      ))
+                    )}
+                  </select>
+                </div>
+              )}
+              
               {/* اختيار المحافظة حسب الصلاحيات */}
               <div className="flex items-center gap-2">
                 <label className="text-sm font-medium text-gray-700">🏛️ المحافظة:</label>
