@@ -950,7 +950,9 @@ async def get_reports(
     if current_user.role != "admin":
         # فلترة حسب صلاحيات المشاريع إذا كانت محددة
         if len(current_user.projects) > 0:
-            query["project"] = {"$in": current_user.projects}
+            # حفظ مشاريع المستخدم للفحص لاحقاً
+            user_allowed_projects = current_user.projects
+            query["project"] = {"$in": user_allowed_projects}
         
         # فلترة حسب صلاحيات المحافظات
         if len(current_user.governorates) > 0:
