@@ -2660,7 +2660,16 @@ async def export_reports_excel(
         # تصفية حسب صلاحيات المحافظات إذا كانت محددة
         if len(current_user.governorates) > 0:
             query["governorate"] = {"$in": current_user.governorates}
-            # جميع المستخدمين يروا البلاغات في محافظاتهم بغض النظر عن من أنشأها
+        
+        # ✅ فلترة حسب المستخدم - كل مستخدم يرى بلاغاته فقط (ما لم يكن admin)
+        # جلب المستخدم الحالي + المستخدمين الفرعيين التابعين له
+        sub_users = await db.users.find(
+            {"parent_user_id": current_user.id},
+            {"_id": 0, "id": 1}
+        ).to_list(100)
+        
+        allowed_user_ids = [current_user.id] + [u['id'] for u in sub_users]
+        query["created_by"] = {"$in": allowed_user_ids}
     
     if search:
         query["$or"] = [
