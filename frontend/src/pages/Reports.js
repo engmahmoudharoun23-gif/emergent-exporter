@@ -261,7 +261,7 @@ function Reports({ user, onLogout }) {
     }
   };
 
-  // تحديد جميع البلاغات (كل النتائج)
+  // تحديد جميع البلاغات (كل النتائج) - بطريقة pagination
   const selectAllReports = async () => {
     if (!window.confirm(`هل تريد تحديد جميع البلاغات (${totalReports} بلاغ)؟\n\nقد يستغرق هذا بعض الوقت.`)) {
       return;
@@ -269,19 +269,30 @@ function Reports({ user, onLogout }) {
 
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
-      params.append('page', 1);
-      params.append('limit', totalReports); // جلب جميع النتائج
-
-      const response = await axios.get(`${API}/reports?${params}`);
-      const allReportIds = (response.data.reports || []).map(r => r.id);
+      const allIds = [];
+      const batchSize = 100; // جلب 100 بلاغ في كل طلب
+      const totalPages = Math.ceil(totalReports / batchSize);
       
-      setSelectedReports(allReportIds);
-      alert(`✅ تم تحديد ${allReportIds.length} بلاغ بنجاح!`);
+      // جلب البلاغات على دفعات
+      for (let page = 1; page <= totalPages; page++) {
+        const params = new URLSearchParams();
+        Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
+        params.append('page', page);
+        params.append('limit', batchSize);
+
+        const response = await axios.get(`${API}/reports?${params}`, { timeout: 30000 });
+        const batchIds = (response.data.reports || []).map(r => r.id);
+        allIds.push(...batchIds);
+        
+        // تحديث المستخدم بالتقدم
+        console.log(`جلب ${allIds.length} من ${totalReports} بلاغ...`);
+      }
+      
+      setSelectedReports(allIds);
+      alert(`✅ تم تحديد ${allIds.length} بلاغ بنجاح!`);
     } catch (error) {
       console.error('Error selecting all reports:', error);
-      alert('حدث خطأ في تحديد جميع البلاغات');
+      alert(`حدث خطأ في تحديد جميع البلاغات: ${error.message}`);
     } finally {
       setLoading(false);
     }
