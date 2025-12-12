@@ -2384,9 +2384,9 @@ async def get_dashboard_stats(
     }
 
 
-@api_router.get("/reports/export-selected/excel")
+@api_router.post("/reports/export-selected/excel")
 async def export_selected_reports_excel(
-    request: Request,
+    request: dict,
     current_user: User = Depends(get_current_user)
 ):
     """تصدير بلاغات محددة إلى Excel"""
@@ -2394,8 +2394,8 @@ async def export_selected_reports_excel(
     from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
     from io import BytesIO
     
-    # الحصول على report_ids من query params
-    report_ids = request.query_params.getlist('report_ids')
+    # الحصول على report_ids من request body
+    report_ids = request.get('report_ids', [])
     
     if not report_ids:
         raise HTTPException(status_code=400, detail="No report IDs provided")
