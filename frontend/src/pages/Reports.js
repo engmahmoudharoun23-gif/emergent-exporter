@@ -426,25 +426,39 @@ function Reports({ user, onLogout }) {
       return;
     }
     
+    if (!window.confirm(`هل تريد تصدير ${selectedReports.length} بلاغ؟`)) {
+      return;
+    }
+    
+    setLoading(true);
     try {
-      const params = new URLSearchParams();
-      // إرسال IDs البلاغات المحددة
-      selectedReports.forEach(id => params.append('report_ids', id));
+      // استخدام POST بدلاً من GET لتجنب مشكلة طول URL
+      const response = await axios.post(
+        `${API}/reports/export-selected/${format}`,
+        { report_ids: selectedReports },
+        { 
+          responseType: 'blob',
+          timeout: 120000 // 2 دقيقة timeout للبلاغات الكثيرة
+        }
+      );
       
-      const response = await axios.get(`${API}/reports/export-selected/${format}?${params}`, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `selected_reports.${format === 'excel' ? 'xlsx' : 'pdf'}`);
+      link.setAttribute('download', `selected_reports_${selectedReports.length}.${format === 'excel' ? 'xlsx' : 'pdf'}`);
       document.body.appendChild(link);
       link.click();
       link.remove();
+      
+      alert(`✅ تم تصدير ${selectedReports.length} بلاغ بنجاح!`);
       
       // إلغاء التحديد بعد التصدير
       setSelectedReports([]);
     } catch (error) {
       console.error('Failed to export selected:', error);
-      alert('حدث خطأ في تصدير البلاغات المحددة');
+      alert(`حدث خطأ في تصدير البلاغات: ${error.response?.data?.detail || error.message}`);
+    } finally {
+      setLoading(false);
     }
   };
 
