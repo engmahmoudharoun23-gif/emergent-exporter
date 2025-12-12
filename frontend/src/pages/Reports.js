@@ -252,11 +252,38 @@ function Reports({ user, onLogout }) {
     );
   };
 
+  // تحديد جميع البلاغات في الصفحة الحالية
   const toggleSelectAll = () => {
     if (selectedReports.length === reports.length) {
       setSelectedReports([]);
     } else {
       setSelectedReports(reports.map(r => r.id));
+    }
+  };
+
+  // تحديد جميع البلاغات (كل النتائج)
+  const selectAllReports = async () => {
+    if (!window.confirm(`هل تريد تحديد جميع البلاغات (${totalReports} بلاغ)؟\n\nقد يستغرق هذا بعض الوقت.`)) {
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
+      params.append('page', 1);
+      params.append('limit', totalReports); // جلب جميع النتائج
+
+      const response = await axios.get(`${API}/reports?${params}`);
+      const allReportIds = (response.data.reports || []).map(r => r.id);
+      
+      setSelectedReports(allReportIds);
+      alert(`✅ تم تحديد ${allReportIds.length} بلاغ بنجاح!`);
+    } catch (error) {
+      console.error('Error selecting all reports:', error);
+      alert('حدث خطأ في تحديد جميع البلاغات');
+    } finally {
+      setLoading(false);
     }
   };
 
