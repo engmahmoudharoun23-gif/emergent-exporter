@@ -151,12 +151,13 @@ function Reports({ user, onLogout }) {
   };
 
   const fetchLast24HoursCounts = async () => {
-    try {
-      const response = await axios.get(`${API}/reports/last-24-hours`);
-      setLast24HoursCounts(response.data);
-    } catch (error) {
-      console.error('Error fetching 24 hours counts:', error);
-    }
+    // تم تعطيل هذا الطلب لتحسين الأداء
+    // try {
+    //   const response = await axios.get(`${API}/reports/last-24-hours`);
+    //   setLast24HoursCounts(response.data);
+    // } catch (error) {
+    //   console.error('Error fetching 24 hours counts:', error);
+    // }
   };
 
   const fetchReports = async () => {
