@@ -239,12 +239,12 @@ function Reports({ user, onLogout }) {
     
     try {
       await axios.post(`${API}/reports/bulk-delete`, { ids: selectedReports });
-      alert(`تم حذف ${selectedReports.length} بلاغ بنجاح`);
+      toast.success(`تم حذف ${selectedReports.length} بلاغ بنجاح`);
       setSelectedReports([]);
       fetchReports();
     } catch (error) {
       console.error('Failed to delete reports:', error);
-      alert('حدث خطأ في حذف البلاغات');
+      toast.error('حدث خطأ في حذف البلاغات');
     }
   };
 
