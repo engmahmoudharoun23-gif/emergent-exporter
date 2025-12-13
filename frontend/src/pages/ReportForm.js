@@ -52,7 +52,7 @@ function ReportForm({ user, onLogout }) {
         setExistingImages(existingImages.filter((_, i) => i !== index));
       } catch (error) {
         console.error('Failed to delete image:', error);
-        alert('حدث خطأ في حذف الصورة');
+        toast.error('حدث خطأ في حذف الصورة');
       }
     }
   };
@@ -142,7 +142,7 @@ function ReportForm({ user, onLogout }) {
       setExistingImages(report.images || []);
     } catch (error) {
       console.error('Failed to fetch report:', error);
-      alert('حدث خطأ في تحميل البلاغ');
+      toast.error('حدث خطأ في تحميل البلاغ');
     }
   };
 
@@ -319,7 +319,7 @@ function ReportForm({ user, onLogout }) {
           stream.getTracks().forEach(track => track.stop());
           document.body.removeChild(modal);
           
-          alert('✅ تم التقاط الصورة وإضافة المعلومات عليها!');
+          toast.success('✅ تم التقاط الصورة وإضافة المعلومات عليها!');
         }, 'image/jpeg', 0.9);
       };
       
@@ -331,7 +331,7 @@ function ReportForm({ user, onLogout }) {
       
     } catch (error) {
       console.error('خطأ في الوصول للكاميرا:', error);
-      alert('❌ لم نتمكن من الوصول للكاميرا. يرجى التأكد من السماح بالوصول للكاميرا في إعدادات المتصفح.');
+      toast.error('❌ لم نتمكن من الوصول للكاميرا. يرجى التأكد من السماح بالوصول للكاميرا في إعدادات المتصفح.');
     }
   };
 
@@ -423,7 +423,7 @@ function ReportForm({ user, onLogout }) {
           maxContentLength: Infinity,
           maxBodyLength: Infinity
         });
-        alert('✅ تم تحديث البلاغ بنجاح!');
+        toast.success('✅ تم تحديث البلاغ بنجاح!');
         navigate('/reports');
       } else {
         await axios.post(`${API}/reports`, form, { 
@@ -431,9 +431,9 @@ function ReportForm({ user, onLogout }) {
           maxContentLength: Infinity,
           maxBodyLength: Infinity
         });
-        alert('✅ تم إضافة البلاغ بنجاح!');
+        toast.success('✅ تم إضافة البلاغ بنجاح!');
         // رسالة إضافية للمراجعة
-        alert('📋 يتم مراجعة البلاغ من قبل المهندس محمود هارون - محلل البيانات');
+        toast.info('📋 يتم مراجعة البلاغ من قبل المهندس محمود هارون - محلل البيانات');
         navigate('/reports');
       }
     } catch (error) {
@@ -683,7 +683,7 @@ function ReportForm({ user, onLogout }) {
                           }
                         );
                       } else {
-                        alert('❌ المتصفح لا يدعم تحديد الموقع\n\nيرجى إدخال الإحداثيات يدوياً');
+                        toast.warning('❌ المتصفح لا يدعم تحديد الموقع\n\nيرجى إدخال الإحداثيات يدوياً');
                       }
                     }}
                     className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors whitespace-nowrap"
