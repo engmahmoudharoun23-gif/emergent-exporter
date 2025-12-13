@@ -129,7 +129,19 @@ function App() {
         /> */}
 
       </Routes>
-      <ToastContainer />
+      <ToastContainer
+        position="top-center"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={true}
+        closeOnClick
+        rtl={true}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+        style={{ fontSize: '16px', fontFamily: 'Cairo, sans-serif' }}
+      />
     </BrowserRouter>
   );
 }
