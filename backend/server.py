@@ -360,61 +360,35 @@ def create_access_token(data: dict):
 
 def compress_image_data(image_data: str, max_size_mb: float = 3.0) -> str:
     """
-    ضغط الصورة إلى حجم أقصى محدد - نسخة محسّنة
-    
-    Args:
-        image_data: بيانات الصورة بصيغة base64 data URL
-        max_size_mb: الحجم الأقصى بالميجابايت (افتراضي: 3 MB)
-    
-    Returns:
-        بيانات الصورة المضغوطة بصيغة base64 data URL
+    ضغط الصورة - نسخة سريعة جداً
     """
     try:
-        # استخراج نوع الصورة والبيانات من data URL
+        # استخراج البيانات
         if ',' in image_data:
             header, base64_data = image_data.split(',', 1)
         else:
             base64_data = image_data
         
-        # تحويل من base64 إلى bytes
         image_bytes = base64.b64decode(base64_data)
         current_size_mb = len(image_bytes) / (1024 * 1024)
         
-        # 🚀 تحسين: إذا كانت الصورة أصغر من الحد، إرجاعها فوراً
+        # ⚡ إذا أصغر من الحد، إرجاع فوري
         if current_size_mb <= max_size_mb:
             return image_data
         
-        # فتح الصورة
+        # ⚡ ضغط سريع جداً
         img = Image.open(BytesIO(image_bytes))
-        
-        # 🚀 تحسين: تحويل سريع للـ RGB
         if img.mode != 'RGB':
             img = img.convert('RGB')
         
-        # 🚀 تحسين: تحديد جودة مبدئية أفضل
-        quality = 75 if current_size_mb > 10 else 85
+        # تقليل الدقة فوراً للصور الكبيرة
+        if img.width > 1920 or img.height > 1920:
+            img.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
         
-        # 🚀 تحسين: تقليل الدقة أولاً إذا كانت الصورة كبيرة جداً
-        if current_size_mb > 8:
-            max_dimension = 1920  # Full HD
-            if img.width > max_dimension or img.height > max_dimension:
-                img.thumbnail((max_dimension, max_dimension), Image.Resampling.LANCZOS)
+        output = BytesIO()
+        img.save(output, format='JPEG', quality=75, optimize=False)
+        compressed_bytes = output.getvalue()
         
-        # محاولة واحدة أو اثنتين فقط (بدلاً من 3)
-        for attempt in range(2):
-            output = BytesIO()
-            img.save(output, format='JPEG', quality=quality, optimize=True)
-            compressed_bytes = output.getvalue()
-            compressed_size_mb = len(compressed_bytes) / (1024 * 1024)
-            
-            if compressed_size_mb <= max_size_mb:
-                compressed_base64 = base64.b64encode(compressed_bytes).decode('utf-8')
-                return f"data:image/jpeg;base64,{compressed_base64}"
-            
-            # تقليل الجودة للمحاولة التالية
-            quality = max(50, quality - 15)
-        
-        # إرجاع آخر نسخة
         compressed_base64 = base64.b64encode(compressed_bytes).decode('utf-8')
         return f"data:image/jpeg;base64,{compressed_base64}"
         
