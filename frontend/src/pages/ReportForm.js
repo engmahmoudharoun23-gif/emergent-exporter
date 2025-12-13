@@ -868,6 +868,22 @@ function ReportForm({ user, onLogout }) {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed" 
                 />
                 
+                {/* مؤشر ضغط الصور */}
+                {compressingImages && (
+                  <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-blue-700">⚡ جارِ ضغط الصور...</span>
+                      <span className="text-sm font-bold text-blue-700">{compressionProgress}%</span>
+                    </div>
+                    <div className="w-full bg-blue-200 rounded-full h-2.5">
+                      <div 
+                        className="bg-blue-600 h-2.5 rounded-full transition-all duration-300" 
+                        style={{ width: `${compressionProgress}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+                
                 {/* زر الكاميرا تحت حقل رفع الصور */}
                 <button
                   type="button"
