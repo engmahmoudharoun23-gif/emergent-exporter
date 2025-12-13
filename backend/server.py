@@ -2419,6 +2419,7 @@ async def export_selected_reports_excel(
     
     # الحصول على report_ids من request body
     report_ids = request.get('report_ids', [])
+    project_filter = request.get('project')  # إضافة فلتر المشروع من Frontend
     
     if not report_ids:
         raise HTTPException(status_code=400, detail="No report IDs provided")
@@ -2435,6 +2436,10 @@ async def export_selected_reports_excel(
             query["project"] = {"$in": current_user.projects}
         if current_user.governorates:
             query["governorate"] = {"$in": current_user.governorates}
+    
+    # تطبيق فلتر المشروع إذا تم إرساله (حتى للـ admin)
+    if project_filter:
+        query["project"] = project_filter
     
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
