@@ -481,11 +481,11 @@ function Reports({ user, onLogout }) {
         setSelectedImages(images);
         setShowImagesModal(true);
       } else {
-        alert('لا توجد صور لهذا البلاغ');
+        toast.info('لا توجد صور لهذا البلاغ');
       }
     } catch (error) {
       console.error('Failed to fetch images:', error);
-      alert('حدث خطأ في تحميل الصور');
+      toast.error('حدث خطأ في تحميل الصور');
     } finally {
       setLoadingImages(prev => ({ ...prev, [reportId]: false }));
     }
