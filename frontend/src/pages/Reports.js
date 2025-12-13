@@ -291,10 +291,10 @@ function Reports({ user, onLogout }) {
       }
       
       setSelectedReports(allIds);
-      alert(`✅ تم تحديد ${allIds.length} بلاغ بنجاح!`);
+      toast.success(`✅ تم تحديد ${allIds.length} بلاغ بنجاح!`);
     } catch (error) {
       console.error('Error selecting all reports:', error);
-      alert(`حدث خطأ في تحديد جميع البلاغات: ${error.message}`);
+      toast.error(`حدث خطأ في تحديد جميع البلاغات: ${error.message}`);
     } finally {
       setLoading(false);
     }
