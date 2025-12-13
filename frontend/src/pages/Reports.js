@@ -468,41 +468,70 @@ function Reports({ user, onLogout }) {
     
     setLoading(true);
     try {
-      // إرسال report_ids مع فلتر المشروع للتأكد من عدم خلط البلاغات
-      const payload = { 
-        report_ids: selectedReports
-      };
-      
-      // إضافة فلتر المشروع إذا كان محدداً في الفلاتر
-      if (filters.project) {
-        payload.project = filters.project;
-      }
-      
-      // استخدام POST بدلاً من GET لتجنب مشكلة طول URL
-      const response = await axios.post(
-        `${API}/reports/export-selected/${format}`,
-        payload,
-        { 
-          responseType: 'blob',
-          timeout: 120000 // 2 دقيقة timeout للبلاغات الكثيرة
+      // إذا كان عدد البلاغات كبير (أكثر من 100) أو يساوي إجمالي البلاغات
+      // استخدم endpoint التصدير العادي مع الفلاتر (أسرع وأكثر كفاءة)
+      if (selectedReports.length > 100 || selectedReports.length === totalReports) {
+        console.log('Using filter-based export for large dataset...');
+        const params = new URLSearchParams();
+        
+        // إضافة جميع الفلاتر الحالية
+        Object.entries(filters).forEach(([key, value]) => { 
+          if (value) params.append(key, value); 
+        });
+        
+        const response = await axios.get(
+          `${API}/reports/export/${format}?${params}`, 
+          { 
+            responseType: 'blob',
+            timeout: 300000 // 5 دقائق للتصدير الكبير
+          }
+        );
+        
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `all_reports_${selectedReports.length}.${format === 'excel' ? 'xlsx' : 'pdf'}`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        
+        toast.success(`✅ تم تصدير ${selectedReports.length} بلاغ بنجاح!`);
+        setSelectedReports([]);
+      } else {
+        // للأعداد الصغيرة، استخدم الطريقة العادية
+        const payload = { 
+          report_ids: selectedReports
+        };
+        
+        // إضافة فلتر المشروع إذا كان محدداً في الفلاتر
+        if (filters.project) {
+          payload.project = filters.project;
         }
-      );
-      
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `selected_reports_${selectedReports.length}.${format === 'excel' ? 'xlsx' : 'pdf'}`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      
-      toast.success(`✅ تم تصدير ${selectedReports.length} بلاغ بنجاح!`);
-      
-      // إلغاء التحديد بعد التصدير
-      setSelectedReports([]);
+        
+        const response = await axios.post(
+          `${API}/reports/export-selected/${format}`,
+          payload,
+          { 
+            responseType: 'blob',
+            timeout: 120000 // 2 دقيقة timeout
+          }
+        );
+        
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `selected_reports_${selectedReports.length}.${format === 'excel' ? 'xlsx' : 'pdf'}`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        
+        toast.success(`✅ تم تصدير ${selectedReports.length} بلاغ بنجاح!`);
+        setSelectedReports([]);
+      }
     } catch (error) {
       console.error('Failed to export selected:', error);
-      toast.error(`حدث خطأ في تصدير البلاغات: ${error.response?.data?.detail || error.message}`);
+      const errorMsg = error.response?.data?.detail || error.message || 'حدث خطأ غير متوقع';
+      toast.error(`حدث خطأ في تصدير البلاغات: ${errorMsg}`);
     } finally {
       setLoading(false);
     }
