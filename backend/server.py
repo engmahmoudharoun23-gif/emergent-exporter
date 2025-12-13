@@ -1824,6 +1824,7 @@ async def update_report(
     notes: Optional[str] = Form(None),
     created_at: Optional[str] = Form(None),
     closed_at: Optional[str] = Form(None),
+    remove_closed_at: Optional[str] = Form(None),  # فلاج لحذف التاريخ
     images: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user)
 ):
