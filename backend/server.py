@@ -3368,7 +3368,7 @@ async def export_reports_pdf(
         if date_query:
             query["created_at"] = date_query
     
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
     
     output = io.BytesIO()
     doc = SimpleDocTemplate(output, pagesize=landscape(A4), rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
