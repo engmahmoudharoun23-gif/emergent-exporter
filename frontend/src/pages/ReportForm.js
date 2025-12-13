@@ -337,8 +337,25 @@ function ReportForm({ user, onLogout }) {
 
   // دالة ضغط الصور تلقائياً إلى 3 ميجابايت
   const compressImage = async (imageFile) => {
-    // ⚡ حفظ مباشر بدون أي ضغط - أسرع طريقة!
-    return imageFile;
+    try {
+      const maxSizeMB = 3; // الحد الأقصى 3 ميجابايت
+      const maxWidthOrHeight = 1920; // الحد الأقصى للعرض أو الارتفاع
+      
+      const options = {
+        maxSizeMB: maxSizeMB,
+        maxWidthOrHeight: maxWidthOrHeight,
+        useWebWorker: true,
+        fileType: imageFile.type || 'image/jpeg'
+      };
+      
+      const compressedFile = await imageCompression(imageFile, options);
+      
+      return compressedFile;
+    } catch (error) {
+      console.error('خطأ في ضغط الصورة:', error);
+      // في حالة فشل الضغط، إرجاع الصورة الأصلية
+      return imageFile;
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -387,8 +404,12 @@ function ReportForm({ user, onLogout }) {
         form.append('closed_at', new Date(formData.closed_at).toISOString());
       }
       
-      // ⚡ إضافة الصور مباشرة بدون ضغط
-      images.forEach(image => form.append('images', image));
+      // ضغط وإضافة الصور
+      const compressedImages = await Promise.all(
+        images.map(image => compressImage(image))
+      );
+      
+      compressedImages.forEach(image => form.append('images', image));
 
       if (id) {
         await axios.put(`${API}/reports/${id}`, form, { 
