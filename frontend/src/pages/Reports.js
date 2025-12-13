@@ -231,7 +231,7 @@ function Reports({ user, onLogout }) {
 
   const handleBulkDelete = async () => {
     if (selectedReports.length === 0) {
-      alert('الرجاء تحديد بلاغات للحذف');
+      toast.warning('الرجاء تحديد بلاغات للحذف');
       return;
     }
     
