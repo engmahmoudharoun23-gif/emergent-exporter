@@ -455,20 +455,24 @@ function ReportForm({ user, onLogout }) {
       // ⚡ إضافة الصور مباشرة (مضغوطة مسبقاً!)
       images.forEach(image => form.append('images', image));
 
+      // ⚡ رفع مع مؤشر تقدم
+      const config = {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        maxContentLength: Infinity,
+        maxBodyLength: Infinity,
+        timeout: 120000, // 2 دقيقة
+        onUploadProgress: (progressEvent) => {
+          const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          console.log(`⚡ رفع: ${percentCompleted}%`);
+        }
+      };
+
       if (id) {
-        await axios.put(`${API}/reports/${id}`, form, { 
-          headers: { 'Content-Type': 'multipart/form-data' },
-          maxContentLength: Infinity,
-          maxBodyLength: Infinity
-        });
+        await axios.put(`${API}/reports/${id}`, form, config);
         toast.success('✅ تم تحديث البلاغ بنجاح!');
         navigate('/reports');
       } else {
-        await axios.post(`${API}/reports`, form, { 
-          headers: { 'Content-Type': 'multipart/form-data' },
-          maxContentLength: Infinity,
-          maxBodyLength: Infinity
-        });
+        await axios.post(`${API}/reports`, form, config);
         toast.success('✅ تم إضافة البلاغ بنجاح!');
         toast.info('📋 يتم مراجعة البلاغ من قبل المهندس محمود هارون - محلل البيانات');
         navigate('/reports');
