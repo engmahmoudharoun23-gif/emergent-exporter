@@ -1859,33 +1859,11 @@ async def update_report(
             pass  # تجاهل التواريخ غير الصحيحة
     
     if images and images[0].filename:
-        # إضافة الصور الجديدة على القديمة
+        # إضافة الصور الجديدة على القديمة - بدون ضغط!
         existing_images = report_doc.get('images', [])
         image_data = []
         for image in images:
             content = await image.read()
-            
-            # ⚡ ضغط سريع - فقط للصور الكبيرة
-            size_mb = len(content) / (1024 * 1024)
-            
-            if size_mb > 5:
-                try:
-                    from PIL import Image
-                    from io import BytesIO
-                    
-                    img = Image.open(BytesIO(content))
-                    if img.mode != 'RGB':
-                        img = img.convert('RGB')
-                    
-                    if img.width > 1920 or img.height > 1920:
-                        img.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
-                    
-                    output = BytesIO()
-                    img.save(output, format='JPEG', quality=75, optimize=False)
-                    content = output.getvalue()
-                except:
-                    pass
-            
             encoded = base64.b64encode(content).decode('utf-8')
             image_data.append(f"data:{image.content_type};base64,{encoded}")
         
