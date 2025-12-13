@@ -467,10 +467,20 @@ function Reports({ user, onLogout }) {
     
     setLoading(true);
     try {
+      // إرسال report_ids مع فلتر المشروع للتأكد من عدم خلط البلاغات
+      const payload = { 
+        report_ids: selectedReports
+      };
+      
+      // إضافة فلتر المشروع إذا كان محدداً في الفلاتر
+      if (filters.project) {
+        payload.project = filters.project;
+      }
+      
       // استخدام POST بدلاً من GET لتجنب مشكلة طول URL
       const response = await axios.post(
         `${API}/reports/export-selected/${format}`,
-        { report_ids: selectedReports },
+        payload,
         { 
           responseType: 'blob',
           timeout: 120000 // 2 دقيقة timeout للبلاغات الكثيرة
