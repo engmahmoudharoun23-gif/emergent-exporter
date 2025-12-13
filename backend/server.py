@@ -1461,7 +1461,7 @@ async def get_governorate_48h_counts(
     from datetime import timedelta
     
     # حساب الوقت قبل 48 ساعة بالضبط
-    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=48)
+    seventy_two_hours_ago = datetime.now(timezone.utc) - timedelta(hours=72)
     
     query = {
         "is_deleted": False,
@@ -1524,7 +1524,7 @@ async def get_reports_last_48_hours_list(
     from datetime import timedelta
     
     # حساب الوقت قبل 48 ساعة بالضبط (timestamp)
-    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=48)
+    seventy_two_hours_ago = datetime.now(timezone.utc) - timedelta(hours=72)
     
     query = {
         "is_deleted": False,
@@ -1583,7 +1583,7 @@ async def get_reports_last_48_hours(
     from datetime import timedelta
     
     # حساب الوقت قبل 48 ساعة (timestamp)
-    forty_eight_hours_ago = datetime.now(timezone.utc) - timedelta(hours=48)
+    seventy_two_hours_ago = datetime.now(timezone.utc) - timedelta(hours=72)
     
     query = {
         "is_deleted": False,
