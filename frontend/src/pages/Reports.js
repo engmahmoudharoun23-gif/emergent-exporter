@@ -389,7 +389,7 @@ function Reports({ user, onLogout }) {
       setLoading(false);
     } catch (error) {
       console.error('Failed to get export count:', error);
-      alert('حدث خطأ في البحث');
+      toast.error('حدث خطأ في البحث');
       setLoading(false);
     }
   };
