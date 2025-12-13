@@ -1838,13 +1838,17 @@ async def update_report(
             pass  # تجاهل التواريخ غير الصحيحة
     
     if images and images[0].filename:
-        # إضافة الصور الجديدة على القديمة - بدون ضغط!
+        # إضافة الصور الجديدة - معالجة متوازية
+        import asyncio
         existing_images = report_doc.get('images', [])
-        image_data = []
-        for image in images:
+        
+        async def process_single_image(image):
             content = await image.read()
             encoded = base64.b64encode(content).decode('utf-8')
-            image_data.append(f"data:{image.content_type};base64,{encoded}")
+            return f"data:{image.content_type};base64,{encoded}"
+        
+        # معالجة جميع الصور بشكل متوازي
+        image_data = await asyncio.gather(*[process_single_image(img) for img in images])
         
         # دمج الصور القديمة مع الجديدة
         update_data["images"] = existing_images + image_data
