@@ -337,24 +337,70 @@ function ReportForm({ user, onLogout }) {
 
   // دالة ضغط الصور تلقائياً إلى 3 ميجابايت
   const compressImage = async (imageFile) => {
+    // ⚡ ضغط سريع جداً باستخدام Canvas - أسرع من browser-image-compression
     try {
-      const maxSizeMB = 3; // الحد الأقصى 3 ميجابايت
-      const maxWidthOrHeight = 1920; // الحد الأقصى للعرض أو الارتفاع
+      const maxSizeMB = 3;
+      const maxWidthOrHeight = 1920;
       
-      const options = {
-        maxSizeMB: maxSizeMB,
-        maxWidthOrHeight: maxWidthOrHeight,
-        useWebWorker: true,
-        fileType: imageFile.type || 'image/jpeg'
-      };
+      // قراءة الصورة
+      const imageBitmap = await createImageBitmap(imageFile);
       
-      const compressedFile = await imageCompression(imageFile, options);
+      // حساب الأبعاد الجديدة
+      let { width, height } = imageBitmap;
+      if (width > maxWidthOrHeight || height > maxWidthOrHeight) {
+        if (width > height) {
+          height = (height / width) * maxWidthOrHeight;
+          width = maxWidthOrHeight;
+        } else {
+          width = (width / height) * maxWidthOrHeight;
+          height = maxWidthOrHeight;
+        }
+      }
       
-      return compressedFile;
+      // إنشاء canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(imageBitmap, 0, 0, width, height);
+      
+      // محاولة ضغط تدريجي
+      let quality = 0.9;
+      let blob = null;
+      
+      while (quality > 0.5) {
+        blob = await new Promise(resolve => {
+          canvas.toBlob(resolve, 'image/jpeg', quality);
+        });
+        
+        // إذا كان الحجم أقل من 3MB، نجحنا!
+        if (blob.size <= maxSizeMB * 1024 * 1024) {
+          break;
+        }
+        
+        quality -= 0.1;
+      }
+      
+      // تحويل blob إلى File
+      return new File([blob], imageFile.name, { 
+        type: 'image/jpeg',
+        lastModified: Date.now()
+      });
+      
     } catch (error) {
       console.error('خطأ في ضغط الصورة:', error);
-      // في حالة فشل الضغط، إرجاع الصورة الأصلية
-      return imageFile;
+      // في حالة الفشل، استخدام المكتبة القديمة كـ fallback
+      try {
+        const options = {
+          maxSizeMB: 3,
+          maxWidthOrHeight: 1920,
+          useWebWorker: false,
+          fileType: 'image/jpeg'
+        };
+        return await imageCompression(imageFile, options);
+      } catch {
+        return imageFile;
+      }
     }
   };
 
