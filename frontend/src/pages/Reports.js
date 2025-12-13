@@ -453,13 +453,13 @@ function Reports({ user, onLogout }) {
       link.click();
       link.remove();
       
-      alert(`✅ تم تصدير ${selectedReports.length} بلاغ بنجاح!`);
+      toast.success(`✅ تم تصدير ${selectedReports.length} بلاغ بنجاح!`);
       
       // إلغاء التحديد بعد التصدير
       setSelectedReports([]);
     } catch (error) {
       console.error('Failed to export selected:', error);
-      alert(`حدث خطأ في تصدير البلاغات: ${error.response?.data?.detail || error.message}`);
+      toast.error(`حدث خطأ في تصدير البلاغات: ${error.response?.data?.detail || error.message}`);
     } finally {
       setLoading(false);
     }
