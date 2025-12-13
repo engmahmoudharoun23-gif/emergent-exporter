@@ -840,8 +840,32 @@ function ReportForm({ user, onLogout }) {
                   type="file" 
                   multiple 
                   accept=".pdf,.jpg,.jpeg,.png" 
-                  onChange={(e) => setImages(Array.from(e.target.files))} 
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files);
+                    if (files.length === 0) return;
+                    
+                    // ⚡ ضغط الصور فوراً عند التحديد!
+                    setCompressingImages(true);
+                    setCompressionProgress(0);
+                    
+                    const compressedFiles = [];
+                    for (let i = 0; i < files.length; i++) {
+                      const file = files[i];
+                      
+                      // تحديث التقدم
+                      setCompressionProgress(Math.round(((i + 1) / files.length) * 100));
+                      
+                      // ضغط الصورة
+                      const compressed = await compressImage(file);
+                      compressedFiles.push(compressed);
+                    }
+                    
+                    setImages(compressedFiles);
+                    setCompressingImages(false);
+                    toast.success(`✅ تم ضغط ${files.length} صورة بنجاح!`);
+                  }} 
+                  disabled={compressingImages}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed" 
                 />
                 
                 {/* زر الكاميرا تحت حقل رفع الصور */}
