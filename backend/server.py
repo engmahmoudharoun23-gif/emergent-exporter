@@ -1514,7 +1514,7 @@ async def get_governorate_48h_counts(
     return governorate_counts
 
 
-@api_router.get("/reports/last-48-hours-list")
+@api_router.get("/reports/last-72-hours-list")
 async def get_reports_last_48_hours_list(
     project: Optional[str] = Query(None),
     governorate: Optional[str] = Query(None),
