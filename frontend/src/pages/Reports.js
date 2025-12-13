@@ -41,6 +41,7 @@ function Reports({ user, onLogout }) {
   const [loadingImages, setLoadingImages] = useState({});  // تتبع الصور قيد التحميل
   const [reportImages, setReportImages] = useState({});     // تخزين الصور المحملة
   const [selectedReports, setSelectedReports] = useState([]);  // البلاغات المحددة للتصدير
+  const [isAllSelected, setIsAllSelected] = useState(false);   // علامة لتحديد جميع البلاغات
   const [showNotesModal, setShowNotesModal] = useState(false);  // عرض modal الملاحظات
   const [currentNotes, setCurrentNotes] = useState('');         // الملاحظة الحالية
   
