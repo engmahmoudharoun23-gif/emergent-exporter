@@ -225,7 +225,7 @@ function Reports({ user, onLogout }) {
       fetchReports();
     } catch (error) {
       console.error('Failed to delete report:', error);
-      alert('حدث خطأ في حذف البلاغ');
+      toast.error('حدث خطأ في حذف البلاغ');
     }
   };
 
