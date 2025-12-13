@@ -2441,7 +2441,7 @@ async def export_selected_reports_excel(
     if project_filter:
         query["project"] = project_filter
     
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
     
     wb = Workbook()
     ws = wb.active
@@ -2570,7 +2570,7 @@ async def export_selected_reports_pdf(
     if project_filter:
         query["project"] = project_filter
     
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
     
     # دالة لتحويل النص العربي بدون تقطيع
     def arabic_text(text):
@@ -2778,7 +2778,7 @@ async def export_reports_excel(
         if date_query:
             query["created_at"] = date_query
     
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
     
     wb = Workbook()
     ws = wb.active
