@@ -418,7 +418,7 @@ function Reports({ user, onLogout }) {
       link.remove();
     } catch (error) {
       console.error('Failed to export:', error);
-      alert('حدث خطأ في التصدير');
+      toast.error('حدث خطأ في التصدير');
     }
   };
   
