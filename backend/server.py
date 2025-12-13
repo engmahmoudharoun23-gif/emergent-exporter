@@ -1896,8 +1896,17 @@ async def update_report(
     update_data["notes"] = notes if notes else ""
     if created_at is not None:
         update_data["created_at"] = datetime.fromisoformat(created_at).isoformat()
-    if closed_at is not None:
-        update_data["closed_at"] = datetime.fromisoformat(closed_at).isoformat()
+    
+    # تحديث تاريخ الإغلاق - السماح بالتعديل أو الحذف
+    if closed_at is not None and closed_at.strip():
+        # إذا كان التاريخ موجود وغير فارغ
+        try:
+            update_data["closed_at"] = datetime.fromisoformat(closed_at).isoformat()
+        except:
+            pass  # تجاهل التواريخ غير الصحيحة
+    elif closed_at is not None and not closed_at.strip():
+        # إذا كان فارغاً، حذف التاريخ
+        update_data["closed_at"] = None
     
     if images and images[0].filename:
         # إضافة الصور الجديدة على القديمة
