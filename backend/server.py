@@ -1452,7 +1452,7 @@ async def get_reports_stats(
     return result
 
 
-@api_router.get("/reports/governorate-48h-counts")
+@api_router.get("/reports/governorate-72h-counts")
 async def get_governorate_48h_counts(
     project: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user)
