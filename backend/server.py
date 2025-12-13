@@ -1465,7 +1465,7 @@ async def get_governorate_48h_counts(
     
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": forty_eight_hours_ago.isoformat()}
+        "created_at": {"$gte": seventy_two_hours_ago.isoformat()}
     }
     
     # إضافة فلتر المشروع
@@ -1528,7 +1528,7 @@ async def get_reports_last_48_hours_list(
     
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": forty_eight_hours_ago.isoformat()}
+        "created_at": {"$gte": seventy_two_hours_ago.isoformat()}
     }
     
     # إضافة فلاتر المشروع والمحافظة
@@ -1587,7 +1587,7 @@ async def get_reports_last_48_hours(
     
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": forty_eight_hours_ago.isoformat()}
+        "created_at": {"$gte": seventy_two_hours_ago.isoformat()}
     }
     
     # إضافة فلاتر المشروع والمحافظة إذا تم تحديدها
