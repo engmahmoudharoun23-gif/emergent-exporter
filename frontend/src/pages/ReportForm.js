@@ -394,11 +394,13 @@ function ReportForm({ user, onLogout }) {
       
       // إضافة تاريخ الإغلاق - إرساله دائماً عند التعديل (للسماح بالحذف)
       if (id) {
-        // في حالة التعديل، أرسل التاريخ حتى لو كان فارغاً
+        // في حالة التعديل
         if (formData.closed_at) {
           form.append('closed_at', new Date(formData.closed_at).toISOString());
+          form.append('remove_closed_at', 'false');
         } else {
-          form.append('closed_at', ''); // إرسال فارغ للحذف
+          // إرسال flag لحذف التاريخ صراحة
+          form.append('remove_closed_at', 'true');
         }
       } else if (formData.closed_at) {
         // في حالة الإضافة، أرسله فقط إذا كان موجوداً
