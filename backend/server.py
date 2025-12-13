@@ -2570,7 +2570,8 @@ async def export_selected_reports_pdf(
     if project_filter:
         query["project"] = project_filter
     
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
+    # جلب البلاغات بدون حد (None) لدعم أي عدد من البلاغات
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(None)
     
     # دالة لتحويل النص العربي بدون تقطيع
     def arabic_text(text):
@@ -2778,7 +2779,8 @@ async def export_reports_excel(
         if date_query:
             query["created_at"] = date_query
     
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
+    # جلب البلاغات بدون حد (None) لدعم أي عدد من البلاغات
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(None)
     
     wb = Workbook()
     ws = wb.active
@@ -3368,7 +3370,8 @@ async def export_reports_pdf(
         if date_query:
             query["created_at"] = date_query
     
-    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
+    # جلب البلاغات بدون حد (None) لدعم أي عدد من البلاغات
+    reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(None)
     
     output = io.BytesIO()
     doc = SimpleDocTemplate(output, pagesize=landscape(A4), rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
