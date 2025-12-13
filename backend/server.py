@@ -800,7 +800,7 @@ async def create_report(
     images: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user)
 ):
-    # ⚡ فحص سريع: فقط رقم البلاغ (الأهم)
+    # ⚡ فحص سريع وبسيط
     existing_report = await db.reports.find_one({
         "report_number": report_number,
         "is_deleted": False
@@ -812,35 +812,10 @@ async def create_report(
             detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
         )
     
-    # ⚡ معالجة الصور بأبسط طريقة ممكنة - بدون ضغط معقد
+    # ⚡ حفظ الصور مباشرة بدون أي ضغط - سريع جداً!
     image_data = []
     for image in images:
         content = await image.read()
-        
-        # ⚡ ضغط سريع جداً - فقط للصور الكبيرة
-        size_mb = len(content) / (1024 * 1024)
-        
-        if size_mb > 5:  # فقط الصور أكبر من 5MB
-            try:
-                # ضغط سريع
-                from PIL import Image
-                from io import BytesIO
-                
-                img = Image.open(BytesIO(content))
-                if img.mode != 'RGB':
-                    img = img.convert('RGB')
-                
-                # تقليل الدقة إذا كانت كبيرة
-                if img.width > 1920 or img.height > 1920:
-                    img.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
-                
-                output = BytesIO()
-                img.save(output, format='JPEG', quality=75, optimize=False)
-                content = output.getvalue()
-            except:
-                pass  # إذا فشل الضغط، استخدم الصورة الأصلية
-        
-        # حفظ مباشرة
         encoded = base64.b64encode(content).decode('utf-8')
         image_data.append(f"data:{image.content_type};base64,{encoded}")
     
