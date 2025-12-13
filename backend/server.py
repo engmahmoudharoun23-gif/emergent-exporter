@@ -837,40 +837,64 @@ async def create_report(
     images: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user)
 ):
-    # التحقق من تكرار رقم البلاغ
-    existing_report = await db.reports.find_one({
-        "report_number": report_number,
-        "is_deleted": False
-    })
-    
-    if existing_report:
-        raise HTTPException(
-            status_code=400,
-            detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
-        )
-    
-    # التحقق من تكرار رقم الرخصة (باستثناء "لم يتم إصدار رخصة")
+    # 🚀 تحسين 1: دمج استعلامي التحقق في استعلام واحد
     if license_number != "لم يتم إصدار رخصة":
-        existing_license = await db.reports.find_one({
-            "license_number": license_number,
+        existing = await db.reports.find_one({
+            "$or": [
+                {"report_number": report_number},
+                {"license_number": license_number}
+            ],
             "is_deleted": False
-        })
+        }, {"report_number": 1, "license_number": 1})
         
-        if existing_license:
+        if existing:
+            if existing.get('report_number') == report_number:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
+                )
+            else:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
+                )
+    else:
+        # فقط التحقق من رقم البلاغ
+        existing_report = await db.reports.find_one({
+            "report_number": report_number,
+            "is_deleted": False
+        }, {"_id": 1})
+        
+        if existing_report:
             raise HTTPException(
                 status_code=400,
-                detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing_license.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
+                detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
             )
     
+    # 🚀 تحسين 2: معالجة الصور بشكل متوازي
     image_data = []
-    for image in images:
-        content = await image.read()
-        encoded = base64.b64encode(content).decode('utf-8')
-        original_data = f"data:{image.content_type};base64,{encoded}"
+    if images:
+        import asyncio
+        from concurrent.futures import ThreadPoolExecutor
         
-        # ضغط الصورة تلقائياً إلى 3 ميجابايت
-        compressed_data = compress_image_data(original_data, max_size_mb=3.0)
-        image_data.append(compressed_data)
+        async def process_image(image):
+            content = await image.read()
+            encoded = base64.b64encode(content).decode('utf-8')
+            original_data = f"data:{image.content_type};base64,{encoded}"
+            
+            # تشغيل الضغط في thread منفصل (CPU-bound operation)
+            loop = asyncio.get_event_loop()
+            with ThreadPoolExecutor() as executor:
+                compressed_data = await loop.run_in_executor(
+                    executor, 
+                    compress_image_data, 
+                    original_data, 
+                    3.0
+                )
+            return compressed_data
+        
+        # معالجة جميع الصور بشكل متوازي
+        image_data = await asyncio.gather(*[process_image(img) for img in images])
     
     # تحديد تاريخ الاستلام
     if created_at:
