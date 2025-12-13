@@ -360,37 +360,9 @@ def create_access_token(data: dict):
 
 def compress_image_data(image_data: str, max_size_mb: float = 3.0) -> str:
     """
-    ضغط الصورة - نسخة سريعة جداً
+    دالة للتوافق مع الكود القديم - ترجع الصورة كما هي
     """
-    try:
-        # استخراج البيانات
-        if ',' in image_data:
-            header, base64_data = image_data.split(',', 1)
-        else:
-            base64_data = image_data
-        
-        image_bytes = base64.b64decode(base64_data)
-        current_size_mb = len(image_bytes) / (1024 * 1024)
-        
-        # ⚡ إذا أصغر من الحد، إرجاع فوري
-        if current_size_mb <= max_size_mb:
-            return image_data
-        
-        # ⚡ ضغط سريع جداً
-        img = Image.open(BytesIO(image_bytes))
-        if img.mode != 'RGB':
-            img = img.convert('RGB')
-        
-        # تقليل الدقة فوراً للصور الكبيرة
-        if img.width > 1920 or img.height > 1920:
-            img.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
-        
-        output = BytesIO()
-        img.save(output, format='JPEG', quality=75, optimize=False)
-        compressed_bytes = output.getvalue()
-        
-        compressed_base64 = base64.b64encode(compressed_bytes).decode('utf-8')
-        return f"data:image/jpeg;base64,{compressed_base64}"
+    return image_data
         
     except Exception as e:
         print(f"خطأ في ضغط الصورة: {str(e)}")
