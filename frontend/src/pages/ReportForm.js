@@ -676,7 +676,7 @@ function ReportForm({ user, onLogout }) {
                               instructions = '\n\nحاول مرة أخرى';
                             }
                             
-                            alert(errorMsg + instructions);
+                            toast.error(errorMsg + instructions);
                           },
                           {
                             enableHighAccuracy: false,
