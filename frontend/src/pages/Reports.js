@@ -434,23 +434,24 @@ function Reports({ user, onLogout }) {
     }
   };
   
-  // تصدير البلاغات المحددة فقط
+  // تصدير البلاغات المحددة - منطق مبسط وموثوق
   const handleExportSelected = async (format) => {
     if (selectedReports.length === 0) {
       toast.warning('الرجاء تحديد بلاغ واحد على الأقل');
       return;
     }
     
-    if (!window.confirm(`هل تريد تصدير ${selectedReports.length} بلاغ؟`)) {
+    const exportCount = isAllSelected ? totalReports : selectedReports.length;
+    
+    if (!window.confirm(`هل تريد تصدير ${exportCount} بلاغ؟`)) {
       return;
     }
     
     setLoading(true);
     try {
-      // إذا كان عدد البلاغات كبير (أكثر من 100) أو يساوي إجمالي البلاغات
-      // استخدم endpoint التصدير العادي مع الفلاتر (أسرع وأكثر كفاءة)
-      if (selectedReports.length > 100 || selectedReports.length === totalReports) {
-        console.log('Using filter-based export for large dataset...');
+      // إذا تم تحديد "الكل"، استخدم التصدير بالفلاتر (أسرع وأكثر موثوقية)
+      if (isAllSelected) {
+        console.log('🚀 Exporting all reports using filters...');
         const params = new URLSearchParams();
         
         // إضافة جميع الفلاتر الحالية
@@ -462,27 +463,60 @@ function Reports({ user, onLogout }) {
           `${API}/reports/export/${format}?${params}`, 
           { 
             responseType: 'blob',
-            timeout: 300000 // 5 دقائق للتصدير الكبير
+            timeout: 300000 // 5 دقائق
           }
         );
         
         const url = window.URL.createObjectURL(new Blob([response.data]));
         const link = document.createElement('a');
         link.href = url;
-        link.setAttribute('download', `all_reports_${selectedReports.length}.${format === 'excel' ? 'xlsx' : 'pdf'}`);
+        link.setAttribute('download', `all_reports_${totalReports}.${format === 'excel' ? 'xlsx' : 'pdf'}`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        
+        toast.success(`✅ تم تصدير ${totalReports} بلاغ بنجاح!`);
+        
+        // إعادة تعيين
+        setSelectedReports([]);
+        setIsAllSelected(false);
+      } 
+      // إذا كان العدد المحدد > 50، استخدم أيضاً التصدير بالفلاتر
+      else if (selectedReports.length > 50) {
+        console.log('🚀 Exporting large selection using filters...');
+        const params = new URLSearchParams();
+        
+        // إضافة الفلاتر الحالية
+        Object.entries(filters).forEach(([key, value]) => { 
+          if (value) params.append(key, value); 
+        });
+        
+        const response = await axios.get(
+          `${API}/reports/export/${format}?${params}`, 
+          { 
+            responseType: 'blob',
+            timeout: 300000
+          }
+        );
+        
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `reports_${selectedReports.length}.${format === 'excel' ? 'xlsx' : 'pdf'}`);
         document.body.appendChild(link);
         link.click();
         link.remove();
         
         toast.success(`✅ تم تصدير ${selectedReports.length} بلاغ بنجاح!`);
         setSelectedReports([]);
-      } else {
-        // للأعداد الصغيرة، استخدم الطريقة العادية
+      }
+      // للأعداد الصغيرة فقط، استخدم export-selected
+      else {
+        console.log('📦 Exporting small selection using IDs...');
         const payload = { 
           report_ids: selectedReports
         };
         
-        // إضافة فلتر المشروع إذا كان محدداً في الفلاتر
         if (filters.project) {
           payload.project = filters.project;
         }
@@ -492,7 +526,7 @@ function Reports({ user, onLogout }) {
           payload,
           { 
             responseType: 'blob',
-            timeout: 120000 // 2 دقيقة timeout
+            timeout: 120000
           }
         );
         
@@ -508,9 +542,9 @@ function Reports({ user, onLogout }) {
         setSelectedReports([]);
       }
     } catch (error) {
-      console.error('Failed to export selected:', error);
+      console.error('❌ Export failed:', error);
       const errorMsg = error.response?.data?.detail || error.message || 'حدث خطأ غير متوقع';
-      toast.error(`حدث خطأ في تصدير البلاغات: ${errorMsg}`);
+      toast.error(`حدث خطأ في تصدير البلاغات: ${errorMsg}\n\nالرجاء المحاولة مرة أخرى.`);
     } finally {
       setLoading(false);
     }
