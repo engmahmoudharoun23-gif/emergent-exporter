@@ -26,6 +26,8 @@ function ReportForm({ user, onLogout }) {
   const [images, setImages] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
   const [contractors, setContractors] = useState([]);
+  const [compressingImages, setCompressingImages] = useState(false);
+  const [compressionProgress, setCompressionProgress] = useState(0);
   
   // المحافظات المتاحة حسب صلاحيات المستخدم
   const availableGovernorates = user.governorates && user.governorates.length > 0 
