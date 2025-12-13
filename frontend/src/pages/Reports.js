@@ -259,6 +259,7 @@ function Reports({ user, onLogout }) {
     if (!window.confirm('هل أنت متأكد من حذف هذا البلاغ؟')) return;
     try {
       await axios.delete(`${API}/reports/${id}`);
+      toast.success('✅ تم حذف البلاغ بنجاح!');
       fetchReports();
     } catch (error) {
       console.error('Failed to delete report:', error);
