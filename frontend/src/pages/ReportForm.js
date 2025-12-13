@@ -443,9 +443,11 @@ function ReportForm({ user, onLogout }) {
       // الحصول على رسالة الخطأ
       const errorMsg = error.response?.data?.detail || error.message || 'حدث خطأ غير معروف';
       
-      // عرض الرسالة في الصفحة وفي alert
+      // عرض الرسالة في الصفحة وفي toast
       setErrorMessage(errorMsg);
-      alert(`❌ فشل في حفظ البلاغ!\n\n${errorMsg}\n\nالرجاء التحقق من البيانات والمحاولة مرة أخرى.`);
+      toast.error(`❌ فشل في حفظ البلاغ! ${errorMsg}. الرجاء التحقق من البيانات والمحاولة مرة أخرى.`, {
+        autoClose: 5000
+      });
       
       setLoading(false);
     } finally {
