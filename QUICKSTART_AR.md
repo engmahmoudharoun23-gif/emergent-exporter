@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://fullstack-sync-3.preview.emergentagent.com/
+**الموقع المنشور:** https://bugslayer-20.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
