@@ -801,42 +801,43 @@ async def create_report(
     if closed_at:
         closed_at_dt = datetime.fromisoformat(closed_at)
     
-    report_obj = Report(
-        report_number=report_number,
-        report_date=None,
-        license_number=license_number,
-        report_type=report_type,
-        status=status,
-        governorate=governorate,
-        project=project,
-        depth_meters=depth_meters,
-        diameter_mm=diameter_mm,
-        contractor=contractor,
-        latitude=latitude,
-        longitude=longitude,
-        asphalt_license_issued=(asphalt_license_issued.lower() == "true" if asphalt_license_issued else False),
-        wfm_closed=(wfm_closed.lower() == "true" if wfm_closed else False),
-        notes=notes or '',
-        images=image_data,
-        created_by=current_user.id,
-        created_at=created_at_dt,
-        closed_at=closed_at_dt
-    )
+    # ⚡ إنشاء الوثيقة مباشرة - أسرع!
+    doc = {
+        "id": str(uuid4()),
+        "report_number": report_number,
+        "report_date": None,
+        "license_number": license_number,
+        "report_type": report_type,
+        "status": status,
+        "governorate": governorate,
+        "project": project,
+        "depth_meters": depth_meters,
+        "diameter_mm": diameter_mm,
+        "contractor": contractor,
+        "latitude": latitude,
+        "longitude": longitude,
+        "asphalt_license_issued": (asphalt_license_issued.lower() == "true" if asphalt_license_issued else False),
+        "wfm_closed": (wfm_closed.lower() == "true" if wfm_closed else False),
+        "notes": notes or '',
+        "images": image_data,
+        "created_by": current_user.id,
+        "created_by_name": current_user.full_name,
+        "created_at": created_at_dt,
+        "added_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc),
+        "closed_at": closed_at_dt,
+        "deleted_at": None,
+        "is_deleted": False,
+        "review_status": "بانتظار المراجعة",
+        "reviewed_by": None,
+        "reviewed_at": None
+    }
     
-    doc = report_obj.model_dump()
-    if doc['report_date']:
-        doc['report_date'] = doc['report_date'].isoformat()
-    doc['created_at'] = doc['created_at'].isoformat()
-    doc['added_at'] = doc['added_at'].isoformat()
-    doc['updated_at'] = doc['updated_at'].isoformat()
-    if doc['closed_at']:
-        doc['closed_at'] = doc['closed_at'].isoformat()
-    if doc['deleted_at']:
-        doc['deleted_at'] = doc['deleted_at'].isoformat()
-    
+    # ⚡ حفظ مباشر - بدون Pydantic overhead
     await db.reports.insert_one(doc)
     
-    return ReportResponse(**report_obj.model_dump())
+    # إرجاع مع ReportResponse للتوافق
+    return ReportResponse(**doc)
 
 
 @api_router.get("/reports")
