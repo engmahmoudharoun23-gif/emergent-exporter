@@ -909,19 +909,12 @@ function Reports({ user, onLogout }) {
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[150px]"
                 >
                   <option value="">
-                    {user?.governorates && user.governorates.length > 0 ? `${t('reports.allGovernorates')} المسموح بها` : t('reports.allGovernorates')}
+                    {exportFilters.project ? 'جميع محافظات المشروع' : (user?.governorates && user.governorates.length > 0 ? `${t('reports.allGovernorates')} المسموح بها` : t('reports.allGovernorates'))}
                   </option>
-                  {/* إذا كان المستخدم لديه صلاحيات محددة، عرض تلك المحافظات فقط */}
-                  {user?.governorates && user.governorates.length > 0 ? (
-                    user.governorates.map((gov) => (
-                      <option key={gov} value={gov}>{gov}</option>
-                    ))
-                  ) : (
-                    // استخدام getAvailableGovernorates() للحصول على المحافظات المناسبة
-                    getAvailableGovernorates().map((gov) => (
-                      <option key={gov} value={gov}>{gov}</option>
-                    ))
-                  )}
+                  {/* استخدام getExportGovernorates() للحصول على المحافظات المناسبة حسب المشروع المختار */}
+                  {getExportGovernorates().map((gov) => (
+                    <option key={gov} value={gov}>{gov}</option>
+                  ))}
                 </select>
               </div>
               
