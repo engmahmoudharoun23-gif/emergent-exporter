@@ -95,13 +95,13 @@ function NewDashboard({ user, onLogout }) {
   const [selectedMonth, setSelectedMonth] = useState('');
   
   // States for 72-hour reports filter
-  const [selectedProject24h, setSelectedProject24h] = useState('');
-  const [selectedGovernorate24h, setSelectedGovernorate24h] = useState('');
-  const [reports24hCount, setReports24hCount] = useState(0);
-  const [reports24hList, setReports24hList] = useState([]);
-  const [loading24h, setLoading24h] = useState(false);
+  const [selectedProject72h, setSelectedProject72h] = useState('');
+  const [selectedGovernorate72h, setSelectedGovernorate72h] = useState('');
+  const [reports72hCount, setReports72hCount] = useState(0);
+  const [reports72hList, setReports72hList] = useState([]);
+  const [loading72h, setLoading72h] = useState(false);
   const [availableGovernorates, setAvailableGovernorates] = useState([]);
-  const [showReports24h, setShowReports24h] = useState(false);
+  const [showReports72h, setShowReports72h] = useState(false);
   
   const [monthlyStats, setMonthlyStats] = useState({
     west: { terrestrial: 0, tile: 0, asphalt: 0 },
@@ -180,25 +180,25 @@ function NewDashboard({ user, onLogout }) {
     }
   };
 
-  const fetch24hReportsCount = async () => {
-    console.log('🔍 fetch24hReportsCount called:', {
-      project: selectedProject24h,
-      governorate: selectedGovernorate24h
+  const fetch72hReportsCount = async () => {
+    console.log('🔍 fetch72hReportsCount called:', {
+      project: selectedProject72h,
+      governorate: selectedGovernorate72h
     });
     
-    if (!selectedProject24h || !selectedGovernorate24h) {
+    if (!selectedProject72h || !selectedGovernorate72h) {
       console.log('⚠️ Missing project or governorate, setting count to 0');
-      setReports24hCount(0);
-      setReports24hList([]);
+      setReports72hCount(0);
+      setReports72hList([]);
       return;
     }
     
-    setLoading24h(true);
+    setLoading72h(true);
     try {
       // استخدام endpoint مخصص لآخر 72 ساعة (بناءً على created_at timestamp)
       const params = new URLSearchParams({
-        project: selectedProject24h,
-        governorate: selectedGovernorate24h
+        project: selectedProject72h,
+        governorate: selectedGovernorate72h
       });
       
       console.log('📡 Making API call:', `${API}/reports/last-72-hours-list?${params.toString()}`);
@@ -211,24 +211,24 @@ function NewDashboard({ user, onLogout }) {
       const count = reports.length;
       
       console.log('✅ Setting count to:', count);
-      setReports24hCount(count);
-      setReports24hList(reports);
+      setReports72hCount(count);
+      setReports72hList(reports);
     } catch (error) {
-      console.error('❌ Failed to fetch 24h reports:', error);
-      setReports24hCount(0);
-      setReports24hList([]);
+      console.error('❌ Failed to fetch 72h reports:', error);
+      setReports72hCount(0);
+      setReports72hList([]);
     } finally {
-      setLoading24h(false);
+      setLoading72h(false);
     }
   };
   
   useEffect(() => {
-    fetch24hReportsCount();
-  }, [selectedProject24h, selectedGovernorate24h]);
+    fetch72hReportsCount();
+  }, [selectedProject72h, selectedGovernorate72h]);
   
   // Export 72-hour reports to Excel
-  const handleExport24hReports = async () => {
-    if (!selectedProject24h || !selectedGovernorate24h) {
+  const handleExport72hReports = async () => {
+    if (!selectedProject72h || !selectedGovernorate72h) {
       alert('الرجاء اختيار المشروع والمحافظة أولاً');
       return;
     }
@@ -236,8 +236,8 @@ function NewDashboard({ user, onLogout }) {
     try {
       const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
       const params = new URLSearchParams({
-        project: selectedProject24h,
-        governorate: selectedGovernorate24h,
+        project: selectedProject72h,
+        governorate: selectedGovernorate72h,
         date_from: fortyEightHoursAgo
       });
       
@@ -248,12 +248,12 @@ function NewDashboard({ user, onLogout }) {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `بلاغات_72 ساعة_${selectedGovernorate24h}_${new Date().toLocaleDateString('en-GB')}.xlsx`);
+      link.setAttribute('download', `بلاغات_72 ساعة_${selectedGovernorate72h}_${new Date().toLocaleDateString('en-GB')}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
     } catch (error) {
-      console.error('Failed to export 24h reports:', error);
+      console.error('Failed to export 72h reports:', error);
       alert('حدث خطأ أثناء تصدير البلاغات');
     }
   };
@@ -312,13 +312,13 @@ function NewDashboard({ user, onLogout }) {
   
   // Fetch governorates when project changes
   useEffect(() => {
-    console.log('useEffect triggered - selectedProject24h:', selectedProject24h);
-    if (selectedProject24h) {
-      fetchGovernorates(selectedProject24h);
+    console.log('useEffect triggered - selectedProject72h:', selectedProject72h);
+    if (selectedProject72h) {
+      fetchGovernorates(selectedProject72h);
     } else {
       setAvailableGovernorates([]);
     }
-  }, [selectedProject24h]);
+  }, [selectedProject72h]);
 
   const fetchLast72HoursCounts = async () => {
     try {
@@ -487,10 +487,10 @@ function NewDashboard({ user, onLogout }) {
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">المشروع:</label>
                   <select
-                    value={selectedProject24h}
+                    value={selectedProject72h}
                     onChange={(e) => {
-                      setSelectedProject24h(e.target.value);
-                      setSelectedGovernorate24h('');
+                      setSelectedProject72h(e.target.value);
+                      setSelectedGovernorate72h('');
                     }}
                     className="w-full px-2 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs"
                   >
@@ -505,9 +505,9 @@ function NewDashboard({ user, onLogout }) {
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">المحافظة: ({availableGovernorates.length})</label>
                   <select
-                    value={selectedGovernorate24h}
-                    onChange={(e) => setSelectedGovernorate24h(e.target.value)}
-                    disabled={!selectedProject24h || availableGovernorates.length === 0}
+                    value={selectedGovernorate72h}
+                    onChange={(e) => setSelectedGovernorate72h(e.target.value)}
+                    disabled={!selectedProject72h || availableGovernorates.length === 0}
                     className="w-full px-2 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
                   >
                     <option value="">اختر المحافظة</option>
@@ -515,7 +515,7 @@ function NewDashboard({ user, onLogout }) {
                       <option key={gov} value={gov}>{gov}</option>
                     ))}
                   </select>
-                  {selectedProject24h && availableGovernorates.length === 0 && (
+                  {selectedProject72h && availableGovernorates.length === 0 && (
                     <p className="text-xs text-red-600 mt-1">لا توجد محافظات لهذا المشروع</p>
                   )}
                 </div>
@@ -525,7 +525,7 @@ function NewDashboard({ user, onLogout }) {
                   <label className="block text-xs font-medium text-gray-700 mb-1">عدد البلاغات:</label>
                   <div className="bg-white rounded-lg px-2 py-1.5 border-2 border-orange-300 text-center">
                     <span className="text-xl font-bold text-orange-600">
-                      {loading24h ? '...' : reports24hCount}
+                      {loading72h ? '...' : reports72hCount}
                     </span>
                   </div>
                 </div>
@@ -533,19 +533,19 @@ function NewDashboard({ user, onLogout }) {
                 {/* Action Buttons */}
                 <div className="flex flex-col gap-2">
                   <button
-                    onClick={() => setShowReports24h(!showReports24h)}
-                    disabled={!selectedProject24h || !selectedGovernorate24h || reports24hCount === 0}
+                    onClick={() => setShowReports72h(!showReports72h)}
+                    disabled={!selectedProject72h || !selectedGovernorate72h || reports72hCount === 0}
                     className="w-full bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1 disabled:bg-gray-400 disabled:cursor-not-allowed"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                     </svg>
-                    <span>{showReports24h ? 'إخفاء' : 'عرض'}</span>
+                    <span>{showReports72h ? 'إخفاء' : 'عرض'}</span>
                   </button>
                   <button
-                    onClick={handleExport24hReports}
-                    disabled={!selectedProject24h || !selectedGovernorate24h || reports24hCount === 0}
+                    onClick={handleExport72hReports}
+                    disabled={!selectedProject72h || !selectedGovernorate72h || reports72hCount === 0}
                     className="w-full bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1 disabled:bg-gray-400 disabled:cursor-not-allowed"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -557,10 +557,10 @@ function NewDashboard({ user, onLogout }) {
               </div>
               
               {/* جدول عرض البلاغات */}
-              {showReports24h && reports24hList.length > 0 && (
+              {showReports72h && reports72hList.length > 0 && (
                 <div className="mt-4 border-t-2 border-orange-300 pt-3">
                   <h4 className="text-xs font-semibold text-gray-700 mb-2">
-                    البلاغات ({reports24hList.length})
+                    البلاغات ({reports72hList.length})
                   </h4>
                   <div className="max-h-60 overflow-y-auto bg-white rounded-lg border border-gray-300">
                     <table className="min-w-full text-xs">
@@ -573,7 +573,7 @@ function NewDashboard({ user, onLogout }) {
                         </tr>
                       </thead>
                       <tbody>
-                        {reports24hList.map((report, index) => (
+                        {reports72hList.map((report, index) => (
                           <tr key={report.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                             <td className="px-2 py-1 text-gray-900">{report.report_number}</td>
                             <td className="px-2 py-1 text-gray-700">{report.governorate}</td>
