@@ -452,12 +452,8 @@ function ReportForm({ user, onLogout }) {
         form.append('closed_at', new Date(formData.closed_at).toISOString());
       }
       
-      // ضغط وإضافة الصور
-      const compressedImages = await Promise.all(
-        images.map(image => compressImage(image))
-      );
-      
-      compressedImages.forEach(image => form.append('images', image));
+      // ⚡ إضافة الصور مباشرة (مضغوطة مسبقاً!)
+      images.forEach(image => form.append('images', image));
 
       if (id) {
         await axios.put(`${API}/reports/${id}`, form, { 
