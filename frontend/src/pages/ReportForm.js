@@ -337,27 +337,33 @@ function ReportForm({ user, onLogout }) {
 
   // دالة ضغط الصور تلقائياً إلى 3 ميجابايت
   const compressImage = async (imageFile) => {
+    // ⚡ ضغط سريع جداً - إذا كانت الصورة صغيرة، لا نضغطها
+    const fileSizeMB = imageFile.size / 1024 / 1024;
+    
+    // إذا كانت الصورة أصغر من 5MB، إرجاعها مباشرة بدون ضغط
+    if (fileSizeMB <= 5) {
+      console.log(`✅ الصورة ${imageFile.name} صغيرة (${fileSizeMB.toFixed(2)} MB) - بدون ضغط`);
+      return imageFile;
+    }
+    
+    // ضغط الصور الكبيرة فقط
     try {
-      const maxSizeMB = 3; // الحد الأقصى 3 ميجابايت
-      const maxWidthOrHeight = 1920; // الحد الأقصى للعرض أو الارتفاع
+      console.log(`⚡ ضغط سريع: ${imageFile.name} (${fileSizeMB.toFixed(2)} MB)`);
       
       const options = {
-        maxSizeMB: maxSizeMB,
-        maxWidthOrHeight: maxWidthOrHeight,
-        useWebWorker: true,
-        fileType: imageFile.type || 'image/jpeg'
+        maxSizeMB: 5,
+        maxWidthOrHeight: 1920,
+        useWebWorker: false, // ⚡ أسرع بدون worker
+        fileType: 'image/jpeg',
+        initialQuality: 0.75 // ⚡ جودة معقولة
       };
       
-      console.log(`ضغط الصورة: ${imageFile.name} (${(imageFile.size / 1024 / 1024).toFixed(2)} MB)`);
-      
       const compressedFile = await imageCompression(imageFile, options);
-      
-      console.log(`تم الضغط: ${compressedFile.name} (${(compressedFile.size / 1024 / 1024).toFixed(2)} MB)`);
+      console.log(`✅ تم الضغط: ${(compressedFile.size / 1024 / 1024).toFixed(2)} MB`);
       
       return compressedFile;
     } catch (error) {
-      console.error('خطأ في ضغط الصورة:', error);
-      // في حالة فشل الضغط، إرجاع الصورة الأصلية
+      console.error('خطأ في الضغط:', error);
       return imageFile;
     }
   };
