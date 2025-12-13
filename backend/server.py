@@ -362,11 +362,10 @@ def compress_image_data(image_data: str, max_size_mb: float = 3.0) -> str:
     """
     دالة للتوافق مع الكود القديم - ترجع الصورة كما هي
     """
-    return image_data
-        
+    try:
+        return image_data
     except Exception as e:
         print(f"خطأ في ضغط الصورة: {str(e)}")
-        # في حالة الخطأ، إرجاع الصورة الأصلية
         return image_data
 
 
