@@ -425,7 +425,7 @@ function Reports({ user, onLogout }) {
   // تصدير البلاغات المحددة فقط
   const handleExportSelected = async (format) => {
     if (selectedReports.length === 0) {
-      alert('الرجاء تحديد بلاغ واحد على الأقل');
+      toast.warning('الرجاء تحديد بلاغ واحد على الأقل');
       return;
     }
     
