@@ -340,13 +340,13 @@ function Reports({ user, onLogout }) {
           : report
       ));
       
-      alert(response.data.message);
+      toast.success(response.data.message);
     } catch (error) {
       console.error('Failed to update review status:', error);
       if (error.response?.data?.detail) {
-        alert(error.response.data.detail);
+        toast.error(error.response.data.detail);
       } else {
-        alert('حدث خطأ في تحديث حالة المراجعة');
+        toast.error('حدث خطأ في تحديث حالة المراجعة');
       }
     }
   };
