@@ -296,63 +296,19 @@ function Reports({ user, onLogout }) {
     }
   };
 
-  // تحديد جميع البلاغات (كل النتائج) - بطريقة محسّنة
+  // تحديد جميع البلاغات - طريقة مبسطة وسريعة
   const selectAllReports = async () => {
-    if (!window.confirm(`هل تريد تحديد جميع البلاغات (${totalReports} بلاغ)؟\n\nملاحظة: للأعداد الكبيرة، سيتم استخدام التصدير المباشر.`)) {
+    if (!window.confirm(`هل تريد تحديد جميع البلاغات (${totalReports} بلاغ)؟`)) {
       return;
     }
 
-    setLoading(true);
-    
-    // إذا كان العدد كبيراً جداً (أكثر من 500)، استخدم طريقة مبسطة
-    if (totalReports > 500) {
-      try {
-        // بدلاً من جلب جميع IDs، نضع علامة خاصة
-        setSelectedReports(['__ALL__']); // علامة خاصة تدل على "تحديد الكل"
-        toast.success(`✅ تم تحديد جميع البلاغات (${totalReports} بلاغ)!\n\nعند التصدير، سيتم استخدام الفلاتر الحالية.`);
-        setLoading(false);
-        return;
-      } catch (error) {
-        console.error('Error:', error);
-        setLoading(false);
-        return;
-      }
-    }
-    
-    // للأعداد المتوسطة، استخدم الطريقة العادية
-    try {
-      const allIds = [];
-      const batchSize = 100; // جلب 100 بلاغ في كل طلب
-      const totalPages = Math.ceil(totalReports / batchSize);
-      
-      // جلب البلاغات على دفعات
-      for (let page = 1; page <= totalPages; page++) {
-        const params = new URLSearchParams();
-        Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
-        params.append('page', page);
-        params.append('limit', batchSize);
-
-        const response = await axios.get(`${API}/reports?${params}`, { timeout: 30000 });
-        const batchIds = (response.data.reports || []).map(r => r.id);
-        allIds.push(...batchIds);
-        
-        // تحديث المستخدم بالتقدم
-        console.log(`جلب ${allIds.length} من ${totalReports} بلاغ...`);
-        
-        // عرض رسالة تقدم
-        if (page % 5 === 0) {
-          toast.info(`جارٍ التحميل... ${allIds.length}/${totalReports}`);
-        }
-      }
-      
-      setSelectedReports(allIds);
-      toast.success(`✅ تم تحديد ${allIds.length} بلاغ بنجاح!`);
-    } catch (error) {
-      console.error('Error selecting all reports:', error);
-      toast.error(`حدث خطأ في تحديد جميع البلاغات: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
+    // نستخدم علامة بسيطة بدلاً من جلب جميع IDs
+    // هذا أسرع بكثير وأكثر موثوقية
+    setIsAllSelected(true);
+    setSelectedReports(reports.map(r => r.id)); // نحدد فقط البلاغات المعروضة للعرض
+    toast.success(`✅ تم تحديد جميع البلاغات (${totalReports} بلاغ)!\n\nعند التصدير، سيتم تصدير جميع البلاغات حسب الفلاتر الحالية.`, {
+      autoClose: 3000
+    });
   };
 
   const handleFilterChange = (field, value) => {
