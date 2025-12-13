@@ -784,12 +784,18 @@ async def create_report(
             detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
         )
     
-    # ⚡ حفظ الصور مباشرة بدون أي ضغط - سريع جداً!
+    # ⚡ معالجة الصور - فقط قراءة بدون معالجة إضافية
     image_data = []
-    for image in images:
-        content = await image.read()
-        encoded = base64.b64encode(content).decode('utf-8')
-        image_data.append(f"data:{image.content_type};base64,{encoded}")
+    if images:
+        import asyncio
+        
+        async def process_single_image(image):
+            content = await image.read()
+            encoded = base64.b64encode(content).decode('utf-8')
+            return f"data:{image.content_type};base64,{encoded}"
+        
+        # معالجة جميع الصور بشكل متوازي للسرعة
+        image_data = await asyncio.gather(*[process_single_image(img) for img in images])
     
     # تحديد تاريخ الاستلام
     if created_at:
