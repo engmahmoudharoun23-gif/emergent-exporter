@@ -337,29 +337,8 @@ function ReportForm({ user, onLogout }) {
 
   // دالة ضغط الصور تلقائياً إلى 3 ميجابايت
   const compressImage = async (imageFile) => {
-    // ⚡ بدون ضغط! حفظ مباشر = سريع جداً
-    // فقط للصور الضخمة جداً (> 10MB) نضغطها
-    const fileSizeMB = imageFile.size / 1024 / 1024;
-    
-    if (fileSizeMB <= 10) {
-      // معظم الصور - بدون ضغط!
-      return imageFile;
-    }
-    
-    // ضغط سريع فقط للصور الضخمة
-    try {
-      const options = {
-        maxSizeMB: 8,
-        maxWidthOrHeight: 1920,
-        useWebWorker: false,
-        fileType: 'image/jpeg',
-        initialQuality: 0.8
-      };
-      
-      return await imageCompression(imageFile, options);
-    } catch (error) {
-      return imageFile;
-    }
+    // ⚡ حفظ مباشر بدون أي ضغط - أسرع طريقة!
+    return imageFile;
   };
 
   const handleSubmit = async (e) => {
@@ -408,31 +387,25 @@ function ReportForm({ user, onLogout }) {
         form.append('closed_at', new Date(formData.closed_at).toISOString());
       }
       
-      // ⚡ ضغط وإضافة الصور بسرعة
-      if (images.length > 0) {
-        const compressedImages = await Promise.all(
-          images.map(image => compressImage(image))
-        );
-        compressedImages.forEach(image => form.append('images', image));
-      }
+      // ⚡ إضافة الصور مباشرة بدون ضغط
+      images.forEach(image => form.append('images', image));
 
       if (id) {
         await axios.put(`${API}/reports/${id}`, form, { 
           headers: { 'Content-Type': 'multipart/form-data' },
           maxContentLength: Infinity,
-          maxBodyLength: Infinity,
-          timeout: 60000 // ⚡ 1 دقيقة timeout
+          maxBodyLength: Infinity
         });
-        toast.success('✅ تم تحديث البلاغ بنجاح!', { autoClose: 2000 });
+        toast.success('✅ تم تحديث البلاغ بنجاح!');
         navigate('/reports');
       } else {
         await axios.post(`${API}/reports`, form, { 
           headers: { 'Content-Type': 'multipart/form-data' },
           maxContentLength: Infinity,
-          maxBodyLength: Infinity,
-          timeout: 60000 // ⚡ 1 دقيقة timeout
+          maxBodyLength: Infinity
         });
-        toast.success('✅ تم حفظ البلاغ بنجاح ويتم مراجعته!', { autoClose: 2000 });
+        toast.success('✅ تم إضافة البلاغ بنجاح!');
+        toast.info('📋 يتم مراجعة البلاغ من قبل المهندس محمود هارون - محلل البيانات');
         navigate('/reports');
       }
     } catch (error) {
