@@ -88,6 +88,38 @@ function Reports({ user, onLogout }) {
     // افتراضياً (Admin بدون مشاريع) - {t('reports.allGovernorates')}
     return [...new Set(Object.values(PROJECT_GOVERNORATES).flat())];
   };
+
+  // حساب المحافظات المتاحة لقسم التصدير بناءً على المشروع المحدد
+  const getExportGovernorates = () => {
+    // المستوى الثالث (لديه محافظات محددة) - يرى محافظاته فقط
+    if (user.governorates && user.governorates.length > 0) {
+      // إذا تم اختيار مشروع، فلتر المحافظات حسب المشروع
+      if (exportFilters.project && PROJECT_GOVERNORATES[exportFilters.project]) {
+        const projectGovs = PROJECT_GOVERNORATES[exportFilters.project];
+        return user.governorates.filter(gov => projectGovs.includes(gov));
+      }
+      return user.governorates;
+    }
+    
+    // إذا تم اختيار مشروع محدد في فلاتر التصدير
+    if (exportFilters.project && PROJECT_GOVERNORATES[exportFilters.project]) {
+      return PROJECT_GOVERNORATES[exportFilters.project];
+    }
+    
+    // إذا كان المستخدم له مشاريع محددة - جمع محافظات مشاريعه
+    if (user.projects && user.projects.length > 0) {
+      const govs = [];
+      user.projects.forEach(project => {
+        if (PROJECT_GOVERNORATES[project]) {
+          govs.push(...PROJECT_GOVERNORATES[project]);
+        }
+      });
+      return [...new Set(govs)]; // إزالة التكرار
+    }
+    
+    // افتراضياً (Admin بدون مشاريع) - جميع المحافظات
+    return [...new Set(Object.values(PROJECT_GOVERNORATES).flat())];
+  };
   // حقول التصدير منفصلة
   const [exportFilters, setExportFilters] = useState({
     project: '',  // إضافة فلتر المشروع
