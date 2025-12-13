@@ -826,64 +826,49 @@ async def create_report(
     images: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user)
 ):
-    # 🚀 تحسين 1: دمج استعلامي التحقق في استعلام واحد
-    if license_number != "لم يتم إصدار رخصة":
-        existing = await db.reports.find_one({
-            "$or": [
-                {"report_number": report_number},
-                {"license_number": license_number}
-            ],
-            "is_deleted": False
-        }, {"report_number": 1, "license_number": 1})
-        
-        if existing:
-            if existing.get('report_number') == report_number:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
-                )
-            else:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"رقم الرخصة '{license_number}' مضاف مسبقاً في بلاغ رقم '{existing.get('report_number')}'. الرجاء التحقق من رقم الرخصة."
-                )
-    else:
-        # فقط التحقق من رقم البلاغ
-        existing_report = await db.reports.find_one({
-            "report_number": report_number,
-            "is_deleted": False
-        }, {"_id": 1})
-        
-        if existing_report:
-            raise HTTPException(
-                status_code=400,
-                detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
-            )
+    # ⚡ فحص سريع: فقط رقم البلاغ (الأهم)
+    existing_report = await db.reports.find_one({
+        "report_number": report_number,
+        "is_deleted": False
+    }, {"_id": 1})
     
-    # 🚀 تحسين 2: معالجة الصور بشكل متوازي
+    if existing_report:
+        raise HTTPException(
+            status_code=400,
+            detail=f"رقم البلاغ '{report_number}' موجود مسبقاً. الرجاء استخدام رقم بلاغ آخر."
+        )
+    
+    # ⚡ معالجة الصور بأبسط طريقة ممكنة - بدون ضغط معقد
     image_data = []
-    if images:
-        import asyncio
-        from concurrent.futures import ThreadPoolExecutor
+    for image in images:
+        content = await image.read()
         
-        async def process_image(image):
-            content = await image.read()
-            encoded = base64.b64encode(content).decode('utf-8')
-            original_data = f"data:{image.content_type};base64,{encoded}"
-            
-            # تشغيل الضغط في thread منفصل (CPU-bound operation)
-            loop = asyncio.get_event_loop()
-            with ThreadPoolExecutor() as executor:
-                compressed_data = await loop.run_in_executor(
-                    executor, 
-                    compress_image_data, 
-                    original_data, 
-                    3.0
-                )
-            return compressed_data
+        # ⚡ ضغط سريع جداً - فقط للصور الكبيرة
+        size_mb = len(content) / (1024 * 1024)
         
-        # معالجة جميع الصور بشكل متوازي
-        image_data = await asyncio.gather(*[process_image(img) for img in images])
+        if size_mb > 5:  # فقط الصور أكبر من 5MB
+            try:
+                # ضغط سريع
+                from PIL import Image
+                from io import BytesIO
+                
+                img = Image.open(BytesIO(content))
+                if img.mode != 'RGB':
+                    img = img.convert('RGB')
+                
+                # تقليل الدقة إذا كانت كبيرة
+                if img.width > 1920 or img.height > 1920:
+                    img.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
+                
+                output = BytesIO()
+                img.save(output, format='JPEG', quality=75, optimize=False)
+                content = output.getvalue()
+            except:
+                pass  # إذا فشل الضغط، استخدم الصورة الأصلية
+        
+        # حفظ مباشرة
+        encoded = base64.b64encode(content).decode('utf-8')
+        image_data.append(f"data:{image.content_type};base64,{encoded}")
     
     # تحديد تاريخ الاستلام
     if created_at:
