@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
+import { toast } from 'react-toastify';
 import { PROJECT_GOVERNORATES, getGovernoratesByProjects } from '../utils/projectGovernoratesMap';
 import imageCompression from 'browser-image-compression';
 
