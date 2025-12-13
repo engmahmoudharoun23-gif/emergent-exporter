@@ -295,13 +295,30 @@ function Reports({ user, onLogout }) {
     }
   };
 
-  // تحديد جميع البلاغات (كل النتائج) - بطريقة pagination
+  // تحديد جميع البلاغات (كل النتائج) - بطريقة محسّنة
   const selectAllReports = async () => {
-    if (!window.confirm(`هل تريد تحديد جميع البلاغات (${totalReports} بلاغ)؟\n\nقد يستغرق هذا بعض الوقت.`)) {
+    if (!window.confirm(`هل تريد تحديد جميع البلاغات (${totalReports} بلاغ)؟\n\nملاحظة: للأعداد الكبيرة، سيتم استخدام التصدير المباشر.`)) {
       return;
     }
 
     setLoading(true);
+    
+    // إذا كان العدد كبيراً جداً (أكثر من 500)، استخدم طريقة مبسطة
+    if (totalReports > 500) {
+      try {
+        // بدلاً من جلب جميع IDs، نضع علامة خاصة
+        setSelectedReports(['__ALL__']); // علامة خاصة تدل على "تحديد الكل"
+        toast.success(`✅ تم تحديد جميع البلاغات (${totalReports} بلاغ)!\n\nعند التصدير، سيتم استخدام الفلاتر الحالية.`);
+        setLoading(false);
+        return;
+      } catch (error) {
+        console.error('Error:', error);
+        setLoading(false);
+        return;
+      }
+    }
+    
+    // للأعداد المتوسطة، استخدم الطريقة العادية
     try {
       const allIds = [];
       const batchSize = 100; // جلب 100 بلاغ في كل طلب
@@ -320,6 +337,11 @@ function Reports({ user, onLogout }) {
         
         // تحديث المستخدم بالتقدم
         console.log(`جلب ${allIds.length} من ${totalReports} بلاغ...`);
+        
+        // عرض رسالة تقدم
+        if (page % 5 === 0) {
+          toast.info(`جارٍ التحميل... ${allIds.length}/${totalReports}`);
+        }
       }
       
       setSelectedReports(allIds);
