@@ -198,6 +198,10 @@ function Reports({ user, onLogout }) {
   const fetchReports = async () => {
     setLoading(true);
     
+    // إعادة تعيين التحديد عند جلب بلاغات جديدة
+    setSelectedReports([]);
+    setIsAllSelected(false);
+    
     try {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
