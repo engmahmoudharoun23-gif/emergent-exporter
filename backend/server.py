@@ -1577,12 +1577,16 @@ async def get_reports_last_72_hours(
     """الحصول على عدد البلاغات خلال 48 ساعة لكل محافظة أو محافظة محددة"""
     from datetime import timedelta
     
-    # حساب الوقت قبل 48 ساعة (timestamp)
+    # حساب الوقت قبل 72 ساعة (timestamp)
     seventy_two_hours_ago = datetime.now(timezone.utc) - timedelta(hours=72)
     
+    # Use $or to search in both created_at and added_at fields
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": seventy_two_hours_ago.isoformat()}
+        "$or": [
+            {"created_at": {"$gte": seventy_two_hours_ago.isoformat()}},
+            {"added_at": {"$gte": seventy_two_hours_ago}}
+        ]
     }
     
     # إضافة فلاتر المشروع والمحافظة إذا تم تحديدها
