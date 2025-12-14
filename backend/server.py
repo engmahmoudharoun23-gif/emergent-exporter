@@ -394,6 +394,10 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     if 'governorates' not in user_doc:
         user_doc['governorates'] = []
     
+    # Handle legacy 'password' field name (should be 'hashed_password')
+    if 'password' in user_doc and 'hashed_password' not in user_doc:
+        user_doc['hashed_password'] = user_doc.pop('password')
+    
     user = User(**user_doc)
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
@@ -528,6 +532,10 @@ async def login(login_data: UserLogin):
     # Ensure governorates field exists (for backward compatibility)
     if 'governorates' not in user_doc:
         user_doc['governorates'] = []
+    
+    # Handle legacy 'password' field name (should be 'hashed_password')
+    if 'password' in user_doc and 'hashed_password' not in user_doc:
+        user_doc['hashed_password'] = user_doc.pop('password')
     
     user = User(**user_doc)
     
