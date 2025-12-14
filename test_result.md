@@ -342,7 +342,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Report Permissions Fix Testing - COMPLETED SUCCESSFULLY"
+    - "Date Filter Testing for Export Page - COMPLETED SUCCESSFULLY"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
