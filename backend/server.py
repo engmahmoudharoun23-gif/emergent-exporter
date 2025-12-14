@@ -1863,6 +1863,10 @@ async def update_report(
     
     updated_report = await db.reports.find_one({"id": report_id}, {"_id": 0})
     
+    # ⚡ مسح الـ cache لتحديث الإحصائيات
+    global stats_cache
+    stats_cache.clear()
+    
     if isinstance(updated_report.get('report_date'), str):
         updated_report['report_date'] = datetime.fromisoformat(updated_report['report_date'])
     if isinstance(updated_report.get('created_at'), str):
@@ -2007,6 +2011,10 @@ async def delete_report(report_id: str, current_user: User = Depends(get_current
     
     if result.modified_count == 0:
         raise HTTPException(status_code=500, detail="Failed to delete report")
+    
+    # ⚡ مسح الـ cache لتحديث الإحصائيات
+    global stats_cache
+    stats_cache.clear()
     
     return {"message": "تم نقل البلاغ إلى سلة المحذوفات بنجاح"}
 
