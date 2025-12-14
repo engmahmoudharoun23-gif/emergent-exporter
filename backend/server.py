@@ -535,12 +535,16 @@ async def login(login_data: UserLogin):
         user_doc['governorates'] = []
     
     # Handle legacy 'password' field name (should be 'hashed_password')
+    logger.info(f"Before conversion - password: {'password' in user_doc}, hashed_password: {'hashed_password' in user_doc}")
+    if 'password' in user_doc:
+        logger.info(f"Password hash from DB: {user_doc['password'][:30]}...")
     if 'password' in user_doc and 'hashed_password' not in user_doc:
         user_doc['hashed_password'] = user_doc.pop('password')
+        logger.info(f"After conversion - hashed_password: {user_doc['hashed_password'][:30]}...")
     
     user = User(**user_doc)
     
-    logger.info(f"Password verification for {user.username}: hash={user.hashed_password[:20]}...")
+    logger.info(f"User object hash: {user.hashed_password[:30]}...")
     password_match = verify_password(login_data.password, user.hashed_password)
     logger.info(f"Password match result: {password_match}")
     if not password_match:
