@@ -342,7 +342,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Date Filter Testing for Export Page - COMPLETED SUCCESSFULLY"
+    - "Dashboard December 2025 Report Count Testing - COMPLETED SUCCESSFULLY"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
