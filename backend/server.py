@@ -2910,7 +2910,7 @@ async def export_reports_excel(
         images_count = len(report.get('images', []))
         
         row_data = [
-            row_idx - 1,  # رقم تسلسلي
+            row_idx - 2,  # رقم تسلسلي يبدأ من 1 (row_idx يبدأ من 3، فنطرح 2)
             report.get('governorate', ''),
             report.get('project', ''),
             report.get('report_number', ''),
