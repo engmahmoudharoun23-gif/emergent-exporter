@@ -5756,6 +5756,17 @@ class WFMBackendTester:
             print("🗑️  TESTING TRASH FUNCTIONALITY (Arabic Review Request)")
             print("="*60)
             self.test_trash_functionality_complete()
+            
+            # Date Filter Tests (Arabic Review Request - CURRENT FOCUS)
+            print("\n" + "="*60)
+            print("🗓️  TESTING DATE FILTER FUNCTIONALITY (Arabic Review Request)")
+            print("="*60)
+            self.test_date_filter_elshazly()
+            self.test_date_filter_admin()
+            self.test_date_filter_eng_mahmoud_haroun()
+            self.test_date_filter_mohamed_esmat()
+            self.test_date_filter_api_endpoint_direct()
+            self.test_backend_logs_check()
         else:
             print("❌ Authentication failed - skipping other tests")
         
