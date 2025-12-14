@@ -1529,7 +1529,24 @@ function Reports({ user, onLogout }) {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setShowImagesModal(false)}>
           <div className="bg-white rounded-lg p-6 max-w-4xl max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold text-gray-900">صور البلاغ</h3>
+              <div className="flex items-center gap-3">
+                <h3 className="text-xl font-bold text-gray-900">صور البلاغ ({selectedImages.length})</h3>
+                {/* زر تحميل الكل */}
+                <button 
+                  onClick={() => {
+                    selectedImages.forEach((img, index) => {
+                      setTimeout(() => downloadImage(img, index), index * 100);
+                    });
+                    toast.success(`✅ جارِ تحميل ${selectedImages.length} صورة...`);
+                  }}
+                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  تحميل الكل
+                </button>
+              </div>
               <button onClick={() => setShowImagesModal(false)} className="text-gray-500 hover:text-gray-700">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
