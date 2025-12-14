@@ -540,7 +540,9 @@ async def login(login_data: UserLogin):
     
     user = User(**user_doc)
     
+    logger.info(f"Password verification for {user.username}: hashed_password present: {hasattr(user, 'hashed_password') and bool(user.hashed_password)}")
     if not verify_password(login_data.password, user.hashed_password):
+        logger.warning(f"Password verification failed for {user.username}")
         raise HTTPException(status_code=401, detail="Incorrect username or password")
     
     if not user.is_active:
