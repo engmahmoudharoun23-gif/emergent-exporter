@@ -1001,23 +1001,61 @@ async def get_reports(
     
     if date_from or date_to:
         from datetime import datetime as dt, timedelta
-        date_query = {}
-        if date_from:
-            # التاريخ من: بداية اليوم (00:00:00)
-            date_query["$gte"] = date_from
-        if date_to:
-            # التاريخ إلى: نهاية اليوم (23:59:59)
-            # إضافة يوم كامل ثم استخدام $lt بدلاً من $lte
+        
+        # تحويل التواريخ إلى datetime objects
+        date_conditions = []
+        
+        if date_from and date_to:
+            # كلا التاريخين موجودان
             try:
-                # تحويل التاريخ إلى datetime وإضافة يوم واحد
-                date_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
-                next_day = date_obj + timedelta(days=1)
-                date_query["$lt"] = next_day.isoformat()
+                date_from_obj = dt.fromisoformat(date_from.replace('Z', '+00:00'))
+                date_to_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_to_obj + timedelta(days=1)
+                
+                # البحث في created_at (يدعم string و datetime)
+                date_conditions.append({
+                    "created_at": {
+                        "$gte": date_from,
+                        "$lt": next_day.isoformat()
+                    }
+                })
+                # البحث في added_at (datetime objects)
+                date_conditions.append({
+                    "added_at": {
+                        "$gte": date_from_obj,
+                        "$lt": next_day
+                    }
+                })
             except:
-                # في حالة فشل التحويل، استخدم الطريقة القديمة مع T23:59:59
-                date_query["$lte"] = date_to + "T23:59:59" if "T" not in date_to else date_to
-        if date_query:
-            query["created_at"] = date_query
+                pass
+        elif date_from:
+            # فقط التاريخ من موجود
+            try:
+                date_from_obj = dt.fromisoformat(date_from.replace('Z', '+00:00'))
+                date_conditions.append({"created_at": {"$gte": date_from}})
+                date_conditions.append({"added_at": {"$gte": date_from_obj}})
+            except:
+                pass
+        elif date_to:
+            # فقط التاريخ إلى موجود
+            try:
+                date_to_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_to_obj + timedelta(days=1)
+                date_conditions.append({"created_at": {"$lt": next_day.isoformat()}})
+                date_conditions.append({"added_at": {"$lt": next_day}})
+            except:
+                pass
+        
+        if date_conditions:
+            # استخدام $or للبحث في كلا الحقلين
+            if "$and" in query:
+                query["$and"].append({"$or": date_conditions})
+            else:
+                if any(key.startswith("$") for key in query.keys()):
+                    # إذا كان هناك already $or في query
+                    query["$and"] = [{"$or": date_conditions}]
+                else:
+                    query["$or"] = date_conditions
     
     # حساب العدد الكلي للتقارير
     total_count = await db.reports.count_documents(query)
@@ -2696,23 +2734,61 @@ async def export_reports_excel(
     
     if date_from or date_to:
         from datetime import datetime as dt, timedelta
-        date_query = {}
-        if date_from:
-            # التاريخ من: بداية اليوم (00:00:00)
-            date_query["$gte"] = date_from
-        if date_to:
-            # التاريخ إلى: نهاية اليوم (23:59:59)
-            # إضافة يوم كامل ثم استخدام $lt بدلاً من $lte
+        
+        # تحويل التواريخ إلى datetime objects
+        date_conditions = []
+        
+        if date_from and date_to:
+            # كلا التاريخين موجودان
             try:
-                # تحويل التاريخ إلى datetime وإضافة يوم واحد
-                date_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
-                next_day = date_obj + timedelta(days=1)
-                date_query["$lt"] = next_day.isoformat()
+                date_from_obj = dt.fromisoformat(date_from.replace('Z', '+00:00'))
+                date_to_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_to_obj + timedelta(days=1)
+                
+                # البحث في created_at (يدعم string و datetime)
+                date_conditions.append({
+                    "created_at": {
+                        "$gte": date_from,
+                        "$lt": next_day.isoformat()
+                    }
+                })
+                # البحث في added_at (datetime objects)
+                date_conditions.append({
+                    "added_at": {
+                        "$gte": date_from_obj,
+                        "$lt": next_day
+                    }
+                })
             except:
-                # في حالة فشل التحويل، استخدم الطريقة القديمة مع T23:59:59
-                date_query["$lte"] = date_to + "T23:59:59" if "T" not in date_to else date_to
-        if date_query:
-            query["created_at"] = date_query
+                pass
+        elif date_from:
+            # فقط التاريخ من موجود
+            try:
+                date_from_obj = dt.fromisoformat(date_from.replace('Z', '+00:00'))
+                date_conditions.append({"created_at": {"$gte": date_from}})
+                date_conditions.append({"added_at": {"$gte": date_from_obj}})
+            except:
+                pass
+        elif date_to:
+            # فقط التاريخ إلى موجود
+            try:
+                date_to_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_to_obj + timedelta(days=1)
+                date_conditions.append({"created_at": {"$lt": next_day.isoformat()}})
+                date_conditions.append({"added_at": {"$lt": next_day}})
+            except:
+                pass
+        
+        if date_conditions:
+            # استخدام $or للبحث في كلا الحقلين
+            if "$and" in query:
+                query["$and"].append({"$or": date_conditions})
+            else:
+                if any(key.startswith("$") for key in query.keys()):
+                    # إذا كان هناك already $or في query
+                    query["$and"] = [{"$or": date_conditions}]
+                else:
+                    query["$or"] = date_conditions
     
     # جلب البلاغات بدون حد (None) لدعم أي عدد من البلاغات
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(None)
@@ -3314,23 +3390,61 @@ async def export_reports_pdf(
     
     if date_from or date_to:
         from datetime import datetime as dt, timedelta
-        date_query = {}
-        if date_from:
-            # التاريخ من: بداية اليوم (00:00:00)
-            date_query["$gte"] = date_from
-        if date_to:
-            # التاريخ إلى: نهاية اليوم (23:59:59)
-            # إضافة يوم كامل ثم استخدام $lt بدلاً من $lte
+        
+        # تحويل التواريخ إلى datetime objects
+        date_conditions = []
+        
+        if date_from and date_to:
+            # كلا التاريخين موجودان
             try:
-                # تحويل التاريخ إلى datetime وإضافة يوم واحد
-                date_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
-                next_day = date_obj + timedelta(days=1)
-                date_query["$lt"] = next_day.isoformat()
+                date_from_obj = dt.fromisoformat(date_from.replace('Z', '+00:00'))
+                date_to_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_to_obj + timedelta(days=1)
+                
+                # البحث في created_at (يدعم string و datetime)
+                date_conditions.append({
+                    "created_at": {
+                        "$gte": date_from,
+                        "$lt": next_day.isoformat()
+                    }
+                })
+                # البحث في added_at (datetime objects)
+                date_conditions.append({
+                    "added_at": {
+                        "$gte": date_from_obj,
+                        "$lt": next_day
+                    }
+                })
             except:
-                # في حالة فشل التحويل، استخدم الطريقة القديمة مع T23:59:59
-                date_query["$lte"] = date_to + "T23:59:59" if "T" not in date_to else date_to
-        if date_query:
-            query["created_at"] = date_query
+                pass
+        elif date_from:
+            # فقط التاريخ من موجود
+            try:
+                date_from_obj = dt.fromisoformat(date_from.replace('Z', '+00:00'))
+                date_conditions.append({"created_at": {"$gte": date_from}})
+                date_conditions.append({"added_at": {"$gte": date_from_obj}})
+            except:
+                pass
+        elif date_to:
+            # فقط التاريخ إلى موجود
+            try:
+                date_to_obj = dt.fromisoformat(date_to.replace('Z', '+00:00'))
+                next_day = date_to_obj + timedelta(days=1)
+                date_conditions.append({"created_at": {"$lt": next_day.isoformat()}})
+                date_conditions.append({"added_at": {"$lt": next_day}})
+            except:
+                pass
+        
+        if date_conditions:
+            # استخدام $or للبحث في كلا الحقلين
+            if "$and" in query:
+                query["$and"].append({"$or": date_conditions})
+            else:
+                if any(key.startswith("$") for key in query.keys()):
+                    # إذا كان هناك already $or في query
+                    query["$and"] = [{"$or": date_conditions}]
+                else:
+                    query["$or"] = date_conditions
     
     # جلب البلاغات بدون حد (None) لدعم أي عدد من البلاغات
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(None)
