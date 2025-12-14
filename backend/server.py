@@ -1518,12 +1518,16 @@ async def get_reports_last_72_hours_list(
     """جلب قائمة البلاغات خلال آخر 48 ساعة (بناءً على created_at timestamp)"""
     from datetime import timedelta
     
-    # حساب الوقت قبل 48 ساعة بالضبط (timestamp)
+    # حساب الوقت قبل 72 ساعة بالضبط (timestamp)
     seventy_two_hours_ago = datetime.now(timezone.utc) - timedelta(hours=72)
     
+    # Use $or to search in both created_at and added_at fields
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": seventy_two_hours_ago.isoformat()}
+        "$or": [
+            {"created_at": {"$gte": seventy_two_hours_ago.isoformat()}},
+            {"added_at": {"$gte": seventy_two_hours_ago}}
+        ]
     }
     
     # إضافة فلاتر المشروع والمحافظة
