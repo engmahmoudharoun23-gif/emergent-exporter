@@ -520,6 +520,7 @@ async def register(user_data: UserCreate, current_user: User = Depends(get_curre
 @api_router.post("/auth/login", response_model=Token)
 async def login(login_data: UserLogin):
     user_doc = await db.users.find_one({"username": login_data.username}, {"_id": 0})
+    logger.info(f"Login attempt for username: {login_data.username}, found: {user_doc is not None}")
     if not user_doc:
         raise HTTPException(status_code=401, detail="Incorrect username or password")
     
