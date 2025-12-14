@@ -843,6 +843,10 @@ async def create_report(
     # ⚡ حفظ مباشر - بدون Pydantic overhead
     await db.reports.insert_one(doc)
     
+    # ⚡ مسح الـ cache لتحديث الإحصائيات فوراً
+    global stats_cache
+    stats_cache.clear()
+    
     # إرجاع مع ReportResponse للتوافق
     return ReportResponse(**doc)
 
