@@ -3497,7 +3497,19 @@ async def export_reports_pdf(
     doc = SimpleDocTemplate(output, pagesize=landscape(A4), rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
     elements = []
     
-    # إنشاء العنوان
+    # دالة لاختصار اسم المشروع
+    def shorten_project_name(project_name):
+        if not project_name:
+            return ''
+        if 'الغربية' in project_name:
+            return 'مشروع المحافظات الغربية'
+        elif 'الشمالية' in project_name:
+            return 'مشروع المحافظات الشمالية'
+        elif 'الجنوبية' in project_name:
+            return 'مشروع المحافظات الجنوبية'
+        return project_name
+    
+    # إنشاء العنوان الديناميكي
     title_style = ParagraphStyle(
         'ArabicTitle',
         fontName='Arabic',
@@ -3506,7 +3518,18 @@ async def export_reports_pdf(
         textColor=colors.HexColor('#366092')
     )
     
-    title_text = reshape("تقرير البلاغات")
+    # إنشاء عنوان ديناميكي حسب الفلاتر
+    if governorate and project:
+        short_project = shorten_project_name(project)
+        title_text = reshape(f"تقرير بلاغات {governorate} - {short_project}")
+    elif governorate:
+        title_text = reshape(f"تقرير بلاغات محافظة {governorate}")
+    elif project:
+        short_project = shorten_project_name(project)
+        title_text = reshape(f"تقرير بلاغات {short_project}")
+    else:
+        title_text = reshape("تقرير البلاغات")
+    
     title_text = get_display(title_text)
     title = Paragraph(title_text, title_style)
     elements.append(title)
