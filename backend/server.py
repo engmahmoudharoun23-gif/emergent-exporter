@@ -2771,7 +2771,7 @@ async def export_reports_excel(
         ws.column_dimensions[ws.cell(row=1, column=idx).column_letter].width = width
     
     # البيانات
-    for row_idx, report in enumerate(reports, 2):
+    for row_idx, report in enumerate(reports, 3):
         created_at = report.get('created_at')
         if isinstance(created_at, str):
             created_at = datetime.fromisoformat(created_at)
