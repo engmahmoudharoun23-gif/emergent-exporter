@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://bugslayer-20.preview.emergentagent.com/
+**الموقع المنشور:** https://adminviewrole.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`

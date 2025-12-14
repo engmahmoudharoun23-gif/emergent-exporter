@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://bugslayer-20.preview.emergentagent.com/
+https://adminviewrole.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 
