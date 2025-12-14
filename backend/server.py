@@ -30,7 +30,7 @@ import time
 
 # Simple in-memory cache for dashboard stats
 stats_cache = {}
-CACHE_TTL = 300  # 5 minutes
+CACHE_TTL = 10  # ⚡ 10 ثواني فقط لتحديث سريع
 
 
 ROOT_DIR = Path(__file__).parent
