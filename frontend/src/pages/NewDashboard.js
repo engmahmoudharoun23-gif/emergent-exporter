@@ -242,11 +242,11 @@ function NewDashboard({ user, onLogout }) {
     }
     
     try {
-      const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+      const seventyTwoHoursAgo = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString();
       const params = new URLSearchParams({
         project: selectedProject72h,
         governorate: selectedGovernorate72h,
-        date_from: fortyEightHoursAgo
+        date_from: seventyTwoHoursAgo
       });
       
       const response = await axios.get(`${API}/reports/export/excel?${params.toString()}`, {
