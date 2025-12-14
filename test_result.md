@@ -912,3 +912,50 @@ agent_communication:
     message: "✅ GOVERNORATES ENDPOINT TESTING COMPLETE (Arabic Review Request): Successfully tested /api/governorates endpoint as requested in Arabic review. PERFECT RESULTS: 4/4 tests passed (100% success rate). ✅ AUTHENTICATION: Successfully logged in with admin/123456 credentials as specified. ✅ WESTERN PROJECT FILTER: GET /api/governorates?project=مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط returns expected governorates ['الدوادمي', 'مرات'] - found 2/2 expected governorates. ✅ WITHOUT PROJECT FILTER: GET /api/governorates works correctly and returns governorates from database (2 governorates found). ✅ ADMIN PERMISSIONS: Admin user can access governorates endpoint and see all governorates as expected. FIXED ISSUE: Updated backend governorates endpoint to use correct User model fields (role, governorates, projects) instead of non-existent user_level and name fields. The governorates endpoint is fully functional and working exactly as specified in the Arabic review request."
   - agent: "testing"
     message: "✅ SIMPLE CHAT SYSTEM TESTING COMPLETE (Arabic Review Request): Successfully tested the new simple chat system as requested in Arabic. All 9 test steps passed including login (admin/123456), navigation to /chat, 3-second user list loading, user selection, message input ('مرحباً - النظام الجديد يعمل!'), send button click, message display verification, and screenshot capture. FIXED API ISSUE: Updated backend /api/chat/simple/send endpoint to accept JSON request body format. The system uses 3-second polling (no WebSocket) and is fully functional. API endpoints /api/chat/users, /api/chat/simple/messages/{user_id}, and /api/chat/simple/send all working correctly. Chat system is production-ready."
+# Task Update - Report Visibility Permission Fix (2025-12-14)
+
+user_problem_statement: "المستخدم طلب إصلاح مشكلة الصلاحيات في عرض التقارير - التقارير التي ينشئها مستخدم (مثل المهندس الشاذلي) لا تظهر للمستخدمين الآخرين (Admin والمراجعين) الذين يجب أن يروها"
+
+backend:
+  - task: "Report Visibility Permission Logic Fix"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "critical"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "✅ CRITICAL FIX APPLIED - Report Visibility Logic Completely Restructured: Fixed the permission logic in get_reports endpoint (lines 872-919) to correctly handle user roles and permissions. NEW LOGIC: 1) Admin (role='admin'): Sees all reports without any restrictions unless my_reports=True, 2) Regular users (role='user'): Filtered by their assigned projects and governorates, 3) Restricted users (username in ['Mohamed Esmat', 'ElShazly']): See ONLY their own reports automatically without my_reports flag, 4) Other users: See all reports in their scope unless my_reports=True. ALSO FIXED: Legacy password field handling - added automatic conversion from 'password' field to 'hashed_password' field in both login() and get_current_user() functions for backward compatibility. TESTING RESULTS: ✅ Admin sees all 266 reports, ✅ ElShazly (restricted user) sees only 81 reports (his own), ✅ Eng Mahmoud Haroun (reviewer) sees 264 reports (all reports in his scope including ElShazly's and others'). The permission logic now works exactly as required - restricted users see only their reports, reviewers and admin see all reports they should have access to based on their role and permissions."
+
+frontend:
+  - task: "No frontend changes required for permission fix"
+    implemented: true
+    working: "NA"
+    file: "N/A"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "No frontend changes needed - this was a backend-only fix in the get_reports API endpoint logic"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.1"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Report Visibility Permission Logic Fix"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "critical_first"
+
+agent_communication:
+  - agent: "main"
+    message: "🔥 CRITICAL PERMISSION BUG FIXED: The get_reports endpoint had flawed permission logic. I completely restructured the query building logic to properly handle: (1) Admin sees everything, (2) Restricted users (ElShazly, Mohamed Esmat) see only their own reports, (3) Reviewers and other users see all reports within their project/governorate permissions. Also fixed legacy database field issue where 'password' field needed to be renamed to 'hashed_password' for User model compatibility. TESTED with 3 users: admin (266 reports), ElShazly (81 reports), Eng Mahmoud Haroun (264 reports). All results correct! Ready for comprehensive backend and frontend E2E testing. Users: admin/123456, ElShazly/123456, Eng Mahmoud Haroun/123456"
+
