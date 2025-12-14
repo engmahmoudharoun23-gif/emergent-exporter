@@ -871,65 +871,48 @@ async def get_reports(
 ):
     query = {"is_deleted": False}
     
-    # متغير لتتبع فلتر created_by
-    created_by_filter = None
-    
-    # قائمة المستخدمين الذين يرون بلاغاتهم فقط تلقائياً
+    # قائمة المستخدمين الذين يرون بلاغاتهم فقط تلقائياً (بدون تفعيل "بلاغاتي")
+    # هؤلاء المستخدمون لا يمكنهم رؤية تقارير الآخرين أبداً
     restricted_users = ["Mohamed Esmat", "ElShazly"]
     
-    # التصفية الهرمية: عرض تقارير المستخدم + المستخدمين الفرعيين
+    # ========== منطق صلاحيات المشروعات والمحافظات ==========
+    # Admin: يرى كل شيء بدون قيود (إلا إذا فعّل my_reports)
     if current_user.role != "admin":
-        # فلترة حسب صلاحيات المشاريع إذا كانت محددة
-        if len(current_user.projects) > 0:
-            # حفظ مشاريع المستخدم للفحص لاحقاً
-            user_allowed_projects = current_user.projects
-            query["project"] = {"$in": user_allowed_projects}
+        # المستخدم ليس Admin - نطبق فلاتر المشاريع والمحافظات
         
-        # فلترة حسب صلاحيات المحافظات
+        # 1. فلترة حسب المشاريع (إذا كانت محددة)
+        if len(current_user.projects) > 0:
+            query["project"] = {"$in": current_user.projects}
+        
+        # 2. فلترة حسب المحافظات (إذا كانت محددة)
         if len(current_user.governorates) > 0:
-            # يرى بلاغات في محافظاته
             query["governorate"] = {"$in": current_user.governorates}
-            
-            # فقط المستخدمون المحددون (محمد عصمت والشاذلي) يرون بلاغاتهم فقط
-            if current_user.username in restricted_users:
-                created_by_filter = {
-                    "$or": [
-                        {"created_by": current_user.id},
-                        {"created_by": current_user.username}
-                    ]
-                }
-            elif my_reports:
-                # المستخدمون الآخرون مثل محمود هارون ومدحت - فقط عند تفعيل "بلاغاتي"
-                created_by_filter = {
-                    "$or": [
-                        {"created_by": current_user.id},
-                        {"created_by": current_user.username}
-                    ]
-                }
-        else:
-            # لديه صلاحية جميع المحافظات (قائمة فارغة) = مستوى 2
-            # سيرى جميع البلاغات في مشاريعه
-            # فقط إذا كان فلتر "بلاغاتي" مفعل
-            if my_reports:
-                created_by_filter = {
-                    "$or": [
-                        {"created_by": current_user.id},
-                        {"created_by": current_user.username}
-                    ]
-                }
-    elif my_reports:
-        # Admin مع فلتر "بلاغاتي"
+    
+    # ========== منطق فلترة created_by ==========
+    created_by_filter = None
+    
+    # الحالة 1: مستخدم مقيد (يرى تقاريره فقط دائماً)
+    if current_user.role != "admin" and current_user.username in restricted_users:
         created_by_filter = {
             "$or": [
                 {"created_by": current_user.id},
                 {"created_by": current_user.username}
             ]
         }
+    # الحالة 2: مستخدم عادي أو admin فعّل "بلاغاتي"
+    elif my_reports:
+        created_by_filter = {
+            "$or": [
+                {"created_by": current_user.id},
+                {"created_by": current_user.username}
+            ]
+        }
+    # الحالة 3: admin أو مراجع بدون my_reports - يرى كل التقارير في نطاق صلاحياته
+    # (لا حاجة لأي فلتر created_by)
     
-    # دمج فلتر created_by مع البحث إذا لزم الأمر
+    # ========== دمج فلاتر البحث ==========
     search_filter = None
     if search:
-        # البحث في رقم البلاغ أو رقم الرخصة
         search_filter = {
             "$or": [
                 {"report_number": {"$regex": search, "$options": "i"}},
