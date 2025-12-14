@@ -2507,13 +2507,18 @@ async def export_selected_reports_pdf(
         if not isinstance(text, str):
             text = str(text)
         try:
-            # تطبيق reshape و bidi للعربية
-            reshaped = reshape(text)
-            bidi_text = get_display(reshaped)
+            # ⚡ معالجة محسّنة للعربية مع الفواصل والأرقام
+            # استخدام configuration محسّن
+            reshaped = reshape(text, language='Arabic')
+            bidi_text = get_display(reshaped, base_dir='R')  # Right-to-Left
             return bidi_text
         except Exception as e:
-            # في حالة الخطأ، إرجاع النص كما هو
-            return text
+            # في حالة الخطأ، محاولة بدون language parameter
+            try:
+                reshaped = reshape(text)
+                return get_display(reshaped)
+            except:
+                return text
     
     # إنشاء PDF
     buffer = BytesIO()
