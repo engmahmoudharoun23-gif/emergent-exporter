@@ -2585,6 +2585,18 @@ async def export_selected_reports_pdf(
     # جلب البلاغات بدون حد (None) لدعم أي عدد من البلاغات
     reports = await db.reports.find(query, {"_id": 0}).sort("created_at", -1).to_list(None)
     
+    # دالة لاختصار اسم المشروع
+    def shorten_project_name(project_name):
+        if not project_name:
+            return ''
+        if 'الغربية' in project_name:
+            return 'مشروع المحافظات الغربية'
+        elif 'الشمالية' in project_name:
+            return 'مشروع المحافظات الشمالية'
+        elif 'الجنوبية' in project_name:
+            return 'مشروع المحافظات الجنوبية'
+        return project_name
+    
     # دالة لتحويل النص العربي بدون تقطيع
     def arabic_text(text):
         if not text:
@@ -2636,7 +2648,7 @@ async def export_selected_reports_pdf(
         row = [
             str(idx),
             arabic_text(report.get('governorate') or ''),
-            arabic_text((report.get('project') or '')[:20]),
+            arabic_text(shorten_project_name(report.get('project') or '')),
             arabic_text(report.get('report_number') or ''),
             arabic_text(report.get('license_number') or ''),
             arabic_text(report.get('status') or ''),
