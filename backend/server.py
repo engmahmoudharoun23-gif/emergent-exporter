@@ -1244,13 +1244,49 @@ async def get_reports_stats(
     
     # تصفية حسب الشهر
     if month:
-        # month format: "2024-01"
-        start_date = f"{month}-01T00:00:00"
-        end_date = f"{month}-31T23:59:59"
-        query_filter['created_at'] = {
-            '$gte': start_date,
-            '$lte': end_date
-        }
+        from datetime import datetime as dt, timedelta
+        
+        # month format: "2024-01" or "2025-12"
+        year, month_num = month.split('-')
+        
+        # Calculate start and end dates
+        date_from_obj = dt(int(year), int(month_num), 1, 0, 0, 0, tzinfo=timezone.utc)
+        
+        # Calculate first day of next month
+        if int(month_num) == 12:
+            date_to_obj = dt(int(year) + 1, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+        else:
+            date_to_obj = dt(int(year), int(month_num) + 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+        
+        start_date = f"{month}-01"
+        end_date = date_to_obj.isoformat()
+        
+        # Use $or to search in both created_at and added_at fields
+        date_conditions = [
+            {
+                "created_at": {
+                    "$gte": start_date,
+                    "$lt": end_date
+                }
+            },
+            {
+                "added_at": {
+                    "$gte": date_from_obj,
+                    "$lt": date_to_obj
+                }
+            }
+        ]
+        
+        # Add to query filter
+        if '$or' in query_filter:
+            # If $or already exists, wrap everything in $and
+            existing_or = query_filter.pop('$or')
+            query_filter['$and'] = [
+                {'$or': existing_or},
+                {'$or': date_conditions}
+            ]
+        else:
+            query_filter['$or'] = date_conditions
     
     # استعلامات aggregate للسرعة
     pipeline = [
