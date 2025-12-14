@@ -3547,9 +3547,9 @@ async def export_reports_pdf(
     elements.append(title)
     elements.append(Paragraph("<br/><br/>", title_style))
     
-    # إعداد البيانات - جميع الأعمدة كما في Excel
+    # إعداد البيانات - جميع الأعمدة
     headers = [
-        "رقم", "المحافظة", "رقم البلاغ", "رقم الرخصة", "الحالة", 
+        "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة", "الحالة", 
         "نوع البلاغ", "العمق", "القطر", "المقاول", "تاريخ الإنشاء", "أنشأ بواسطة"
     ]
     
@@ -3575,6 +3575,7 @@ async def export_reports_pdf(
         row = [
             str(idx),  # رقم تسلسلي يبدأ من 1
             reshape(report.get('governorate', '')) if report.get('governorate') else '',
+            reshape(shorten_project_name(report.get('project', ''))) if report.get('project') else '',
             report.get('report_number', ''),
             report.get('license_number', ''),
             reshape(report.get('status', '')) if report.get('status') else '',
