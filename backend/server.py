@@ -2718,6 +2718,33 @@ async def export_reports_excel(
     ws = wb.active
     ws.title = "تقارير البلاغات"
     
+    # ⚡ إضافة عنوان رئيسي في أول السطر
+    from datetime import datetime as dt_module
+    current_month = dt_module.now().strftime("%m/%Y")
+    
+    # بناء العنوان
+    if governorate:
+        title = f"بلاغات محافظة {governorate} لشهر {current_month}"
+    elif project:
+        title = f"بلاغات {project} لشهر {current_month}"
+    else:
+        title = f"تقرير البلاغات لشهر {current_month}"
+    
+    # دمج الخلايا للعنوان
+    ws.merge_cells('A1:S1')
+    title_cell = ws['A1']
+    title_cell.value = title
+    title_cell.font = Font(bold=True, size=16, color="FFFFFF")
+    title_cell.fill = PatternFill(start_color="1F4E78", end_color="1F4E78", fill_type="solid")
+    title_cell.alignment = Alignment(horizontal="center", vertical="center")
+    title_cell.border = Border(
+        left=Side(style='thick', color='000000'),
+        right=Side(style='thick', color='000000'),
+        top=Side(style='thick', color='000000'),
+        bottom=Side(style='thick', color='000000')
+    )
+    ws.row_dimensions[1].height = 30
+    
     headers = [
         "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
         "الحالة", "نوع البلاغ", "العمق (سم)", "القطر (ملم)",
@@ -2725,9 +2752,9 @@ async def export_reports_excel(
         "الملاحظات", "تاريخ الإنشاء", "تاريخ الإغلاق", "عدد الصور", "أنشأ بواسطة"
     ]
     
-    # تنسيق الرأس
+    # تنسيق الرأس (السطر الثاني)
     for col, header in enumerate(headers, 1):
-        cell = ws.cell(row=1, column=col, value=header)
+        cell = ws.cell(row=2, column=col, value=header)
         cell.font = Font(bold=True, size=12, color="FFFFFF")
         cell.fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
         cell.alignment = Alignment(horizontal="center", vertical="center")
