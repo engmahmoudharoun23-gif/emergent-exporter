@@ -520,7 +520,6 @@ async def register(user_data: UserCreate, current_user: User = Depends(get_curre
 @api_router.post("/auth/login", response_model=Token)
 async def login(login_data: UserLogin):
     user_doc = await db.users.find_one({"username": login_data.username}, {"_id": 0})
-    logger.info(f"Login attempt for username: {login_data.username}, found: {user_doc is not None}, user_id: {user_doc.get('id') if user_doc else 'N/A'}")
     if not user_doc:
         raise HTTPException(status_code=401, detail="Incorrect username or password")
     
@@ -535,26 +534,12 @@ async def login(login_data: UserLogin):
         user_doc['governorates'] = []
     
     # Handle legacy 'password' field name (should be 'hashed_password')
-    logger.info(f"user_doc keys: {list(user_doc.keys())}")
-    if 'password' in user_doc:
-        logger.info(f"password from DB: {user_doc['password'][:40]}...")
-    if 'hashed_password' in user_doc:
-        logger.info(f"hashed_password from DB: {user_doc['hashed_password'][:40]}...")
-    
     if 'password' in user_doc and 'hashed_password' not in user_doc:
         user_doc['hashed_password'] = user_doc.pop('password')
-        logger.info(f"Converted password to hashed_password: {user_doc['hashed_password'][:40]}...")
-    
-    logger.info(f"user_doc keys after conversion: {list(user_doc.keys())}")
-    logger.info(f"Final hashed_password: {user_doc.get('hashed_password', 'N/A')[:40]}...")
     
     user = User(**user_doc)
     
-    logger.info(f"User object hash: {user.hashed_password[:40]}...")
-    password_match = verify_password(login_data.password, user.hashed_password)
-    logger.info(f"Password match result: {password_match}")
-    if not password_match:
-        logger.warning(f"Password verification failed for {user.username}")
+    if not verify_password(login_data.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Incorrect username or password")
     
     if not user.is_active:
