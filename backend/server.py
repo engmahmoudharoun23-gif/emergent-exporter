@@ -3512,8 +3512,11 @@ async def export_reports_pdf(
     elements.append(title)
     elements.append(Paragraph("<br/><br/>", title_style))
     
-    # إعداد البيانات
-    headers = ["نوع البلاغ", "الحالة", "التاريخ", "رقم الرخصة", "رقم البلاغ", "المحافظة"]
+    # إعداد البيانات - جميع الأعمدة كما في Excel
+    headers = [
+        "رقم", "المحافظة", "رقم البلاغ", "رقم الرخصة", "الحالة", 
+        "نوع البلاغ", "العمق", "القطر", "المقاول", "تاريخ الإنشاء", "أنشأ بواسطة"
+    ]
     
     # معالجة العناوين
     processed_headers = []
@@ -3525,7 +3528,7 @@ async def export_reports_pdf(
     data = [processed_headers]
     
     # معالجة البيانات
-    for report in reports:
+    for idx, report in enumerate(reports, 1):
         created_at = report.get('created_at')
         if isinstance(created_at, str):
             created_at = datetime.fromisoformat(created_at)
@@ -3535,12 +3538,17 @@ async def export_reports_pdf(
             created_at = None
         
         row = [
-            reshape(report.get('report_type', '')) if report.get('report_type') else '',
-            reshape(report.get('status', '')) if report.get('status') else '',
-            created_at.strftime('%Y-%m-%d') if created_at else '',
-            report.get('license_number', ''),
+            str(idx),  # رقم تسلسلي يبدأ من 1
+            reshape(report.get('governorate', '')) if report.get('governorate') else '',
             report.get('report_number', ''),
-            reshape(report.get('governorate', '')) if report.get('governorate') else ''
+            report.get('license_number', ''),
+            reshape(report.get('status', '')) if report.get('status') else '',
+            reshape(report.get('report_type', '')) if report.get('report_type') else '',
+            str(report.get('depth_meters', '')) if report.get('depth_meters') else '',
+            str(report.get('diameter_mm', '')) if report.get('diameter_mm') else '',
+            reshape(report.get('contractor', '')) if report.get('contractor') else '',
+            created_at.strftime('%Y-%m-%d %H:%M') if created_at else '',
+            reshape(report.get('created_by_name', '')) if report.get('created_by_name') else ''
         ]
         
         # تطبيق get_display على كل خلية
