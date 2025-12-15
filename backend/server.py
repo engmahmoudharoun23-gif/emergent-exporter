@@ -2666,9 +2666,10 @@ async def export_selected_reports_pdf(
         ]
         data.append(row)
     
-    # إنشاء الجدول - 9 أعمدة بعرض أكبر
+    # إنشاء الجدول - 9 أعمدة متوازنة ضمن عرض الصفحة (802 points)
     # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، مقاول، تاريخ
-    col_widths = [40, 90, 150, 110, 120, 100, 100, 110, 90]
+    # المجموع: 35+70+125+95+105+85+85+95+80 = 775 points (ضمن 802)
+    col_widths = [35, 70, 125, 95, 105, 85, 85, 95, 80]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
