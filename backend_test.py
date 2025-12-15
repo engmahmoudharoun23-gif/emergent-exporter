@@ -6438,10 +6438,13 @@ if __name__ == "__main__":
         elif sys.argv[1] == "arabic_review":
             tester = WFMBackendTester()
             results = tester.run_arabic_review_tests()
+        elif sys.argv[1] == "pdf_export":
+            tester = WFMBackendTester()
+            results = tester.run_pdf_export_ccb_tests()
         else:
             tester = WFMBackendTester()
             results = tester.run_all_tests()
     else:
-        # Default: Run Arabic review tests as requested
+        # Default: Run PDF export CCB- prefix tests as requested in Arabic review
         tester = WFMBackendTester()
-        results = tester.run_arabic_review_tests()
+        results = tester.run_pdf_export_ccb_tests()
