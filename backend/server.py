@@ -3600,29 +3600,19 @@ async def export_reports_pdf(
     elements.append(title)
     elements.append(Paragraph("<br/><br/>", title_style))
     
-    # إعداد البيانات - الأعمدة المطلوبة (10 أعمدة)
+    # إعداد البيانات - 11 عمود (قطر ووحدة منفصلين)
     headers = [
         "رقم", "المحافظة", "المشروع", "التاريخ", "رقم البلاغ", 
-        "رقم الرخصة", "الحالة", "النوع", "القطر", "الإحداثيات"
+        "رقم الرخصة", "الحالة", "النوع", "القطر", "ملم", "الإحداثيات"
     ]
     
-    # دالة محسّنة لمعالجة النص العربي
-    def process_arabic(text):
-        if not text:
-            return ''
-        try:
-            # معالجة محسّنة مع دعم كامل للأحرف المتصلة
-            reshaped = reshape(text, language='Arabic', ligatures=True)
-            return get_display(reshaped, base_dir='R')
-        except:
-            try:
-                reshaped = reshape(text)
-                return get_display(reshaped)
-            except:
-                return text
+    # معالجة العناوين - الطريقة البسيطة التي تعمل
+    processed_headers = []
+    for header in headers:
+        reshaped = reshape(header)
+        bidi_text = get_display(reshaped)
+        processed_headers.append(bidi_text)
     
-    # معالجة العناوين
-    processed_headers = [process_arabic(h) for h in headers]
     data = [processed_headers]
     
     # معالجة البيانات
