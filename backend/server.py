@@ -2655,14 +2655,14 @@ async def export_selected_reports_pdf(
         
         # إضافة CCB- لرقم البلاغ إذا لم يكن موجوداً
         report_num = report.get('report_number') or ''
-        if report_num and not report_num.startswith('CCB-'):
+        if report_num and not str(report_num).startswith('CCB-'):
             report_num = f"CCB-{report_num}"
         
         row = [
             str(idx),
             arabic_text(report.get('governorate') or ''),
             arabic_text(shorten_project_name(report.get('project') or '')),
-            arabic_text(report_num),  # رقم البلاغ مع CCB-
+            report_num,  # رقم البلاغ مع CCB- - لا نطبق arabic_text على الأرقام الإنجليزية
             arabic_text(report.get('license_number') or ''),
             arabic_text(report.get('status') or ''),
             arabic_text(report.get('report_type') or ''),
