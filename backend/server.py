@@ -2871,17 +2871,37 @@ async def export_reports_excel(
     ws = wb.active
     ws.title = "تقارير البلاغات"
     
-    # ⚡ إضافة عنوان رئيسي في أول السطر
-    from datetime import datetime as dt_module
-    current_month = dt_module.now().strftime("%m/%Y")
+    # ⚡ إضافة عنوان رئيسي ديناميكي حسب الفلتر
+    # استخراج الشهر من date_from إذا كان موجوداً
+    month_text = ""
+    if date_from:
+        try:
+            date_obj = datetime.fromisoformat(date_from.replace('Z', '+00:00'))
+            month_num = date_obj.month
+            # أسماء الأشهر بالعربية
+            months_ar = ["", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", 
+                        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+            month_text = f" شهر {months_ar[month_num]}"
+        except:
+            pass
     
     # بناء العنوان
-    if governorate:
-        title = f"بلاغات محافظة {governorate} لشهر {current_month}"
-    elif project:
-        title = f"بلاغات {project} لشهر {current_month}"
+    if governorate and month_text:
+        title = f"بلاغات محافظة {governorate} -{month_text}"
+    elif governorate:
+        title = f"بلاغات محافظة {governorate}"
+    elif project and month_text:
+        # اختصار اسم المشروع
+        short_proj = project
+        if 'الغربية' in project:
+            short_proj = 'مشروع المحافظات الغربية'
+        elif 'الشمالية' in project:
+            short_proj = 'مشروع المحافظات الشمالية'
+        title = f"بلاغات {short_proj} -{month_text}"
+    elif month_text:
+        title = f"البلاغات -{month_text}"
     else:
-        title = f"تقرير البلاغات لشهر {current_month}"
+        title = "تقرير البلاغات"
     
     # دمج الخلايا للعنوان
     ws.merge_cells('A1:S1')
