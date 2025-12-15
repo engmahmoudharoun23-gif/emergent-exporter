@@ -586,11 +586,27 @@ function Reports({ user, onLogout }) {
     setShowImagesModal(true);
   };
 
-  const downloadImage = (imageData, index) => {
-    const link = document.createElement('a');
-    link.href = imageData;
-    link.download = `image_${index + 1}.jpg`;
-    link.click();
+  const downloadImage = async (imageData, index) => {
+    try {
+      // تحويل base64 إلى blob
+      const response = await fetch(imageData);
+      const blob = await response.blob();
+      
+      // إنشاء URL للتحميل
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `image_${index + 1}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      // تنظيف URL بعد التحميل
+      setTimeout(() => window.URL.revokeObjectURL(url), 100);
+    } catch (error) {
+      console.error('Error downloading image:', error);
+      toast.error(`❌ فشل تحميل الصورة ${index + 1}`);
+    }
   };
   
   // دالة للتبديل بين جميع البلاغات وبلاغاتي
@@ -1533,11 +1549,14 @@ function Reports({ user, onLogout }) {
                 <h3 className="text-xl font-bold text-gray-900">صور البلاغ ({selectedImages.length})</h3>
                 {/* زر تحميل الكل */}
                 <button 
-                  onClick={() => {
-                    selectedImages.forEach((img, index) => {
-                      setTimeout(() => downloadImage(img, index), index * 100);
-                    });
-                    toast.success(`✅ جارِ تحميل ${selectedImages.length} صورة...`);
+                  onClick={async () => {
+                    toast.info(`📥 جارِ تحميل ${selectedImages.length} صورة...`);
+                    for (let i = 0; i < selectedImages.length; i++) {
+                      await downloadImage(selectedImages[i], i);
+                      // انتظار صغير بين كل تحميل لتجنب حظر المتصفح
+                      await new Promise(resolve => setTimeout(resolve, 300));
+                    }
+                    toast.success(`✅ تم تحميل ${selectedImages.length} صورة بنجاح`);
                   }}
                   className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
                 >
