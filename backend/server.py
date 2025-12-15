@@ -3643,7 +3643,12 @@ async def export_reports_pdf(
         # معالجة كل خلية - الطريقة الأصلية البسيطة
         processed_row = []
         for cell in row:
-            if isinstance(cell, str) and cell and not cell.replace('-', '').replace(',', '').replace(' ', '').isdigit():
+            # تحقق إذا كانت الخلية تحتوي على أحرف لاتينية (مثل CCB-)
+            has_latin = any(ord('A') <= ord(c) <= ord('Z') or ord('a') <= ord(c) <= ord('z') for c in str(cell))
+            # تحقق إذا كانت أرقام فقط (مع - أو , أو مسافات)
+            is_numeric = str(cell).replace('-', '').replace(',', '').replace(' ', '').replace('.', '').isdigit()
+            
+            if isinstance(cell, str) and cell and not has_latin and not is_numeric:
                 # نص عربي - نطبق المعالجة البسيطة
                 try:
                     reshaped = reshape(cell)
@@ -3652,7 +3657,7 @@ async def export_reports_pdf(
                 except:
                     processed_row.append(cell)
             else:
-                # أرقام أو نص إنجليزي - بدون معالجة
+                # أرقام أو نص إنجليزي أو يحتوي على CCB- - بدون معالجة
                 processed_row.append(cell)
         
         data.append(processed_row)
