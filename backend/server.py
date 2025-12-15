@@ -3608,15 +3608,15 @@ async def export_reports_pdf(
         
         row = [
             str(idx),  # رقم تسلسلي يبدأ من 1
-            reshape(report.get('governorate', '')) if report.get('governorate') else '',
-            reshape(shorten_project_name(report.get('project', ''))) if report.get('project') else '',
+            process_arabic(report.get('governorate', '')),
+            process_arabic(shorten_project_name(report.get('project', ''))),
             created_at.strftime('%Y-%m-%d') if created_at else '',
             report.get('report_number', ''),
             report.get('license_number', ''),
-            reshape(report.get('status', '')) if report.get('status') else '',
-            reshape(report.get('report_type', '')) if report.get('report_type') else '',
+            process_arabic(report.get('status', '')),
+            process_arabic(report.get('report_type', '')),
             str(report.get('diameter_mm', '')) if report.get('diameter_mm') else '',
-            coordinates
+            process_arabic(coordinates)
         ]
         
         # تطبيق get_display على كل خلية
