@@ -158,10 +158,10 @@ function Settings({ user, onLogout }) {
                   <img 
                     src={profilePicture} 
                     alt="Profile" 
-                    className="w-24 h-24 rounded-full object-cover border-4 border-blue-500 shadow-lg"
+                    className="w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full object-cover border-4 border-blue-500 shadow-lg hover:border-blue-600 transition-all"
                   />
                 ) : (
-                  <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-3xl font-bold shadow-lg">
+                  <div className="w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-5xl sm:text-6xl font-bold shadow-lg">
                     {user.full_name?.charAt(0) || user.username?.charAt(0) || '👤'}
                   </div>
                 )}

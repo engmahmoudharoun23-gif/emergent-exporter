@@ -159,10 +159,11 @@ function Layout({ children, user, onLogout }) {
                 <img 
                   src={user.profile_picture} 
                   alt="Profile" 
-                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-white shadow-lg"
+                  className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full object-cover border-2 border-white shadow-lg cursor-pointer hover:border-yellow-300 transition-all"
+                  title={user.full_name || user.username}
                 />
               ) : (
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 flex items-center justify-center text-white text-sm sm:text-lg font-bold border-2 border-white shadow-lg">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full bg-white/20 flex items-center justify-center text-white text-lg sm:text-xl md:text-2xl font-bold border-2 border-white shadow-lg">
                   {user.full_name?.charAt(0) || user.username?.charAt(0) || '👤'}
                 </div>
               )}
