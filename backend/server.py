@@ -3630,17 +3630,28 @@ async def export_reports_pdf(
         lng = report.get('longitude', '')
         coordinates = f"{lat}, {lng}" if lat and lng else ''
         
+        # معالجة النص العربي بالطريقة البسيطة
+        def simple_arabic(text):
+            if not text:
+                return ''
+            try:
+                reshaped = reshape(text)
+                return get_display(reshaped)
+            except:
+                return text
+        
         row = [
             str(idx),  # رقم تسلسلي يبدأ من 1
-            process_arabic(report.get('governorate', '')),
-            process_arabic(shorten_project_name(report.get('project', ''))),
+            simple_arabic(report.get('governorate', '')),
+            simple_arabic(shorten_project_name(report.get('project', ''))),
             created_at.strftime('%Y-%m-%d') if created_at else '',
             report.get('report_number', ''),
             report.get('license_number', ''),
-            process_arabic(report.get('status', '')),
-            process_arabic(report.get('report_type', '')),
+            simple_arabic(report.get('status', '')),
+            simple_arabic(report.get('report_type', '')),
             str(report.get('diameter_mm', '')) if report.get('diameter_mm') else '',
-            process_arabic(coordinates)
+            'ملم' if report.get('diameter_mm') else '',  # عمود الوحدة
+            simple_arabic(coordinates)
         ]
         
         # تطبيق get_display على كل خلية
