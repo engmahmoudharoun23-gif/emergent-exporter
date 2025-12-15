@@ -3612,10 +3612,10 @@ async def export_reports_pdf(
     elements.append(title)
     elements.append(Paragraph("<br/><br/>", title_style))
     
-    # إعداد البيانات - 9 أعمدة (بدون العمق والقطر لتحسين التنسيق)
+    # إعداد البيانات - 11 عمود (مع العمق والقطر)
     headers = [
         "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
-        "الحالة", "نوع البلاغ", "المقاول", "تاريخ الإنشاء"
+        "الحالة", "نوع البلاغ", "العمق", "القطر", "المقاول", "تاريخ الإنشاء"
     ]
     
     # معالجة العناوين - الطريقة الأصلية البسيطة التي كانت تعمل
@@ -3655,6 +3655,8 @@ async def export_reports_pdf(
             report.get('license_number', ''),  # رقم الرخصة
             report.get('status', ''),  # الحالة
             report.get('report_type', ''),  # نوع البلاغ
+            report.get('depth', '-'),  # العمق
+            report.get('diameter', '-'),  # القطر
             report.get('contractor', ''),  # المقاول
             created_at.strftime('%Y-%m-%d') if created_at else ''  # تاريخ الإنشاء
         ]
@@ -3681,10 +3683,10 @@ async def export_reports_pdf(
         
         data.append(processed_row)
     
-    # إنشاء الجدول - 9 أعمدة متوازنة ضمن عرض الصفحة (802 points)
-    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، مقاول، تاريخ
-    # المجموع: 35+70+125+95+105+85+85+95+80 = 775 points (ضمن 802)
-    col_widths = [35, 70, 125, 95, 105, 85, 85, 95, 80]
+    # إنشاء الجدول - 11 عمود متوازن ضمن عرض الصفحة landscape A4 (802 points)
+    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، عمق، قطر، مقاول، تاريخ
+    # المجموع: 28+60+105+85+90+70+65+50+50+75+65 = 743 points (ضمن 802)
+    col_widths = [28, 60, 105, 85, 90, 70, 65, 50, 50, 75, 65]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
@@ -3693,14 +3695,14 @@ async def export_reports_pdf(
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('FONTNAME', (0, 0), (-1, 0), 'Arabic'),
-        ('FONTSIZE', (0, 0), (-1, 0), 8),  # تصغير من 12 إلى 8
+        ('FONTSIZE', (0, 0), (-1, 0), 7),  # تصغير للتناسب مع الأعمدة الإضافية
         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
         ('TOPPADDING', (0, 0), (-1, 0), 10),
         
         # تنسيق البيانات
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
         ('FONTNAME', (0, 1), (-1, -1), 'Arabic'),
-        ('FONTSIZE', (0, 1), (-1, -1), 7),  # تصغير من 10 إلى 7
+        ('FONTSIZE', (0, 1), (-1, -1), 6.5),  # تصغير للتناسب مع الأعمدة الإضافية
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
         ('RIGHTPADDING', (0, 0), (-1, -1), 4),  # تقليل padding
