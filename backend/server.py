@@ -3646,9 +3646,10 @@ async def export_reports_pdf(
         
         data.append(processed_row)
     
-    # إنشاء الجدول - 9 أعمدة بعرض أكبر لكل عمود
+    # إنشاء الجدول - 9 أعمدة متوازنة ضمن عرض الصفحة (802 points)
     # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، مقاول، تاريخ
-    col_widths = [40, 90, 150, 110, 120, 100, 100, 110, 90]
+    # المجموع: 35+70+125+95+105+85+85+95+80 = 775 points (ضمن 802)
+    col_widths = [35, 70, 125, 95, 105, 85, 85, 95, 80]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
@@ -3657,20 +3658,20 @@ async def export_reports_pdf(
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('FONTNAME', (0, 0), (-1, 0), 'Arabic'),
-        ('FONTSIZE', (0, 0), (-1, 0), 12),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('TOPPADDING', (0, 0), (-1, 0), 12),
+        ('FONTSIZE', (0, 0), (-1, 0), 8),  # تصغير من 12 إلى 8
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+        ('TOPPADDING', (0, 0), (-1, 0), 10),
         
         # تنسيق البيانات
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
         ('FONTNAME', (0, 1), (-1, -1), 'Arabic'),
-        ('FONTSIZE', (0, 1), (-1, -1), 10),
+        ('FONTSIZE', (0, 1), (-1, -1), 7),  # تصغير من 10 إلى 7
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
-        ('LEFTPADDING', (0, 0), (-1, -1), 10),
-        ('TOPPADDING', (0, 1), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 4),  # تقليل padding
+        ('LEFTPADDING', (0, 0), (-1, -1), 4),
+        ('TOPPADDING', (0, 1), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
     ]))
     
     elements.append(table)
