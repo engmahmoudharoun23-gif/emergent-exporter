@@ -2669,9 +2669,9 @@ async def export_selected_reports_pdf(
         ]
         data.append(row)
     
-    # إنشاء الجدول مع عرض محدد للأعمدة (11 عمود)
+    # إنشاء الجدول مع عرض أكبر للأعمدة لعرض الجمل الطويلة بشكل صحيح
     # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، عمق، قطر، مقاول، تاريخ
-    col_widths = [30, 60, 100, 80, 70, 80, 80, 50, 50, 80, 70]
+    col_widths = [35, 75, 130, 95, 100, 90, 90, 55, 55, 95, 80]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
@@ -3652,9 +3652,9 @@ async def export_reports_pdf(
         
         data.append(processed_row)
     
-    # إنشاء الجدول مع عرض محدد للأعمدة (11 عمود)
+    # إنشاء الجدول مع عرض أكبر للأعمدة لعرض الجمل الطويلة بشكل صحيح
     # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، عمق، قطر، مقاول، تاريخ
-    col_widths = [30, 60, 100, 80, 70, 80, 80, 50, 50, 80, 70]
+    col_widths = [35, 75, 130, 95, 100, 90, 90, 55, 55, 95, 80]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
