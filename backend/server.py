@@ -2633,13 +2633,15 @@ async def export_selected_reports_pdf(
     except:
         font_name = 'Helvetica'
     
-    # الرأس - 11 عمود (قطر ووحدة منفصلين)
+    # الرأس - 11 عمود كما طلب المستخدم
     headers = [
-        "#", "المحافظة", "المشروع", "التاريخ", "رقم البلاغ", 
-        "رقم الرخصة", "الحالة", "النوع", "القطر", "ملم", "الإحداثيات"
+        "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
+        "الحالة", "نوع البلاغ", "العمق (سم)", "القطر (ملم)", 
+        "المقاول", "تاريخ الإنشاء"
     ]
     
-    data = [[arabic_text(h) for h in headers]]
+    # استخدام النص مباشرة
+    data = [headers]
     
     # البيانات
     for idx, report in enumerate(reports, 1):
@@ -2655,16 +2657,16 @@ async def export_selected_reports_pdf(
         
         row = [
             str(idx),
-            arabic_text(report.get('governorate') or ''),
-            arabic_text(shorten_project_name(report.get('project') or '')),
-            date_str,
-            arabic_text(report.get('report_number') or ''),
-            arabic_text(report.get('license_number') or ''),
-            arabic_text(report.get('status') or ''),
-            arabic_text(report.get('report_type') or ''),
+            report.get('governorate') or '',
+            shorten_project_name(report.get('project') or ''),
+            report.get('report_number') or '',
+            report.get('license_number') or '',
+            report.get('status') or '',
+            report.get('report_type') or '',
+            str(report.get('depth_meters') or ''),
             str(report.get('diameter_mm') or ''),
-            'ملم' if report.get('diameter_mm') else '',  # عمود الوحدة
-            arabic_text(coordinates)
+            report.get('contractor') or '',
+            date_str
         ]
         data.append(row)
     
