@@ -3591,19 +3591,22 @@ async def export_reports_pdf(
         else:
             created_at = None
         
+        # تكوين الإحداثيات
+        lat = report.get('latitude', '')
+        lng = report.get('longitude', '')
+        coordinates = f"{lat}, {lng}" if lat and lng else ''
+        
         row = [
             str(idx),  # رقم تسلسلي يبدأ من 1
             reshape(report.get('governorate', '')) if report.get('governorate') else '',
             reshape(shorten_project_name(report.get('project', ''))) if report.get('project') else '',
+            created_at.strftime('%Y-%m-%d') if created_at else '',
             report.get('report_number', ''),
             report.get('license_number', ''),
             reshape(report.get('status', '')) if report.get('status') else '',
             reshape(report.get('report_type', '')) if report.get('report_type') else '',
-            str(report.get('depth_meters', '')) if report.get('depth_meters') else '',
             str(report.get('diameter_mm', '')) if report.get('diameter_mm') else '',
-            reshape(report.get('contractor', '')) if report.get('contractor') else '',
-            created_at.strftime('%Y-%m-%d %H:%M') if created_at else '',
-            reshape(report.get('created_by_name', '')) if report.get('created_by_name') else ''
+            coordinates
         ]
         
         # تطبيق get_display على كل خلية
