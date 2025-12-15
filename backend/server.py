@@ -3534,15 +3534,30 @@ async def export_reports_pdf(
         textColor=colors.HexColor('#366092')
     )
     
-    # إنشاء عنوان ديناميكي حسب الفلاتر
+    # إنشاء عنوان ديناميكي حسب الفلاتر والشهر
+    # استخراج الشهر من date_from إذا كان موجوداً
+    month_text = ""
+    if date_from:
+        try:
+            date_obj = datetime.fromisoformat(date_from.replace('Z', '+00:00'))
+            month_num = date_obj.month
+            # أسماء الأشهر بالعربية
+            months_ar = ["", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", 
+                        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+            month_text = f" - شهر {months_ar[month_num]}"
+        except:
+            pass
+    
     if governorate and project:
         short_project = shorten_project_name(project)
-        title_text = reshape(f"تقرير بلاغات {governorate} - {short_project}")
+        title_text = reshape(f"بلاغات {governorate} - {short_project}{month_text}")
     elif governorate:
-        title_text = reshape(f"تقرير بلاغات محافظة {governorate}")
+        title_text = reshape(f"بلاغات محافظة {governorate}{month_text}")
     elif project:
         short_project = shorten_project_name(project)
-        title_text = reshape(f"تقرير بلاغات {short_project}")
+        title_text = reshape(f"بلاغات {short_project}{month_text}")
+    elif month_text:
+        title_text = reshape(f"البلاغات{month_text}")
     else:
         title_text = reshape("تقرير البلاغات")
     
