@@ -2633,11 +2633,10 @@ async def export_selected_reports_pdf(
     except:
         font_name = 'Helvetica'
     
-    # الرأس - 11 عمود كما طلب المستخدم
+    # الرأس - 9 أعمدة (بدون العمق والقطر)
     headers = [
         "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
-        "الحالة", "نوع البلاغ", "العمق (سم)", "القطر (ملم)", 
-        "المقاول", "تاريخ الإنشاء"
+        "الحالة", "نوع البلاغ", "المقاول", "تاريخ الإنشاء"
     ]
     
     data = [[arabic_text(h) for h in headers]]
@@ -2662,16 +2661,14 @@ async def export_selected_reports_pdf(
             arabic_text(report.get('license_number') or ''),
             arabic_text(report.get('status') or ''),
             arabic_text(report.get('report_type') or ''),
-            str(report.get('depth_meters') or ''),
-            str(report.get('diameter_mm') or ''),
             arabic_text(report.get('contractor') or ''),
             date_str
         ]
         data.append(row)
     
-    # إنشاء الجدول مع عرض أكبر للأعمدة لعرض الجمل الطويلة بشكل صحيح
-    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، عمق، قطر، مقاول، تاريخ
-    col_widths = [35, 75, 130, 95, 100, 90, 90, 55, 55, 95, 80]
+    # إنشاء الجدول - 9 أعمدة بعرض أكبر
+    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، مقاول، تاريخ
+    col_widths = [40, 90, 150, 110, 120, 100, 100, 110, 90]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
