@@ -3628,8 +3628,6 @@ async def export_reports_pdf(
             report.get('license_number', ''),  # رقم الرخصة
             report.get('status', ''),  # الحالة
             report.get('report_type', ''),  # نوع البلاغ
-            str(report.get('depth_meters', '')) if report.get('depth_meters') else '',  # العمق
-            str(report.get('diameter_mm', '')) if report.get('diameter_mm') else '',  # القطر
             report.get('contractor', ''),  # المقاول
             created_at.strftime('%Y-%m-%d') if created_at else ''  # تاريخ الإنشاء
         ]
