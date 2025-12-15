@@ -484,13 +484,13 @@ function NewDashboard({ user, onLogout }) {
             </div>
             
             {/* 24-Hour Reports Filter Section - Responsive */}
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 sm:p-4 border-2 border-orange-300 shadow-md w-full lg:w-auto">
+            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 sm:p-4 border-2 border-orange-300 shadow-md w-full">
               <h3 className="text-sm sm:text-base font-bold text-orange-800 mb-3 flex items-center gap-2">
                 <span>🕐</span>
                 <span>بلاغات آخر 72 ساعة</span>
               </h3>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                 {/* Project Selection */}
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">المشروع:</label>
