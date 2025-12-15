@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://adminviewrole.preview.emergentagent.com/
+**الموقع المنشور:** https://data-display-repair.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`

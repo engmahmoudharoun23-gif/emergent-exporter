@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://adminviewrole.preview.emergentagent.com/
+https://data-display-repair.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 
