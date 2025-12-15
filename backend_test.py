@@ -6075,6 +6075,9 @@ class WFMBackendTester:
         
         # Test 2: GET /api/reports/export/pdf with all reports
         self.test_pdf_export_all_ccb_prefix()
+        
+        # Test 3: Test PDF export with various filters to ensure CCB- prefix works correctly
+        self.test_pdf_export_with_filters_ccb_prefix()
 
     def test_pdf_export_selected_ccb_prefix(self):
         """Test POST /api/reports/export-selected/pdf with CCB- prefix verification"""
