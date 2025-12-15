@@ -2633,10 +2633,27 @@ async def export_selected_reports_pdf(
     except:
         font_name = 'Helvetica'
     
-    # الرأس - 9 أعمدة (بدون العمق والقطر)
+    # إضافة عنوان "تقرير البلاغات" في أعلى الصفحة
+    from reportlab.platypus import Paragraph
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER
+    
+    title_style = ParagraphStyle(
+        'TitleStyle',
+        fontName=font_name,
+        fontSize=14,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor('#366092'),
+        spaceAfter=15
+    )
+    title_text = arabic_text("تقرير البلاغات")
+    title = Paragraph(title_text, title_style)
+    elements.append(title)
+    
+    # الرأس - 11 عمود (مع العمق والقطر)
     headers = [
         "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
-        "الحالة", "نوع البلاغ", "المقاول", "تاريخ الإنشاء"
+        "الحالة", "نوع البلاغ", "العمق", "القطر", "المقاول", "تاريخ الإنشاء"
     ]
     
     data = [[arabic_text(h) for h in headers]]
@@ -2666,15 +2683,17 @@ async def export_selected_reports_pdf(
             arabic_text(report.get('license_number') or ''),
             arabic_text(report.get('status') or ''),
             arabic_text(report.get('report_type') or ''),
+            arabic_text(report.get('depth') or '-'),  # العمق
+            arabic_text(report.get('diameter') or '-'),  # القطر
             arabic_text(report.get('contractor') or ''),
             date_str
         ]
         data.append(row)
     
-    # إنشاء الجدول - 9 أعمدة متوازنة ضمن عرض الصفحة (802 points)
-    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، مقاول، تاريخ
-    # المجموع: 35+70+125+95+105+85+85+95+80 = 775 points (ضمن 802)
-    col_widths = [35, 70, 125, 95, 105, 85, 85, 95, 80]
+    # إنشاء الجدول - 11 عمود متوازن ضمن عرض الصفحة landscape A4 (802 points)
+    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، عمق، قطر، مقاول، تاريخ
+    # المجموع: 28+60+105+85+90+70+65+50+50+75+65 = 743 points (ضمن 802)
+    col_widths = [28, 60, 105, 85, 90, 70, 65, 50, 50, 75, 65]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
@@ -2683,8 +2702,8 @@ async def export_selected_reports_pdf(
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('FONTNAME', (0, 0), (-1, -1), font_name),
-        ('FONTSIZE', (0, 0), (-1, 0), 9),
-        ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('FONTSIZE', (0, 0), (-1, 0), 7),
+        ('FONTSIZE', (0, 1), (-1, -1), 6.5),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
         ('TOPPADDING', (0, 0), (-1, 0), 10),
         ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
