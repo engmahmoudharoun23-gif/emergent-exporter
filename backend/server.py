@@ -3618,11 +3618,16 @@ async def export_reports_pdf(
         lng = report.get('longitude', '')
         coordinates = f"{lat}, {lng}" if lat and lng else ''
         
+        # إضافة CCB- لرقم البلاغ إذا لم يكن موجوداً
+        report_num = report.get('report_number', '')
+        if report_num and not report_num.startswith('CCB-'):
+            report_num = f"CCB-{report_num}"
+        
         row = [
             str(idx),  # رقم تسلسلي يبدأ من 1
             report.get('governorate', ''),  # المحافظة
             shorten_project_name(report.get('project', '')),  # المشروع
-            report.get('report_number', ''),  # رقم البلاغ
+            report_num,  # رقم البلاغ مع CCB-
             report.get('license_number', ''),  # رقم الرخصة
             report.get('status', ''),  # الحالة
             report.get('report_type', ''),  # نوع البلاغ
