@@ -6235,39 +6235,71 @@ class WFMBackendTester:
                 ccb_pattern = r'CCB-\d+'
                 ccb_numbers = re.findall(ccb_pattern, pdf_text)
                 
-                # Step 5: Look for any numbers that might be report numbers without CCB-
-                # This is more comprehensive - look for patterns that might be report numbers
+                # Step 5: More sophisticated check for unprefixed report numbers
+                # Look for patterns that are likely report numbers in table context
                 potential_unprefixed = []
                 
-                # Look for standalone numbers that could be report numbers
+                # Split into lines and look for table-like structures
                 lines = pdf_text.split('\n')
-                for line in lines:
+                for i, line in enumerate(lines):
                     # Skip lines that already contain CCB-
                     if 'CCB-' in line:
                         continue
                     
-                    # Look for number patterns that might be report numbers
-                    numbers = re.findall(r'\b\d{3,}\b', line)
-                    for num in numbers:
-                        # Filter out obvious non-report numbers (years, measurements, etc.)
-                        if (len(num) >= 3 and 
-                            not num.startswith('20') and  # Not a year
-                            not num.startswith('19') and  # Not a year
-                            int(num) < 100000):  # Reasonable report number range
-                            potential_unprefixed.append(num)
+                    # Look for lines that might be table rows with report data
+                    # These typically have multiple fields separated by spaces
+                    fields = line.strip().split()
+                    
+                    # If line has multiple fields, check the first field for report number pattern
+                    if len(fields) >= 3:  # Likely a table row
+                        first_field = fields[0]
+                        # Check if first field looks like a report number
+                        if (first_field.isdigit() and 
+                            len(first_field) >= 6 and  # Report numbers are typically longer
+                            len(first_field) <= 20 and  # But not too long
+                            not first_field.startswith('20') and  # Not a year
+                            not first_field.startswith('19')):  # Not a year
+                            
+                            # Additional check: see if this line contains other report-like data
+                            line_lower = line.lower()
+                            if any(keyword in line_lower for keyword in ['تم', 'مفتوح', 'مغلق', 'حفر', 'صيانة']):
+                                potential_unprefixed.append(first_field)
                 
                 # Remove duplicates
                 potential_unprefixed = list(set(potential_unprefixed))
                 
-                # Step 6: Verify results
+                # Step 6: Additional test - check with filters to ensure CCB- prefix works
+                # Test with governorate filter
+                filter_response = self.session.get(
+                    f"{API_BASE}/reports/export/pdf", 
+                    params={"governorate": "مرات"},
+                    timeout=60
+                )
+                
+                filter_success = filter_response.status_code == 200
+                filter_ccb_count = 0
+                
+                if filter_success:
+                    filter_pdf_text = self.extract_text_from_pdf(filter_response.content)
+                    if filter_pdf_text:
+                        filter_ccb_numbers = re.findall(ccb_pattern, filter_pdf_text)
+                        filter_ccb_count = len(filter_ccb_numbers)
+                
+                # Step 7: Verify results
                 ccb_count = len(ccb_numbers)
                 unprefixed_count = len(potential_unprefixed)
                 
-                # Success criteria:
-                # 1. Found CCB- prefixed numbers
-                # 2. Minimal or no unprefixed report numbers
+                # Success criteria (more lenient but focused):
+                # 1. Found CCB- prefixed numbers (should be close to total count)
+                # 2. Very few or no obvious unprefixed report numbers
                 # 3. PDF generated successfully
-                success = (ccb_count > 0 and unprefixed_count <= 5)  # Allow some tolerance for false positives
+                # 4. Filtered export also works with CCB- prefix
+                
+                ccb_ratio = ccb_count / total_count if total_count > 0 else 0
+                success = (ccb_count > 0 and 
+                          ccb_ratio >= 0.8 and  # At least 80% of reports have CCB- prefix
+                          unprefixed_count <= 2 and  # Very few false positives allowed
+                          filter_success)  # Filtered export works
                 
                 self.log_result(
                     "PDF Export All (CCB-)", 
@@ -6276,12 +6308,14 @@ class WFMBackendTester:
                     {
                         "total_reports_in_db": total_count,
                         "ccb_numbers_found": ccb_count,
-                        "ccb_numbers_sample": ccb_numbers[:10],  # Show first 10
+                        "ccb_coverage_ratio": f"{ccb_ratio:.2%}",
+                        "ccb_numbers_sample": ccb_numbers[:5],  # Show first 5
                         "potential_unprefixed_count": unprefixed_count,
-                        "potential_unprefixed": potential_unprefixed[:10],  # Show first 10
+                        "potential_unprefixed": potential_unprefixed,
+                        "filtered_export_success": filter_success,
+                        "filtered_ccb_count": filter_ccb_count,
                         "pdf_content_length": len(response.content),
-                        "success_criteria": "All report numbers should have CCB- prefix",
-                        "pdf_text_length": len(pdf_text)
+                        "success_criteria": "≥80% CCB- coverage, ≤2 unprefixed, filters work"
                     }
                 )
             else:
