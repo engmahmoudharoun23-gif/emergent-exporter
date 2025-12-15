@@ -2669,8 +2669,10 @@ async def export_selected_reports_pdf(
         ]
         data.append(row)
     
-    # إنشاء الجدول
-    table = Table(data, repeatRows=1)
+    # إنشاء الجدول مع عرض محدد للأعمدة (11 عمود)
+    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، عمق، قطر، مقاول، تاريخ
+    col_widths = [30, 60, 100, 80, 70, 80, 80, 50, 50, 80, 70]
+    table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
