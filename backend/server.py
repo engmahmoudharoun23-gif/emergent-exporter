@@ -3625,7 +3625,7 @@ async def export_reports_pdf(
         
         # إضافة CCB- لرقم البلاغ إذا لم يكن موجوداً
         report_num = report.get('report_number', '')
-        if report_num and not report_num.startswith('CCB-'):
+        if report_num and not str(report_num).startswith('CCB-'):
             report_num = f"CCB-{report_num}"
         
         row = [
