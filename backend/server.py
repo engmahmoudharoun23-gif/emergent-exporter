@@ -3634,8 +3634,22 @@ async def export_reports_pdf(
             created_at.strftime('%Y-%m-%d') if created_at else ''  # تاريخ الإنشاء
         ]
         
-        # إضافة الصف مباشرة بدون معالجة - ReportLab يتعامل مع العربي بشكل صحيح
-        data.append(row)
+        # معالجة كل خلية - الطريقة الأصلية البسيطة
+        processed_row = []
+        for cell in row:
+            if isinstance(cell, str) and cell and not cell.replace('-', '').replace(',', '').replace(' ', '').isdigit():
+                # نص عربي - نطبق المعالجة البسيطة
+                try:
+                    reshaped = reshape(cell)
+                    bidi_text = get_display(reshaped)
+                    processed_row.append(bidi_text)
+                except:
+                    processed_row.append(cell)
+            else:
+                # أرقام أو نص إنجليزي - بدون معالجة
+                processed_row.append(cell)
+        
+        data.append(processed_row)
     
     # إنشاء الجدول
     table = Table(data, repeatRows=1)
