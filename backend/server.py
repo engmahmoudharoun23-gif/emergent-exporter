@@ -3666,26 +3666,24 @@ async def export_reports_pdf(
         depth_str = str(depth_val) if depth_val else '-'
         diameter_str = str(diameter_val) if diameter_val else '-'
         
+        # ترتيب الصف من اليمين لليسار مباشرة (بدون عكس)
         row = [
-            str(idx),  # رقم تسلسلي يبدأ من 1
-            report.get('governorate', ''),  # المحافظة
-            shorten_project_name(report.get('project', '')),  # المشروع
-            report_num,  # رقم البلاغ مع CCB-
-            report.get('license_number', ''),  # رقم الرخصة
-            report.get('status', ''),  # الحالة
-            report.get('report_type', ''),  # نوع البلاغ
-            depth_str,  # العمق بالمتر
-            diameter_str,  # القطر بالملليمتر
+            created_at.strftime('%Y-%m-%d') if created_at else '',  # تاريخ الإنشاء - يمين
             report.get('contractor', ''),  # المقاول
-            created_at.strftime('%Y-%m-%d') if created_at else ''  # تاريخ الإنشاء
+            diameter_str,  # القطر بالملليمتر
+            depth_str,  # العمق بالمتر
+            report.get('report_type', ''),  # نوع البلاغ
+            report.get('status', ''),  # الحالة
+            report.get('license_number', ''),  # رقم الرخصة
+            report_num,  # رقم البلاغ مع CCB- (بدون عكس)
+            shorten_project_name(report.get('project', '')),  # المشروع
+            report.get('governorate', ''),  # المحافظة
+            str(idx)  # رقم - يسار
         ]
-        
-        # عكس ترتيب الصف ليبدأ من اليمين
-        row_reversed = row[::-1]
         
         # معالجة كل خلية - الطريقة الأصلية البسيطة
         processed_row = []
-        for cell in row_reversed:
+        for cell in row:
             # تحقق إذا كانت الخلية تحتوي على أحرف لاتينية (مثل CCB-)
             has_latin = any(ord('A') <= ord(c) <= ord('Z') or ord('a') <= ord(c) <= ord('z') for c in str(cell))
             # تحقق إذا كانت أرقام فقط (مع - أو , أو مسافات)
