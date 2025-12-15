@@ -3629,9 +3629,12 @@ async def export_reports_pdf(
         "الحالة", "نوع البلاغ", "العمق", "القطر", "المقاول", "تاريخ الإنشاء"
     ]
     
+    # عكس ترتيب الأعمدة لتبدأ من اليمين (RTL)
+    headers_reversed = headers[::-1]
+    
     # معالجة العناوين - الطريقة الأصلية البسيطة التي كانت تعمل
     processed_headers = []
-    for header in headers:
+    for header in headers_reversed:
         reshaped = reshape(header)  # بدون parameters
         bidi_text = get_display(reshaped)  # بدون parameters
         processed_headers.append(bidi_text)
@@ -3678,9 +3681,12 @@ async def export_reports_pdf(
             created_at.strftime('%Y-%m-%d') if created_at else ''  # تاريخ الإنشاء
         ]
         
+        # عكس ترتيب الصف ليبدأ من اليمين
+        row_reversed = row[::-1]
+        
         # معالجة كل خلية - الطريقة الأصلية البسيطة
         processed_row = []
-        for cell in row:
+        for cell in row_reversed:
             # تحقق إذا كانت الخلية تحتوي على أحرف لاتينية (مثل CCB-)
             has_latin = any(ord('A') <= ord(c) <= ord('Z') or ord('a') <= ord(c) <= ord('z') for c in str(cell))
             # تحقق إذا كانت أرقام فقط (مع - أو , أو مسافات)
@@ -3701,9 +3707,10 @@ async def export_reports_pdf(
         data.append(processed_row)
     
     # إنشاء الجدول - 11 عمود متوازن ضمن عرض الصفحة landscape A4 (802 points)
-    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، عمق، قطر، مقاول، تاريخ
-    # المجموع: 28+60+105+85+90+70+65+50+50+75+65 = 743 points (ضمن 802)
-    col_widths = [28, 60, 105, 85, 90, 70, 65, 50, 50, 75, 65]
+    # العروض بالـ points (معكوسة من اليمين لليسار): تاريخ، مقاول، قطر، عمق، نوع، حالة، رقم رخصة، رقم بلاغ، مشروع، محافظة، رقم
+    # تعديل: توسيع الحالة (70→85)، تضييق رقم الرخصة (90→75)
+    # المجموع: 65+75+50+50+65+85+75+85+105+60+28 = 743 points (ضمن 802)
+    col_widths = [65, 75, 50, 50, 65, 85, 75, 85, 105, 60, 28]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
