@@ -2650,13 +2650,15 @@ async def export_selected_reports_pdf(
     title = Paragraph(title_text, title_style)
     elements.append(title)
     
-    # الرأس - 11 عمود (مع العمق والقطر)
+    # الرأس - 11 عمود (مع العمق والقطر) - معكوسة من اليمين لليسار
     headers = [
         "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
         "الحالة", "نوع البلاغ", "العمق", "القطر", "المقاول", "تاريخ الإنشاء"
     ]
     
-    data = [[arabic_text(h) for h in headers]]
+    # عكس ترتيب الأعمدة لتبدأ من اليمين (RTL)
+    headers_reversed = headers[::-1]
+    data = [[arabic_text(h) for h in headers_reversed]]
     
     # البيانات
     for idx, report in enumerate(reports, 1):
@@ -2694,12 +2696,15 @@ async def export_selected_reports_pdf(
             arabic_text(report.get('contractor') or ''),
             date_str
         ]
-        data.append(row)
+        # عكس ترتيب الصف ليبدأ من اليمين
+        row_reversed = row[::-1]
+        data.append(row_reversed)
     
     # إنشاء الجدول - 11 عمود متوازن ضمن عرض الصفحة landscape A4 (802 points)
-    # العروض بالـ points: رقم، محافظة، مشروع، رقم بلاغ، رقم رخصة، حالة، نوع، عمق، قطر، مقاول، تاريخ
-    # المجموع: 28+60+105+85+90+70+65+50+50+75+65 = 743 points (ضمن 802)
-    col_widths = [28, 60, 105, 85, 90, 70, 65, 50, 50, 75, 65]
+    # العروض بالـ points (معكوسة من اليمين لليسار): تاريخ، مقاول، قطر، عمق، نوع، حالة، رقم رخصة، رقم بلاغ، مشروع، محافظة، رقم
+    # تعديل: توسيع الحالة (70→85)، تضييق رقم الرخصة (90→75)
+    # المجموع: 65+75+50+50+65+85+75+85+105+60+28 = 743 points (ضمن 802)
+    col_widths = [65, 75, 50, 50, 65, 85, 75, 85, 105, 60, 28]
     table = Table(data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         # تنسيق الرأس
