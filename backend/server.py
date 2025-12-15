@@ -2640,8 +2640,7 @@ async def export_selected_reports_pdf(
         "المقاول", "تاريخ الإنشاء"
     ]
     
-    # استخدام النص مباشرة
-    data = [headers]
+    data = [[arabic_text(h) for h in headers]]
     
     # البيانات
     for idx, report in enumerate(reports, 1):
@@ -2657,15 +2656,15 @@ async def export_selected_reports_pdf(
         
         row = [
             str(idx),
-            report.get('governorate') or '',
-            shorten_project_name(report.get('project') or ''),
-            report.get('report_number') or '',
-            report.get('license_number') or '',
-            report.get('status') or '',
-            report.get('report_type') or '',
+            arabic_text(report.get('governorate') or ''),
+            arabic_text(shorten_project_name(report.get('project') or '')),
+            arabic_text(report.get('report_number') or ''),
+            arabic_text(report.get('license_number') or ''),
+            arabic_text(report.get('status') or ''),
+            arabic_text(report.get('report_type') or ''),
             str(report.get('depth_meters') or ''),
             str(report.get('diameter_mm') or ''),
-            report.get('contractor') or '',
+            arabic_text(report.get('contractor') or ''),
             date_str
         ]
         data.append(row)
