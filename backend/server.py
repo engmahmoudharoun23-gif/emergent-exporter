@@ -3587,20 +3587,15 @@ async def export_reports_pdf(
     elements.append(title)
     elements.append(Paragraph("<br/><br/>", title_style))
     
-    # إعداد البيانات - 11 عمود (قطر ووحدة منفصلين)
+    # إعداد البيانات - 11 عمود كما طلب المستخدم
     headers = [
-        "رقم", "المحافظة", "المشروع", "التاريخ", "رقم البلاغ", 
-        "رقم الرخصة", "الحالة", "النوع", "القطر", "ملم", "الإحداثيات"
+        "رقم", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة",
+        "الحالة", "نوع البلاغ", "العمق (سم)", "القطر (ملم)", 
+        "المقاول", "تاريخ الإنشاء"
     ]
     
-    # معالجة العناوين - الطريقة البسيطة التي تعمل
-    processed_headers = []
-    for header in headers:
-        reshaped = reshape(header)
-        bidi_text = get_display(reshaped)
-        processed_headers.append(bidi_text)
-    
-    data = [processed_headers]
+    # استخدام النص العربي مباشرة بدون معالجة - ReportLab يتعامل معه بشكل صحيح
+    data = [headers]
     
     # معالجة البيانات
     for idx, report in enumerate(reports, 1):
