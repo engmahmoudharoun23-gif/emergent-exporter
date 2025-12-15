@@ -2633,11 +2633,10 @@ async def export_selected_reports_pdf(
     except:
         font_name = 'Helvetica'
     
-    # الرأس
+    # الرأس - 10 أعمدة كما طلب المستخدم
     headers = [
-        "#", "المحافظة", "المشروع", "رقم البلاغ", "رقم الرخصة", 
-        "الحالة", "نوع البلاغ", "العمق", "القطر", "المقاول", 
-        "خط العرض", "خط الطول", "الملاحظات", "التاريخ"
+        "#", "المحافظة", "المشروع", "التاريخ", "رقم البلاغ", 
+        "رقم الرخصة", "الحالة", "النوع", "القطر (ملم)", "الإحداثيات"
     ]
     
     data = [[arabic_text(h) for h in headers]]
@@ -2649,21 +2648,22 @@ async def export_selected_reports_pdf(
             created_at = datetime.fromisoformat(created_at)
         date_str = created_at.strftime('%Y-%m-%d') if created_at else ''
         
+        # تكوين الإحداثيات
+        lat = report.get('latitude', '')
+        lng = report.get('longitude', '')
+        coordinates = f"{lat}, {lng}" if lat and lng else ''
+        
         row = [
             str(idx),
             arabic_text(report.get('governorate') or ''),
             arabic_text(shorten_project_name(report.get('project') or '')),
+            date_str,
             arabic_text(report.get('report_number') or ''),
             arabic_text(report.get('license_number') or ''),
             arabic_text(report.get('status') or ''),
             arabic_text(report.get('report_type') or ''),
-            str(report.get('depth_meters') or ''),
             str(report.get('diameter_mm') or ''),
-            arabic_text(report.get('contractor') or ''),
-            str(report.get('latitude') or '')[:10],
-            str(report.get('longitude') or '')[:10],
-            arabic_text((report.get('notes') or '')[:30]),
-            date_str
+            arabic_text(coordinates)
         ]
         data.append(row)
     
