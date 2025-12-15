@@ -3612,28 +3612,18 @@ async def export_reports_pdf(
         lng = report.get('longitude', '')
         coordinates = f"{lat}, {lng}" if lat and lng else ''
         
-        # معالجة النص العربي بالطريقة البسيطة
-        def simple_arabic(text):
-            if not text:
-                return ''
-            try:
-                reshaped = reshape(text)
-                return get_display(reshaped)
-            except:
-                return text
-        
         row = [
             str(idx),  # رقم تسلسلي يبدأ من 1
-            simple_arabic(report.get('governorate', '')),
-            simple_arabic(shorten_project_name(report.get('project', ''))),
-            created_at.strftime('%Y-%m-%d') if created_at else '',
-            report.get('report_number', ''),
-            report.get('license_number', ''),
-            simple_arabic(report.get('status', '')),
-            simple_arabic(report.get('report_type', '')),
-            str(report.get('diameter_mm', '')) if report.get('diameter_mm') else '',
-            'ملم' if report.get('diameter_mm') else '',  # عمود الوحدة
-            simple_arabic(coordinates)
+            report.get('governorate', ''),  # المحافظة
+            shorten_project_name(report.get('project', '')),  # المشروع
+            report.get('report_number', ''),  # رقم البلاغ
+            report.get('license_number', ''),  # رقم الرخصة
+            report.get('status', ''),  # الحالة
+            report.get('report_type', ''),  # نوع البلاغ
+            str(report.get('depth_meters', '')) if report.get('depth_meters') else '',  # العمق
+            str(report.get('diameter_mm', '')) if report.get('diameter_mm') else '',  # القطر
+            report.get('contractor', ''),  # المقاول
+            created_at.strftime('%Y-%m-%d') if created_at else ''  # تاريخ الإنشاء
         ]
         
         # تطبيق get_display على كل خلية
