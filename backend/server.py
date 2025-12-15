@@ -3596,8 +3596,14 @@ async def export_reports_pdf(
         "المقاول", "تاريخ الإنشاء"
     ]
     
-    # استخدام النص العربي مباشرة بدون معالجة - ReportLab يتعامل معه بشكل صحيح
-    data = [headers]
+    # معالجة العناوين - الطريقة الأصلية البسيطة التي كانت تعمل
+    processed_headers = []
+    for header in headers:
+        reshaped = reshape(header)  # بدون parameters
+        bidi_text = get_display(reshaped)  # بدون parameters
+        processed_headers.append(bidi_text)
+    
+    data = [processed_headers]
     
     # معالجة البيانات
     for idx, report in enumerate(reports, 1):
