@@ -1455,12 +1455,16 @@ async def get_governorate_48h_counts(
     """جلب عدد البلاغات لكل محافظة في آخر 48 ساعة بناءً على timestamp"""
     from datetime import timedelta
     
-    # حساب الوقت قبل 48 ساعة بالضبط
+    # حساب الوقت قبل 72 ساعة بالضبط
     seventy_two_hours_ago = datetime.now(timezone.utc) - timedelta(hours=72)
     
+    # Use $or to search in both created_at and added_at fields (لدعم البيانات المختلطة)
     query = {
         "is_deleted": False,
-        "created_at": {"$gte": seventy_two_hours_ago.isoformat()}
+        "$or": [
+            {"created_at": {"$gte": seventy_two_hours_ago.isoformat()}},
+            {"added_at": {"$gte": seventy_two_hours_ago}}
+        ]
     }
     
     # إضافة فلتر المشروع
