@@ -2683,22 +2683,21 @@ async def export_selected_reports_pdf(
         depth_str = str(depth_val) if depth_val else '-'
         diameter_str = str(diameter_val) if diameter_val else '-'
         
+        # ترتيب الصف من اليمين لليسار مباشرة (بدون عكس النصوص الإنجليزية)
         row = [
-            str(idx),
-            arabic_text(report.get('governorate') or ''),
-            arabic_text(shorten_project_name(report.get('project') or '')),
-            report_num,  # رقم البلاغ مع CCB- - لا نطبق arabic_text على الأرقام الإنجليزية
-            arabic_text(report.get('license_number') or ''),
-            arabic_text(report.get('status') or ''),
-            arabic_text(report.get('report_type') or ''),
-            depth_str,  # العمق بالمتر
+            date_str,  # تاريخ الإنشاء - يمين
+            arabic_text(report.get('contractor') or ''),  # المقاول
             diameter_str,  # القطر بالملليمتر
-            arabic_text(report.get('contractor') or ''),
-            date_str
+            depth_str,  # العمق بالمتر
+            arabic_text(report.get('report_type') or ''),  # نوع البلاغ
+            arabic_text(report.get('status') or ''),  # الحالة
+            arabic_text(report.get('license_number') or ''),  # رقم الرخصة
+            report_num,  # رقم البلاغ مع CCB- (بدون عكس)
+            arabic_text(shorten_project_name(report.get('project') or '')),  # المشروع
+            arabic_text(report.get('governorate') or ''),  # المحافظة
+            str(idx)  # رقم - يسار
         ]
-        # عكس ترتيب الصف ليبدأ من اليمين
-        row_reversed = row[::-1]
-        data.append(row_reversed)
+        data.append(row)
     
     # إنشاء الجدول - 11 عمود متوازن ضمن عرض الصفحة landscape A4 (802 points)
     # العروض بالـ points (معكوسة من اليمين لليسار): تاريخ، مقاول، قطر، عمق، نوع، حالة، رقم رخصة، رقم بلاغ، مشروع، محافظة، رقم
