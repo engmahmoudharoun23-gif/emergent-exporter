@@ -608,6 +608,33 @@ function Reports({ user, onLogout }) {
       toast.error(`❌ فشل تحميل الصورة ${index + 1}`);
     }
   };
+
+  // دالة للتحقق من صلاحيات التعديل والحذف
+  // الصلاحيات: Admin + مدحت + محمود هارون فقط (كل حسب مشروعه)
+  const canEditOrDelete = (report) => {
+    // Admin (بيت الخبرة) - يمكنه التعديل والحذف على كل شيء
+    if (user.role === 'admin') {
+      return true;
+    }
+    
+    // المهندس مدحت - يمكنه التعديل والحذف على المشاريع الشمالية والجنوبية
+    if (user.username === 'مدحت' || user.username === 'Medhat' || user.full_name?.includes('مدحت')) {
+      const allowedProjects = [
+        'مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط',
+        'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط'
+      ];
+      return allowedProjects.includes(report.project);
+    }
+    
+    // المهندس محمود هارون - يمكنه التعديل والحذف على المشروع الغربي
+    if (user.username === 'mahmoud_haroun' || user.username === 'Eng Mahmoud Haroun' || 
+        user.full_name?.includes('محمود') && user.full_name?.includes('هارون')) {
+      return report.project === 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط';
+    }
+    
+    // المستوى الثالث وباقي المستخدمين - لا يمكنهم التعديل أو الحذف
+    return false;
+  };
   
   // دالة للتبديل بين جميع البلاغات وبلاغاتي
   const toggleMyReports = () => {
