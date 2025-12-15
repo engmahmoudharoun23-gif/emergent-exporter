@@ -11,6 +11,14 @@ import io
 from datetime import datetime, timezone
 import os
 from pathlib import Path
+import re
+import tempfile
+try:
+    import PyPDF2
+except ImportError:
+    print("PyPDF2 not installed. Installing...")
+    os.system("pip install PyPDF2")
+    import PyPDF2
 
 # Load environment variables
 from dotenv import load_dotenv
