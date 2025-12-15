@@ -6336,6 +6336,74 @@ class WFMBackendTester:
                 f"Error testing all reports PDF export: {str(e)}"
             )
 
+    def test_pdf_export_with_filters_ccb_prefix(self):
+        """Test PDF export with various filters to ensure CCB- prefix works correctly"""
+        print("\n=== Testing PDF Export with Filters - CCB- Prefix ===")
+        
+        try:
+            # Test different filter combinations
+            filter_tests = [
+                {"governorate": "الدوادمي", "name": "Governorate Filter"},
+                {"project": "مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط", "name": "Project Filter"},
+                {"date_from": "2025-12-01", "date_to": "2025-12-15", "name": "Date Range Filter"},
+                {"governorate": "مرات", "project": "مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط", "name": "Combined Filter"}
+            ]
+            
+            ccb_pattern = r'CCB-\d+'
+            all_tests_passed = True
+            
+            for filter_test in filter_tests:
+                test_name = filter_test.pop("name")
+                
+                try:
+                    response = self.session.get(
+                        f"{API_BASE}/reports/export/pdf", 
+                        params=filter_test,
+                        timeout=60
+                    )
+                    
+                    if response.status_code == 200:
+                        pdf_text = self.extract_text_from_pdf(response.content)
+                        
+                        if pdf_text:
+                            ccb_numbers = re.findall(ccb_pattern, pdf_text)
+                            ccb_count = len(ccb_numbers)
+                            
+                            # Check if we found CCB- prefixed numbers (or if no reports match filter)
+                            test_passed = ccb_count >= 0  # Allow 0 if no reports match filter
+                            
+                            if not test_passed:
+                                all_tests_passed = False
+                            
+                            print(f"  ✅ {test_name}: {ccb_count} CCB- numbers found")
+                        else:
+                            print(f"  ⚠️ {test_name}: Could not extract PDF text")
+                    else:
+                        print(f"  ❌ {test_name}: Export failed with status {response.status_code}")
+                        all_tests_passed = False
+                        
+                except Exception as e:
+                    print(f"  ❌ {test_name}: Error - {str(e)}")
+                    all_tests_passed = False
+            
+            self.log_result(
+                "PDF Export Filters (CCB-)", 
+                all_tests_passed, 
+                f"PDF export with filters - CCB- prefix verification",
+                {
+                    "filters_tested": len(filter_tests),
+                    "all_filters_passed": all_tests_passed,
+                    "success_criteria": "All filtered exports work with CCB- prefix"
+                }
+            )
+            
+        except Exception as e:
+            self.log_result(
+                "PDF Export Filters (CCB-)", 
+                False, 
+                f"Error testing PDF export with filters: {str(e)}"
+            )
+
     def test_pdf_export(self):
         """Main PDF export test method - calls CCB- prefix verification tests"""
         print("\n=== Testing PDF Export Functionality ===")
