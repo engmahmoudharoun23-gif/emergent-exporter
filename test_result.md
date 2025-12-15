@@ -1018,10 +1018,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Report Visibility Permission Logic Fix"
+    - "PDF Export CCB- Prefix Fix - COMPLETED SUCCESSFULLY"
   stuck_tasks: []
   test_all: false
-  test_priority: "critical_first"
+  test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
