@@ -3626,15 +3626,8 @@ async def export_reports_pdf(
             created_at.strftime('%Y-%m-%d') if created_at else ''  # تاريخ الإنشاء
         ]
         
-        # تطبيق get_display على كل خلية
-        processed_row = []
-        for cell in row:
-            if isinstance(cell, str) and cell:
-                processed_row.append(get_display(cell))
-            else:
-                processed_row.append(cell)
-        
-        data.append(processed_row)
+        # إضافة الصف مباشرة بدون معالجة - ReportLab يتعامل مع العربي بشكل صحيح
+        data.append(row)
     
     # إنشاء الجدول
     table = Table(data, repeatRows=1)
