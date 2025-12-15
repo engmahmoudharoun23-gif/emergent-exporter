@@ -120,44 +120,10 @@ function ReportForm({ user, onLogout }) {
     }
   };
 
-  // دالة للتحقق من صلاحيات التعديل
-  const canEdit = (report) => {
-    // Admin (بيت الخبرة) - يمكنه التعديل على كل شيء
-    if (user.role === 'admin') {
-      return true;
-    }
-    
-    // المهندس مدحت - يمكنه التعديل على المشاريع الشمالية والجنوبية
-    if (user.username === 'مدحت' || user.username === 'Medhat' || user.full_name?.includes('مدحت')) {
-      const allowedProjects = [
-        'مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط',
-        'مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط'
-      ];
-      return allowedProjects.includes(report.project);
-    }
-    
-    // المهندس محمود هارون - يمكنه التعديل على المشروع الغربي
-    if (user.username === 'mahmoud_haroun' || user.username === 'Eng Mahmoud Haroun' || 
-        user.full_name?.includes('محمود') && user.full_name?.includes('هارون')) {
-      return report.project === 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط';
-    }
-    
-    // المستوى الثالث وباقي المستخدمين - لا يمكنهم التعديل
-    return false;
-  };
-
   const fetchReport = async () => {
     try {
       const response = await axios.get(`${API}/reports/${id}`);
       const report = response.data;
-      
-      // التحقق من الصلاحيات
-      if (!canEdit(report)) {
-        toast.error('❌ ليس لديك صلاحية لتعديل هذا البلاغ');
-        navigate('/reports');
-        return;
-      }
-      
       setFormData({
         report_number: report.report_number,
         license_number: report.license_number,
