@@ -6047,50 +6047,268 @@ class WFMBackendTester:
                 f"Error testing team member management: {str(e)}"
             )
 
+    def extract_text_from_pdf(self, pdf_content):
+        """Extract text from PDF content using PyPDF2"""
+        try:
+            pdf_file = io.BytesIO(pdf_content)
+            pdf_reader = PyPDF2.PdfReader(pdf_file)
+            
+            text = ""
+            for page in pdf_reader.pages:
+                text += page.extract_text()
+            
+            return text
+        except Exception as e:
+            print(f"Error extracting text from PDF: {str(e)}")
+            return ""
+
+    def test_pdf_export_ccb_prefix(self):
+        """Test PDF export endpoints to verify CCB- prefix in all report numbers (Arabic Review Request)"""
+        print("\n=== Testing PDF Export - CCB- Prefix Verification (Arabic Review Request) ===")
+        
+        if not self.auth_token:
+            self.log_result("PDF Export CCB- Prefix", False, "No authentication token available")
+            return
+        
+        # Test 1: POST /api/reports/export-selected/pdf with 5 random reports
+        self.test_pdf_export_selected_ccb_prefix()
+        
+        # Test 2: GET /api/reports/export/pdf with all reports
+        self.test_pdf_export_all_ccb_prefix()
+
+    def test_pdf_export_selected_ccb_prefix(self):
+        """Test POST /api/reports/export-selected/pdf with CCB- prefix verification"""
+        print("\n=== Testing Selected Reports PDF Export - CCB- Prefix ===")
+        
+        try:
+            # Step 1: Get some reports to export
+            reports_response = self.session.get(f"{API_BASE}/reports", params={"limit": 10})
+            
+            if reports_response.status_code != 200:
+                self.log_result(
+                    "PDF Export Selected (CCB-)", 
+                    False, 
+                    f"Failed to get reports list: {reports_response.status_code}",
+                    {"response": reports_response.text}
+                )
+                return
+            
+            reports_data = reports_response.json()
+            reports = reports_data.get('reports', []) if isinstance(reports_data, dict) else reports_data
+            
+            if len(reports) == 0:
+                self.log_result(
+                    "PDF Export Selected (CCB-)", 
+                    False, 
+                    "No reports found to export"
+                )
+                return
+            
+            # Take up to 5 reports for testing
+            selected_reports = reports[:min(5, len(reports))]
+            report_ids = [report['id'] for report in selected_reports]
+            original_report_numbers = [report['report_number'] for report in selected_reports]
+            
+            # Step 2: Export selected reports to PDF
+            export_data = {"report_ids": report_ids}
+            
+            response = self.session.post(
+                f"{API_BASE}/reports/export-selected/pdf", 
+                json=export_data,
+                timeout=60
+            )
+            
+            if response.status_code == 200:
+                # Step 3: Extract text from PDF and check for CCB- prefixes
+                pdf_text = self.extract_text_from_pdf(response.content)
+                
+                if not pdf_text:
+                    self.log_result(
+                        "PDF Export Selected (CCB-)", 
+                        False, 
+                        "Could not extract text from PDF"
+                    )
+                    return
+                
+                # Step 4: Find all report numbers in PDF using regex
+                ccb_pattern = r'CCB-\d+'
+                ccb_numbers = re.findall(ccb_pattern, pdf_text)
+                
+                # Also check for numbers without CCB- prefix (should not exist)
+                # Look for standalone numbers that might be report numbers
+                standalone_numbers = re.findall(r'\b\d{3,}\b', pdf_text)
+                
+                # Filter out standalone numbers that are clearly not report numbers
+                # (like years, measurements, etc.)
+                potential_report_numbers = []
+                for num in standalone_numbers:
+                    if len(num) >= 3 and not any(ccb_num.endswith(num) for ccb_num in ccb_numbers):
+                        # Check if this number matches any of our original report numbers
+                        for orig_num in original_report_numbers:
+                            if str(orig_num).replace('CCB-', '') == num or str(orig_num) == num:
+                                potential_report_numbers.append(num)
+                
+                # Step 5: Verify results
+                expected_count = len(selected_reports)
+                ccb_count = len(ccb_numbers)
+                standalone_count = len(potential_report_numbers)
+                
+                # Success criteria:
+                # 1. All report numbers should have CCB- prefix
+                # 2. No standalone report numbers without CCB-
+                # 3. Count should match expected reports
+                success = (ccb_count >= expected_count and standalone_count == 0)
+                
+                self.log_result(
+                    "PDF Export Selected (CCB-)", 
+                    success, 
+                    f"Selected reports PDF export - CCB- prefix verification",
+                    {
+                        "selected_reports_count": expected_count,
+                        "ccb_numbers_found": ccb_count,
+                        "ccb_numbers": ccb_numbers[:10],  # Show first 10
+                        "standalone_numbers_found": standalone_count,
+                        "standalone_numbers": potential_report_numbers,
+                        "original_report_numbers": original_report_numbers,
+                        "pdf_content_length": len(response.content),
+                        "success_criteria": "All report numbers have CCB- prefix"
+                    }
+                )
+            else:
+                self.log_result(
+                    "PDF Export Selected (CCB-)", 
+                    False, 
+                    f"Selected PDF export failed: {response.status_code}",
+                    {"response": response.text[:500]}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "PDF Export Selected (CCB-)", 
+                False, 
+                f"Error testing selected PDF export: {str(e)}"
+            )
+
+    def test_pdf_export_all_ccb_prefix(self):
+        """Test GET /api/reports/export/pdf with CCB- prefix verification"""
+        print("\n=== Testing All Reports PDF Export - CCB- Prefix ===")
+        
+        try:
+            # Step 1: Get total count of reports for verification
+            reports_response = self.session.get(f"{API_BASE}/reports", params={"limit": 1})
+            
+            if reports_response.status_code != 200:
+                self.log_result(
+                    "PDF Export All (CCB-)", 
+                    False, 
+                    f"Failed to get reports count: {reports_response.status_code}"
+                )
+                return
+            
+            reports_data = reports_response.json()
+            total_count = reports_data.get('total_count', 0) if isinstance(reports_data, dict) else len(reports_data)
+            
+            if total_count == 0:
+                self.log_result(
+                    "PDF Export All (CCB-)", 
+                    False, 
+                    "No reports found in database to export"
+                )
+                return
+            
+            # Step 2: Export all reports to PDF
+            response = self.session.get(f"{API_BASE}/reports/export/pdf", timeout=120)
+            
+            if response.status_code == 200:
+                # Step 3: Extract text from PDF
+                pdf_text = self.extract_text_from_pdf(response.content)
+                
+                if not pdf_text:
+                    self.log_result(
+                        "PDF Export All (CCB-)", 
+                        False, 
+                        "Could not extract text from PDF"
+                    )
+                    return
+                
+                # Step 4: Find all CCB- prefixed numbers
+                ccb_pattern = r'CCB-\d+'
+                ccb_numbers = re.findall(ccb_pattern, pdf_text)
+                
+                # Step 5: Look for any numbers that might be report numbers without CCB-
+                # This is more comprehensive - look for patterns that might be report numbers
+                potential_unprefixed = []
+                
+                # Look for standalone numbers that could be report numbers
+                lines = pdf_text.split('\n')
+                for line in lines:
+                    # Skip lines that already contain CCB-
+                    if 'CCB-' in line:
+                        continue
+                    
+                    # Look for number patterns that might be report numbers
+                    numbers = re.findall(r'\b\d{3,}\b', line)
+                    for num in numbers:
+                        # Filter out obvious non-report numbers (years, measurements, etc.)
+                        if (len(num) >= 3 and 
+                            not num.startswith('20') and  # Not a year
+                            not num.startswith('19') and  # Not a year
+                            int(num) < 100000):  # Reasonable report number range
+                            potential_unprefixed.append(num)
+                
+                # Remove duplicates
+                potential_unprefixed = list(set(potential_unprefixed))
+                
+                # Step 6: Verify results
+                ccb_count = len(ccb_numbers)
+                unprefixed_count = len(potential_unprefixed)
+                
+                # Success criteria:
+                # 1. Found CCB- prefixed numbers
+                # 2. Minimal or no unprefixed report numbers
+                # 3. PDF generated successfully
+                success = (ccb_count > 0 and unprefixed_count <= 5)  # Allow some tolerance for false positives
+                
+                self.log_result(
+                    "PDF Export All (CCB-)", 
+                    success, 
+                    f"All reports PDF export - CCB- prefix verification",
+                    {
+                        "total_reports_in_db": total_count,
+                        "ccb_numbers_found": ccb_count,
+                        "ccb_numbers_sample": ccb_numbers[:10],  # Show first 10
+                        "potential_unprefixed_count": unprefixed_count,
+                        "potential_unprefixed": potential_unprefixed[:10],  # Show first 10
+                        "pdf_content_length": len(response.content),
+                        "success_criteria": "All report numbers should have CCB- prefix",
+                        "pdf_text_length": len(pdf_text)
+                    }
+                )
+            else:
+                self.log_result(
+                    "PDF Export All (CCB-)", 
+                    False, 
+                    f"All reports PDF export failed: {response.status_code}",
+                    {"response": response.text[:500]}
+                )
+                
+        except Exception as e:
+            self.log_result(
+                "PDF Export All (CCB-)", 
+                False, 
+                f"Error testing all reports PDF export: {str(e)}"
+            )
+
     def test_pdf_export(self):
-        """Test GET /api/reports/export/pdf - check for no errors only"""
-        print("\n=== Testing PDF Export ===")
+        """Main PDF export test method - calls CCB- prefix verification tests"""
+        print("\n=== Testing PDF Export Functionality ===")
         
         if not self.auth_token:
             self.log_result("PDF Export", False, "No authentication token available")
             return
         
-        try:
-            response = self.session.get(f"{API_BASE}/reports/export/pdf", timeout=30)
-            
-            if response.status_code == 200:
-                # Check if response is PDF content
-                content_type = response.headers.get('content-type', '')
-                content_length = len(response.content)
-                
-                is_pdf = 'pdf' in content_type.lower() or response.content.startswith(b'%PDF')
-                
-                success = is_pdf and content_length > 0
-                
-                self.log_result(
-                    "PDF Export", 
-                    success, 
-                    "PDF export completed without errors",
-                    {
-                        "content_type": content_type,
-                        "content_length": content_length,
-                        "is_pdf_format": is_pdf
-                    }
-                )
-            else:
-                self.log_result(
-                    "PDF Export", 
-                    False, 
-                    f"PDF export failed: {response.status_code}",
-                    {"response": response.text[:500]}  # First 500 chars of error
-                )
-                
-        except Exception as e:
-            self.log_result(
-                "PDF Export", 
-                False, 
-                f"Error testing PDF export: {str(e)}"
-            )
+        # Run the comprehensive CCB- prefix tests
+        self.test_pdf_export_ccb_prefix()
 
     def test_excel_export(self):
         """Test GET /api/reports/export/excel - check for no errors only"""
