@@ -2675,6 +2675,12 @@ async def export_selected_reports_pdf(
         if report_num and not str(report_num).startswith('CCB-'):
             report_num = f"CCB-{report_num}"
         
+        # جلب قيم العمق والقطر
+        depth_val = report.get('depth_meters', '')
+        diameter_val = report.get('diameter_mm', '')
+        depth_str = str(depth_val) if depth_val else '-'
+        diameter_str = str(diameter_val) if diameter_val else '-'
+        
         row = [
             str(idx),
             arabic_text(report.get('governorate') or ''),
@@ -2683,8 +2689,8 @@ async def export_selected_reports_pdf(
             arabic_text(report.get('license_number') or ''),
             arabic_text(report.get('status') or ''),
             arabic_text(report.get('report_type') or ''),
-            arabic_text(report.get('depth') or '-'),  # العمق
-            arabic_text(report.get('diameter') or '-'),  # القطر
+            depth_str,  # العمق بالمتر
+            diameter_str,  # القطر بالملليمتر
             arabic_text(report.get('contractor') or ''),
             date_str
         ]
@@ -3647,6 +3653,12 @@ async def export_reports_pdf(
         if report_num and not str(report_num).startswith('CCB-'):
             report_num = f"CCB-{report_num}"
         
+        # جلب قيم العمق والقطر
+        depth_val = report.get('depth_meters', '')
+        diameter_val = report.get('diameter_mm', '')
+        depth_str = str(depth_val) if depth_val else '-'
+        diameter_str = str(diameter_val) if diameter_val else '-'
+        
         row = [
             str(idx),  # رقم تسلسلي يبدأ من 1
             report.get('governorate', ''),  # المحافظة
@@ -3655,8 +3667,8 @@ async def export_reports_pdf(
             report.get('license_number', ''),  # رقم الرخصة
             report.get('status', ''),  # الحالة
             report.get('report_type', ''),  # نوع البلاغ
-            report.get('depth', '-'),  # العمق
-            report.get('diameter', '-'),  # القطر
+            depth_str,  # العمق بالمتر
+            diameter_str,  # القطر بالملليمتر
             report.get('contractor', ''),  # المقاول
             created_at.strftime('%Y-%m-%d') if created_at else ''  # تاريخ الإنشاء
         ]
