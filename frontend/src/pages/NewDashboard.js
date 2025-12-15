@@ -484,13 +484,13 @@ function NewDashboard({ user, onLogout }) {
             </div>
             
             {/* 24-Hour Reports Filter Section - Responsive */}
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 sm:p-4 border-2 border-orange-300 shadow-md w-full">
+            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 sm:p-4 border-2 border-orange-300 shadow-md w-full lg:w-auto">
               <h3 className="text-sm sm:text-base font-bold text-orange-800 mb-3 flex items-center gap-2">
                 <span>🕐</span>
                 <span>بلاغات آخر 72 ساعة</span>
               </h3>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                 {/* Project Selection */}
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">المشروع:</label>
@@ -539,11 +539,11 @@ function NewDashboard({ user, onLogout }) {
                 </div>
                 
                 {/* Action Buttons */}
-                <div className="col-span-1 sm:col-span-2 flex flex-row sm:flex-col gap-2">
+                <div className="flex flex-col gap-2">
                   <button
                     onClick={() => setShowReports72h(!showReports72h)}
                     disabled={!selectedProject72h || !selectedGovernorate72h || reports72hCount === 0}
-                    className="flex-1 sm:w-full bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1 disabled:bg-gray-400 disabled:cursor-not-allowed"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -554,7 +554,7 @@ function NewDashboard({ user, onLogout }) {
                   <button
                     onClick={handleExport72hReports}
                     disabled={!selectedProject72h || !selectedGovernorate72h || reports72hCount === 0}
-                    className="flex-1 sm:w-full bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                    className="w-full bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1 disabled:bg-gray-400 disabled:cursor-not-allowed"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
