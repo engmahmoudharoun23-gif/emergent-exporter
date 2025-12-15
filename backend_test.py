@@ -6398,6 +6398,34 @@ class WFMBackendTester:
         
         return self.test_results
 
+    def run_pdf_export_ccb_tests(self):
+        """Run PDF export CCB- prefix tests as requested in Arabic review"""
+        print("🚀 Starting PDF Export CCB- Prefix Testing (Arabic Review Request)...")
+        print(f"Backend URL: {BACKEND_URL}")
+        print(f"API Base: {API_BASE}")
+        print("=" * 60)
+        
+        # Authentication test (required for other tests)
+        if not self.test_authentication():
+            print("\n❌ Authentication failed - cannot proceed with PDF export tests")
+            return self.print_test_summary()
+        
+        # PDF EXPORT CCB- PREFIX TESTS (Arabic Review Request)
+        print("\n" + "="*60)
+        print("🎯 TESTING PDF EXPORT CCB- PREFIX (Arabic Review Request)")
+        print("="*60)
+        print("Testing PDF export endpoints to ensure all report numbers have 'CCB-' prefix")
+        print("Context: Fixed issue where some report numbers appeared without CCB- prefix in PDF files")
+        print("Endpoints tested:")
+        print("  1. POST /api/reports/export-selected/pdf")
+        print("  2. GET /api/reports/export/pdf")
+        print("="*60)
+        
+        # Run the comprehensive PDF export tests
+        self.test_pdf_export_ccb_prefix()
+        
+        return self.print_test_summary()
+
 
 if __name__ == "__main__":
     import sys
