@@ -2633,13 +2633,27 @@ async def export_selected_reports_pdf(
     except:
         font_name = 'Helvetica'
     
-    # الرأس - 10 أعمدة كما طلب المستخدم
+    # الرأس - 10 أعمدة
     headers = [
         "#", "المحافظة", "المشروع", "التاريخ", "رقم البلاغ", 
-        "رقم الرخصة", "الحالة", "النوع", "القطر (ملم)", "الإحداثيات"
+        "رقم الرخصة", "الحالة", "النوع", "القطر", "الإحداثيات"
     ]
     
-    data = [[arabic_text(h) for h in headers]]
+    # دالة محسّنة لمعالجة النص العربي (نفس المنطق)
+    def process_arabic(text):
+        if not text:
+            return ''
+        try:
+            reshaped = reshape(text, language='Arabic', ligatures=True)
+            return get_display(reshaped, base_dir='R')
+        except:
+            try:
+                reshaped = reshape(text)
+                return get_display(reshaped)
+            except:
+                return text
+    
+    data = [[process_arabic(h) for h in headers]]
     
     # البيانات
     for idx, report in enumerate(reports, 1):
@@ -2655,15 +2669,15 @@ async def export_selected_reports_pdf(
         
         row = [
             str(idx),
-            arabic_text(report.get('governorate') or ''),
-            arabic_text(shorten_project_name(report.get('project') or '')),
+            process_arabic(report.get('governorate') or ''),
+            process_arabic(shorten_project_name(report.get('project') or '')),
             date_str,
-            arabic_text(report.get('report_number') or ''),
-            arabic_text(report.get('license_number') or ''),
-            arabic_text(report.get('status') or ''),
-            arabic_text(report.get('report_type') or ''),
+            process_arabic(report.get('report_number') or ''),
+            process_arabic(report.get('license_number') or ''),
+            process_arabic(report.get('status') or ''),
+            process_arabic(report.get('report_type') or ''),
             str(report.get('diameter_mm') or ''),
-            arabic_text(coordinates)
+            process_arabic(coordinates)
         ]
         data.append(row)
     
