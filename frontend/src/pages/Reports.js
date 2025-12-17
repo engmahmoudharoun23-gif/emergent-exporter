@@ -60,35 +60,32 @@ function Reports({ user, onLogout }) {
     
     console.log('URL params:', { projectFromUrl, reviewStatusFromUrl, governorateFromUrl });
     
-    let newFilters = {
-      ...filters,
-      // إعادة تعيين الفلاتر المرتبطة بـ URL
-      project: projectFromUrl || '',
-      governorate: governorateFromUrl || '',
-      license_status: ''
-    };
-    
-    // قراءة حالة المراجعة من URL (للإشعارات)
-    if (reviewStatusFromUrl) {
-      console.log('Review status from URL:', reviewStatusFromUrl);
-      const decodedStatus = decodeURIComponent(reviewStatusFromUrl);
-      // تحويل حالة المراجعة إلى فلتر license_status المناسب
-      if (decodedStatus === 'بانتظار المراجعة' || decodedStatus === 'بانتظار+المراجعة') {
-        newFilters.license_status = 'review_pending';
-        // صعود الصفحة للأعلى عند القدوم من الإشعارات
-        window.scrollTo(0, 0);
+    // إذا كان هناك فلاتر من URL، نطبقها مباشرة
+    if (reviewStatusFromUrl || governorateFromUrl || projectFromUrl) {
+      let newFilters = {
+        search: '',
+        governorate: governorateFromUrl || '',
+        license_status: '',
+        project: projectFromUrl || '',
+        contractor: ''
+      };
+      
+      // قراءة حالة المراجعة من URL (للإشعارات)
+      if (reviewStatusFromUrl) {
+        const decodedStatus = decodeURIComponent(reviewStatusFromUrl);
+        if (decodedStatus === 'بانتظار المراجعة' || decodedStatus === 'بانتظار+المراجعة') {
+          newFilters.license_status = 'review_pending';
+        }
       }
-    }
-    
-    // فقط إذا كان هناك تغيير حقيقي في URL
-    if (location.search) {
-      console.log('Setting new filters:', newFilters);
+      
+      console.log('Applying filters from URL:', newFilters);
       setFilters(newFilters);
       setCurrentPage(1);
-      // صعود الصفحة للأعلى عند تغيير الفلاتر من URL
-      setTimeout(() => window.scrollTo(0, 0), 100);
+      
+      // صعود الصفحة للأعلى
+      window.scrollTo(0, 0);
     }
-  }, [location.search]);
+  }, [location.search, location.key]);
   
   // حساب المحافظات المتاحة حسب صلاحيات المستخدم
   const getAvailableGovernorates = () => {
