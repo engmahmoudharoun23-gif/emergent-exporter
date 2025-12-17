@@ -46,9 +46,12 @@ function Login({ onLogin }) {
     setSupportLoading(true);
     
     try {
-      // هنا يمكنك إرسال البيانات للـ backend أو خدمة email
-      // في الوقت الحالي، سنعرض رسالة نجاح فقط
-      await new Promise(resolve => setTimeout(resolve, 1000)); // محاكاة API call
+      // إرسال الرسالة لـ API
+      await axios.post(`${API}/support/messages`, {
+        name: supportForm.name,
+        email: supportForm.email,
+        message: supportForm.message
+      });
       
       setSupportSuccess(true);
       setTimeout(() => {
