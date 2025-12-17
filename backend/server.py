@@ -4407,6 +4407,80 @@ async def get_unread_count(current_user: User = Depends(get_current_user)):
 async def health_check():
     return {"status": "healthy"}
 
+# ============= SUPPORT MESSAGES =============
+
+@api_router.post("/support/messages", response_model=SupportMessageResponse)
+async def create_support_message(message_data: SupportMessageCreate):
+    """إنشاء رسالة دعم جديدة"""
+    try:
+        message = SupportMessage(
+            name=message_data.name,
+            email=message_data.email,
+            message=message_data.message
+        )
+        await db.support_messages.insert_one(message.model_dump())
+        return SupportMessageResponse(**message.model_dump())
+    except Exception as e:
+        logger.error(f"Error creating support message: {str(e)}")
+        raise HTTPException(status_code=500, detail="حدث خطأ في إرسال الرسالة")
+
+
+@api_router.get("/support/messages", response_model=List[SupportMessageResponse])
+async def get_support_messages(
+    status: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user)
+):
+    """جلب رسائل الدعم - Admin ومحمود هارون فقط"""
+    try:
+        if current_user.role != "admin" and current_user.username not in ["Eng Mahmoud Haroun", "mahmoud_haroun"]:
+            raise HTTPException(status_code=403, detail="ليس لديك صلاحية")
+        query = {"status": status} if status else {}
+        messages = await db.support_messages.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+        for msg in messages:
+            if isinstance(msg.get('created_at'), str):
+                msg['created_at'] = datetime.fromisoformat(msg['created_at'])
+        return [SupportMessageResponse(**msg) for msg in messages]
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="حدث خطأ")
+
+
+@api_router.get("/support/messages/count")
+async def get_support_messages_count(current_user: User = Depends(get_current_user)):
+    """عدد الرسائل الجديدة"""
+    try:
+        if current_user.role != "admin" and current_user.username not in ["Eng Mahmoud Haroun", "mahmoud_haroun"]:
+            return {"count": 0}
+        count = await db.support_messages.count_documents({"status": "جديدة"})
+        return {"count": count}
+    except:
+        return {"count": 0}
+
+
+@api_router.patch("/support/messages/{message_id}/status")
+async def update_support_message_status(
+    message_id: str,
+    status: str = Query(...),
+    current_user: User = Depends(get_current_user)
+):
+    """تحديث حالة الرسالة"""
+    try:
+        if current_user.role != "admin" and current_user.username not in ["Eng Mahmoud Haroun", "mahmoud_haroun"]:
+            raise HTTPException(status_code=403, detail="ليس لديك صلاحية")
+        update_data = {"status": status}
+        if status == "تم الحل":
+            update_data["resolved_by"] = current_user.username
+            update_data["resolved_at"] = datetime.now(timezone.utc)
+        result = await db.support_messages.update_one({"id": message_id}, {"$set": update_data})
+        if result.modified_count == 0:
+            raise HTTPException(status_code=404, detail="غير موجودة")
+        return {"message": "تم التحديث"}
+    except HTTPException:
+        raise
+    except:
+        raise HTTPException(status_code=500, detail="خطأ")
+
 
 # Include router
 app.include_router(api_router)
