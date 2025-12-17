@@ -169,12 +169,11 @@ function Layout({ children, user, onLogout }) {
                     <>
                       {/* Overlay لإغلاق الـ dropdown عند الضغط خارجه */}
                       <div 
-                        className="fixed inset-0 z-[100]" 
+                        className="fixed inset-0 z-40" 
                         onClick={() => setNotificationsOpen(false)}
                       ></div>
                       
-                      {/* القائمة - ثابتة في أعلى الشاشة على الموبايل */}
-                      <div className="fixed top-20 left-4 right-4 sm:absolute sm:top-auto sm:left-0 sm:right-auto sm:mt-2 w-auto sm:w-72 md:w-80 bg-white rounded-lg shadow-2xl z-[101] overflow-hidden border-2 border-blue-500">
+                      <div className="absolute left-0 mt-2 w-72 sm:w-80 bg-white rounded-lg shadow-xl z-50 overflow-hidden">
                         <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3">
                           <h3 className="text-white font-bold text-sm">بلاغات جديدة بانتظار المراجعة</h3>
                           <p className="text-blue-100 text-xs mt-1">إجمالي: {pendingReviewCount} بلاغ</p>
@@ -191,7 +190,10 @@ function Layout({ children, user, onLogout }) {
                                 <Link
                                   key={index}
                                   to={`/reports?review_status=بانتظار+المراجعة&governorate=${encodeURIComponent(item.governorate)}`}
-                                  onClick={() => setNotificationsOpen(false)}
+                                  onClick={() => {
+                                    setNotificationsOpen(false);
+                                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                                  }}
                                   className="block px-4 py-3 hover:bg-blue-50 transition-colors"
                                 >
                                   <div className="flex items-center justify-between">
@@ -214,7 +216,10 @@ function Layout({ children, user, onLogout }) {
                         <div className="border-t border-gray-200 bg-gray-50 px-4 py-3">
                           <Link
                             to="/reports?review_status=بانتظار المراجعة"
-                            onClick={() => setNotificationsOpen(false)}
+                            onClick={() => {
+                              setNotificationsOpen(false);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
                             className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center justify-center gap-1"
                           >
                             <span>عرض جميع البلاغات</span>
