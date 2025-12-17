@@ -3029,8 +3029,31 @@ async def export_reports_excel(
 
 # ============= TEAM MANAGEMENT =============
 @api_router.get("/team-members", response_model=List[TeamMemberResponse])
-async def get_team_members(current_user: User = Depends(get_current_user)):
-    members = await db.team_members.find({}, {"_id": 0}).to_list(1000)
+async def get_team_members(
+    current_user: User = Depends(get_current_user),
+    project: Optional[str] = Query(None, description="تصفية حسب المشروع")
+):
+    # بناء query حسب دور المستخدم
+    query = {}
+    
+    # Admin (بيت الخبرة) - يرى جميع فرق العمل
+    if current_user.role == 'admin':
+        # إذا تم اختيار مشروع محدد، فلتر حسبه
+        if project:
+            query['project'] = project
+        # وإلا، يرى الجميع (query فارغ)
+    else:
+        # باقي المستخدمين - يرون فقط فريق عملهم حسب مشاريعهم
+        if current_user.projects and len(current_user.projects) > 0:
+            if len(current_user.projects) == 1:
+                query['project'] = current_user.projects[0]
+            else:
+                query['project'] = {'$in': current_user.projects}
+        else:
+            # إذا لم يكن لديه مشاريع، لا يرى شيء
+            return []
+    
+    members = await db.team_members.find(query, {"_id": 0}).to_list(1000)
     
     for member in members:
         if isinstance(member.get('created_at'), str):
