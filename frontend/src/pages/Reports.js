@@ -1046,6 +1046,9 @@ function Reports({ user, onLogout }) {
                     <option value="status_fixed">✅ تم الإصلاح</option>
                     <option value="status_asphalt">🛣️ تم الإصلاح - ومتبقي الأسفلت</option>
                   </optgroup>
+                  <optgroup label="حسب المراجعة">
+                    <option value="review_pending">⏳ بإنتظار المراجعة</option>
+                  </optgroup>
                   <optgroup label="حسب الرخصة">
                     <option value="license_issued">📋 تم إصدار رخص</option>
                     <option value="license_not_issued">❌ لم يتم إصدار رخصة</option>
