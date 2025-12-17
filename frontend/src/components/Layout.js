@@ -214,11 +214,8 @@ function Layout({ children, user, onLogout }) {
                         
                         <div className="border-t border-gray-200 bg-gray-50 px-4 py-3">
                           <Link
-                            to="/reports?review_status=بانتظار المراجعة"
-                            onClick={() => {
-                              setNotificationsOpen(false);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
+                            to={`/reports?review_status=بانتظار+المراجعة&t=${Date.now()}`}
+                            onClick={() => setNotificationsOpen(false)}
                             className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center justify-center gap-1"
                           >
                             <span>عرض جميع البلاغات</span>
