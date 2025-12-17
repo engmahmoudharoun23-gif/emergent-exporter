@@ -51,14 +51,43 @@ function Reports({ user, onLogout }) {
   const [totalReports, setTotalReports] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   
-  // قراءة المشروع من URL عند التحميل أو تغيير URL
+  // قراءة المشروع وحالة المراجعة والمحافظة من URL عند التحميل أو تغيير URL
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
     const projectFromUrl = searchParams.get('project');
+    const reviewStatusFromUrl = searchParams.get('review_status');
+    const governorateFromUrl = searchParams.get('governorate');
+    
+    let newFilters = {...filters};
+    let hasChanges = false;
     
     if (projectFromUrl && projectFromUrl !== filters.project) {
       console.log('Project from URL:', projectFromUrl);
-      setFilters(prev => ({...prev, project: projectFromUrl, governorate: ''}));
+      newFilters.project = projectFromUrl;
+      newFilters.governorate = '';
+      hasChanges = true;
+    }
+    
+    // قراءة حالة المراجعة من URL (للإشعارات)
+    if (reviewStatusFromUrl) {
+      console.log('Review status from URL:', reviewStatusFromUrl);
+      // تحويل حالة المراجعة إلى فلتر license_status المناسب
+      if (reviewStatusFromUrl === 'بانتظار المراجعة' || reviewStatusFromUrl === 'بانتظار+المراجعة') {
+        newFilters.license_status = 'review_pending';
+        hasChanges = true;
+      }
+    }
+    
+    // قراءة المحافظة من URL
+    if (governorateFromUrl && governorateFromUrl !== filters.governorate) {
+      console.log('Governorate from URL:', governorateFromUrl);
+      newFilters.governorate = governorateFromUrl;
+      hasChanges = true;
+    }
+    
+    if (hasChanges) {
+      setFilters(newFilters);
+      setCurrentPage(1);
     }
   }, [location.search]);
   

@@ -310,7 +310,7 @@ function Login({ onLogin }) {
       {/* Modal الدعم */}
       {showSupportModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative animate-fadeIn">
+          <div className="bg-white rounded-2xl shadow-2xl w-11/12 sm:w-3/4 md:w-1/2 lg:max-w-md p-6 sm:p-8 relative animate-fadeIn">
             {/* زر الإغلاق */}
             <button
               onClick={() => setShowSupportModal(false)}
