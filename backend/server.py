@@ -3572,6 +3572,8 @@ async def export_reports_pdf(
         query["status"] = "تم الإصلاح"
     elif license_status == 'status_asphalt':
         query["status"] = "تم الإصلاح-ومتبقي الأسفلت"
+    elif license_status == 'review_pending':
+        query["review_status"] = "بانتظار المراجعة"
     elif license_status == 'license_issued':
         query["license_number"] = {"$ne": "لم يتم إصدار رخصة", "$nin": [None, ""]}
     elif license_status == 'license_not_issued':
