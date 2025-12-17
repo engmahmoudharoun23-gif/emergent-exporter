@@ -63,8 +63,20 @@ function Login({ onLogin }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl w-full flex bg-white rounded-2xl shadow-2xl overflow-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800 py-12 px-4 sm:px-6 lg:px-8 relative">
+      {/* زر الدعم العائم */}
+      <button
+        onClick={() => setShowSupportModal(true)}
+        className="fixed bottom-8 right-8 bg-green-500 hover:bg-green-600 text-white rounded-full p-4 shadow-2xl transition-all hover:scale-110 z-50 flex items-center gap-2 group"
+        title="تواصل مع الدعم"
+      >
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <span className="hidden group-hover:block text-sm font-medium">الدعم</span>
+      </button>
+
+      <div className="max-w-4xl w-full flex bg-white rounded-2xl shadow-2xl overflow-hidden mb-8">
         {/* Right Side - Form */}
         <div className="w-full md:w-1/2 p-10">
           <div className="mb-8">
@@ -163,6 +175,112 @@ function Login({ onLogin }) {
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/5 rounded-full -ml-48 -mb-48"></div>
         </div>
       </div>
+
+      {/* Footer بالتفاصيل */}
+      <div className="max-w-4xl w-full mt-6 bg-gradient-to-r from-blue-700 to-blue-900 rounded-lg shadow-lg p-6 text-white">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+          <div className="text-center md:text-right">
+            <p className="font-bold text-base mb-1">تم إنشاء هذه المنصة بواسطة</p>
+            <p className="text-lg font-bold">م/ محمود محمد هارون</p>
+            <p className="text-blue-200">مهندس نظم المعلومات</p>
+          </div>
+          
+          <div className="h-12 w-px bg-blue-500 hidden md:block"></div>
+          
+          <div className="text-center md:text-left">
+            <p className="text-2xl font-bold mb-1">© 2025</p>
+            <p className="font-medium">جميع الحقوق محفوظة</p>
+            <p className="text-blue-200 text-xs mt-1">نظام إدارة البلاغات المستلمة من WFM</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Modal الدعم */}
+      {showSupportModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative animate-fadeIn">
+            {/* زر الإغلاق */}
+            <button
+              onClick={() => setShowSupportModal(false)}
+              className="absolute top-4 left-4 text-gray-400 hover:text-gray-600 transition"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            {supportSuccess ? (
+              <div className="text-center py-8">
+                <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                  <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">تم الإرسال بنجاح!</h3>
+                <p className="text-gray-600">سنتواصل معك في أقرب وقت ممكن</p>
+              </div>
+            ) : (
+              <>
+                <div className="text-center mb-6">
+                  <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">تواصل مع الدعم</h3>
+                  <p className="text-gray-600 text-sm">لديك مشكلة؟ أرسل لنا رسالة وسنساعدك</p>
+                </div>
+
+                <form onSubmit={handleSupportSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">الاسم</label>
+                    <input
+                      type="text"
+                      required
+                      value={supportForm.name}
+                      onChange={(e) => setSupportForm({...supportForm, name: e.target.value})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      placeholder="أدخل اسمك"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">البريد الإلكتروني</label>
+                    <input
+                      type="email"
+                      required
+                      value={supportForm.email}
+                      onChange={(e) => setSupportForm({...supportForm, email: e.target.value})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      placeholder="example@email.com"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">الرسالة</label>
+                    <textarea
+                      required
+                      rows={4}
+                      value={supportForm.message}
+                      onChange={(e) => setSupportForm({...supportForm, message: e.target.value})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                      placeholder="اشرح المشكلة بالتفصيل..."
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={supportLoading}
+                    className="w-full bg-green-500 hover:bg-green-600 text-white font-medium py-3 rounded-lg transition disabled:opacity-50"
+                  >
+                    {supportLoading ? 'جارِ الإرسال...' : 'إرسال الرسالة'}
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
