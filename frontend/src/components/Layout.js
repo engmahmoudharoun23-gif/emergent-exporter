@@ -145,23 +145,87 @@ function Layout({ children, user, onLogout }) {
             <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
               {/* جرس التنبيهات للبلاغات بانتظار المراجعة */}
               {pendingReviewCount > 0 && (
-                <Link 
-                  to="/reports?review_status=بانتظار المراجعة"
-                  className="relative p-2 hover:bg-white/10 rounded-lg transition-colors"
-                  title={`${pendingReviewCount} بلاغات بانتظار المراجعة`}
-                >
-                  <svg 
-                    className="w-6 h-6 sm:w-7 sm:h-7 text-yellow-300 animate-pulse" 
-                    fill="currentColor" 
-                    viewBox="0 0 24 24"
+                <div className="relative">
+                  <button 
+                    onClick={() => setNotificationsOpen(!notificationsOpen)}
+                    className="relative p-2 hover:bg-white/10 rounded-lg transition-colors"
+                    title={`${pendingReviewCount} بلاغات بانتظار المراجعة`}
                   >
-                    <path d="M12 2C10.9 2 10 2.9 10 4V4.29C7.03 5.17 5 7.9 5 11V17L3 19V20H21V19L19 17V11C19 7.9 16.97 5.17 14 4.29V4C14 2.9 13.1 2 12 2ZM12 23C13.11 23 14 22.11 14 21H10C10 22.11 10.89 23 12 23Z"/>
-                  </svg>
-                  {/* Badge للعدد */}
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                    {pendingReviewCount > 9 ? '9+' : pendingReviewCount}
-                  </span>
-                </Link>
+                    <svg 
+                      className="w-6 h-6 sm:w-7 sm:h-7 text-yellow-300 animate-pulse" 
+                      fill="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 2C10.9 2 10 2.9 10 4V4.29C7.03 5.17 5 7.9 5 11V17L3 19V20H21V19L19 17V11C19 7.9 16.97 5.17 14 4.29V4C14 2.9 13.1 2 12 2ZM12 23C13.11 23 14 22.11 14 21H10C10 22.11 10.89 23 12 23Z"/>
+                    </svg>
+                    {/* Badge للعدد */}
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                      {pendingReviewCount > 9 ? '9+' : pendingReviewCount}
+                    </span>
+                  </button>
+                  
+                  {/* Dropdown للإشعارات */}
+                  {notificationsOpen && (
+                    <>
+                      {/* Overlay لإغلاق الـ dropdown عند الضغط خارجه */}
+                      <div 
+                        className="fixed inset-0 z-40" 
+                        onClick={() => setNotificationsOpen(false)}
+                      ></div>
+                      
+                      <div className="absolute left-0 mt-2 w-80 bg-white rounded-lg shadow-xl z-50 overflow-hidden">
+                        <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3">
+                          <h3 className="text-white font-bold text-sm">بلاغات جديدة بانتظار المراجعة</h3>
+                          <p className="text-blue-100 text-xs mt-1">إجمالي: {pendingReviewCount} بلاغ</p>
+                        </div>
+                        
+                        <div className="max-h-96 overflow-y-auto">
+                          {governorateCounts.length === 0 ? (
+                            <div className="px-4 py-6 text-center text-gray-500 text-sm">
+                              لا توجد بلاغات جديدة
+                            </div>
+                          ) : (
+                            <div className="divide-y divide-gray-100">
+                              {governorateCounts.map((item, index) => (
+                                <Link
+                                  key={index}
+                                  to={`/reports?review_status=بانتظار المراجعة&governorate=${encodeURIComponent(item.governorate)}`}
+                                  onClick={() => setNotificationsOpen(false)}
+                                  className="block px-4 py-3 hover:bg-blue-50 transition-colors"
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                                      </svg>
+                                      <span className="text-sm font-medium text-gray-900">{item.governorate}</span>
+                                    </div>
+                                    <span className="inline-flex items-center justify-center px-2.5 py-1 text-xs font-bold text-white bg-red-500 rounded-full">
+                                      {item.count}
+                                    </span>
+                                  </div>
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div className="border-t border-gray-200 bg-gray-50 px-4 py-3">
+                          <Link
+                            to="/reports?review_status=بانتظار المراجعة"
+                            onClick={() => setNotificationsOpen(false)}
+                            className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center justify-center gap-1"
+                          >
+                            <span>عرض جميع البلاغات</span>
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                            </svg>
+                          </Link>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
               )}
               
               {/* Profile Picture */}
