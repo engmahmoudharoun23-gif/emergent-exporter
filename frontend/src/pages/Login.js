@@ -13,6 +13,14 @@ function Login({ onLogin }) {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showSupportModal, setShowSupportModal] = useState(false);
+  const [supportForm, setSupportForm] = useState({
+    name: '',
+    email: '',
+    message: ''
+  });
+  const [supportLoading, setSupportLoading] = useState(false);
+  const [supportSuccess, setSupportSuccess] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,6 +37,28 @@ function Login({ onLogin }) {
       setError(err.response?.data?.detail || t('login.invalidCredentials'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSupportSubmit = async (e) => {
+    e.preventDefault();
+    setSupportLoading(true);
+    
+    try {
+      // هنا يمكنك إرسال البيانات للـ backend أو خدمة email
+      // في الوقت الحالي، سنعرض رسالة نجاح فقط
+      await new Promise(resolve => setTimeout(resolve, 1000)); // محاكاة API call
+      
+      setSupportSuccess(true);
+      setTimeout(() => {
+        setShowSupportModal(false);
+        setSupportSuccess(false);
+        setSupportForm({ name: '', email: '', message: '' });
+      }, 2000);
+    } catch (err) {
+      alert('حدث خطأ في إرسال الرسالة. يرجى المحاولة مرة أخرى.');
+    } finally {
+      setSupportLoading(false);
     }
   };
 
