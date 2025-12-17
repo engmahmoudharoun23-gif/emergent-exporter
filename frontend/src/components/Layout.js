@@ -304,22 +304,22 @@ function Layout({ children, user, onLogout }) {
         )}
 
         {/* Sidebar - Responsive & Compact */}
-        <aside className={`
-          fixed lg:static inset-y-0 right-0 z-[60]
-          w-56 lg:w-48 xl:w-56 bg-white shadow-xl min-h-screen
-          transform transition-transform duration-300 ease-in-out
-          ${sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}
-        `}>
+        <aside 
+          className={`
+            fixed lg:static inset-y-0 right-0 z-50
+            w-56 lg:w-48 xl:w-56 bg-white shadow-xl min-h-screen
+            transition-all duration-300 ease-in-out
+            ${sidebarOpen ? 'translate-x-0 opacity-100 visible' : 'translate-x-full opacity-0 invisible lg:translate-x-0 lg:opacity-100 lg:visible'}
+          `}
+          style={{ transform: sidebarOpen ? 'translateX(0)' : undefined }}
+        >
           {/* Close button for mobile */}
           <div className="lg:hidden flex justify-between items-center p-4 border-b bg-blue-600">
             <h2 className="text-lg font-bold text-white">{t('sidebar.dashboard')}</h2>
             <button
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setSidebarOpen(false);
-              }}
+              onClick={() => setSidebarOpen(false)}
               className="text-white hover:bg-blue-700 p-2 rounded-lg transition-colors"
+              type="button"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
