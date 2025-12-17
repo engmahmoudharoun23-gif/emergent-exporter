@@ -11,6 +11,7 @@ import Trash from './pages/Trash';
 import Users from './pages/Users';
 import Settings from './pages/Settings';
 import TeamManagement from './pages/TeamManagement';
+import SupportMessages from './pages/SupportMessages';
 import Contractors from './pages/Contractors';
 import Extracts from './pages/Extracts';
 import ExtractForm from './pages/ExtractForm';
