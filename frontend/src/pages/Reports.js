@@ -52,37 +52,33 @@ function Reports({ user, onLogout }) {
   const [totalPages, setTotalPages] = useState(0);
   
   // قراءة المشروع وحالة المراجعة والمحافظة من URL عند التحميل أو تغيير URL
+  // تطبيق الفلاتر من URL (للإشعارات)
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
     const projectFromUrl = searchParams.get('project');
     const reviewStatusFromUrl = searchParams.get('review_status');
     const governorateFromUrl = searchParams.get('governorate');
     
-    console.log('URL params:', { projectFromUrl, reviewStatusFromUrl, governorateFromUrl });
-    
-    // إذا كان هناك فلاتر من URL، نطبقها مباشرة
-    if (reviewStatusFromUrl || governorateFromUrl || projectFromUrl) {
-      let newFilters = {
-        search: '',
-        governorate: governorateFromUrl || '',
-        license_status: '',
-        project: projectFromUrl || '',
-        contractor: ''
-      };
+    // إذا كان هناك فلاتر من URL
+    if (reviewStatusFromUrl || governorateFromUrl) {
+      let newLicenseStatus = '';
       
-      // قراءة حالة المراجعة من URL (للإشعارات)
       if (reviewStatusFromUrl) {
         const decodedStatus = decodeURIComponent(reviewStatusFromUrl);
-        if (decodedStatus === 'بانتظار المراجعة' || decodedStatus === 'بانتظار+المراجعة') {
-          newFilters.license_status = 'review_pending';
+        if (decodedStatus.includes('بانتظار') || decodedStatus.includes('المراجعة')) {
+          newLicenseStatus = 'review_pending';
         }
       }
       
-      console.log('Applying filters from URL:', newFilters);
-      setFilters(newFilters);
-      setCurrentPage(1);
+      // تحديث الفلاتر مباشرة
+      setFilters(prev => ({
+        ...prev,
+        governorate: governorateFromUrl || prev.governorate,
+        license_status: newLicenseStatus || prev.license_status,
+        project: projectFromUrl || prev.project
+      }));
       
-      // صعود الصفحة للأعلى
+      setCurrentPage(1);
       window.scrollTo(0, 0);
     }
   }, [location.search, location.key]);
