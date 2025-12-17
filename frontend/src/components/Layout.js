@@ -387,6 +387,20 @@ function Layout({ children, user, onLogout }) {
               </svg>
               {t('sidebar.team')}
             </Link>
+
+            {/* رسائل الدعم */}
+            {(user.role === 'admin' || user.username === 'Eng Mahmoud Haroun' || user.username === 'mahmoud_haroun') && (
+              <Link
+                to="/support-messages"
+                onClick={() => setSidebarOpen(false)}
+                className={`block px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors text-sm sm:text-base ${isActive('/support-messages') ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              >
+                <svg className="inline-block w-4 h-4 sm:w-5 sm:h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                رسائل الدعم
+              </Link>
+            )}
             
             <Link
               to="/contractors"
