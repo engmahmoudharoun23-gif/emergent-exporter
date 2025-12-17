@@ -44,6 +44,20 @@ function SupportMessages({ user, onLogout }) {
     }
   };
 
+  const deleteMessage = async (messageId) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذه الرسالة؟')) return;
+    
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`${API}/support/messages/${messageId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchMessages(); // تحديث القائمة
+    } catch (error) {
+      alert('حدث خطأ في حذف الرسالة');
+    }
+  };
+
   const getStatusColor = (status) => {
     switch (status) {
       case 'جديدة': return 'bg-red-100 text-red-800';
