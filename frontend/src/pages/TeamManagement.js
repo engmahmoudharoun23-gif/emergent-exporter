@@ -10,6 +10,7 @@ function TeamManagement({ user, onLogout }) {
   const [loading, setLoading] = useState(false);
   const [showAddMember, setShowAddMember] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
+  const [selectedProject, setSelectedProject] = useState(''); // فلتر المشروع للـ Admin
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -19,12 +20,16 @@ function TeamManagement({ user, onLogout }) {
 
   useEffect(() => {
     fetchTeams();
-  }, []);
+  }, [selectedProject]); // إعادة جلب البيانات عند تغيير المشروع
 
   const fetchTeams = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API}/team-members`);
+      // إضافة query parameter للمشروع إذا كان Admin وتم اختيار مشروع
+      const url = user.role === 'admin' && selectedProject 
+        ? `${API}/team-members?project=${encodeURIComponent(selectedProject)}`
+        : `${API}/team-members`;
+      const response = await axios.get(url);
       setTeams(response.data);
     } catch (error) {
       console.error('Failed to fetch teams:', error);
@@ -93,6 +98,23 @@ function TeamManagement({ user, onLogout }) {
             </button>
           )}
         </div>
+
+        {/* فلتر المشروع - للـ Admin فقط */}
+        {user.role === 'admin' && (
+          <div className="bg-white rounded-lg shadow p-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">تصفية حسب المشروع:</label>
+            <select 
+              value={selectedProject} 
+              onChange={(e) => setSelectedProject(e.target.value)}
+              className="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">جميع المشاريع</option>
+              <option value="مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط">المشروع الغربي</option>
+              <option value="مشروع إصلاح أعمال المحافظات الشمالية - القطاع الأوسط">المشروع الشمالي</option>
+              <option value="مشروع إصلاح أعمال المحافظات الجنوبية - القطاع الأوسط">المشروع الجنوبي</option>
+            </select>
+          </div>
+        )}
 
         {/* Add Member Form */}
         {showAddMember && (
