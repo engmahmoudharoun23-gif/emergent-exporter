@@ -75,6 +75,8 @@ function Reports({ user, onLogout }) {
       // تحويل حالة المراجعة إلى فلتر license_status المناسب
       if (decodedStatus === 'بانتظار المراجعة' || decodedStatus === 'بانتظار+المراجعة') {
         newFilters.license_status = 'review_pending';
+        // صعود الصفحة للأعلى عند القدوم من الإشعارات
+        window.scrollTo(0, 0);
       }
     }
     
@@ -83,6 +85,8 @@ function Reports({ user, onLogout }) {
       console.log('Setting new filters:', newFilters);
       setFilters(newFilters);
       setCurrentPage(1);
+      // صعود الصفحة للأعلى عند تغيير الفلاتر من URL
+      setTimeout(() => window.scrollTo(0, 0), 100);
     }
   }, [location.search]);
   
