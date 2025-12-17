@@ -58,34 +58,29 @@ function Reports({ user, onLogout }) {
     const reviewStatusFromUrl = searchParams.get('review_status');
     const governorateFromUrl = searchParams.get('governorate');
     
-    let newFilters = {...filters};
-    let hasChanges = false;
+    console.log('URL params:', { projectFromUrl, reviewStatusFromUrl, governorateFromUrl });
     
-    if (projectFromUrl && projectFromUrl !== filters.project) {
-      console.log('Project from URL:', projectFromUrl);
-      newFilters.project = projectFromUrl;
-      newFilters.governorate = '';
-      hasChanges = true;
-    }
+    let newFilters = {
+      ...filters,
+      // إعادة تعيين الفلاتر المرتبطة بـ URL
+      project: projectFromUrl || '',
+      governorate: governorateFromUrl || '',
+      license_status: ''
+    };
     
     // قراءة حالة المراجعة من URL (للإشعارات)
     if (reviewStatusFromUrl) {
       console.log('Review status from URL:', reviewStatusFromUrl);
+      const decodedStatus = decodeURIComponent(reviewStatusFromUrl);
       // تحويل حالة المراجعة إلى فلتر license_status المناسب
-      if (reviewStatusFromUrl === 'بانتظار المراجعة' || reviewStatusFromUrl === 'بانتظار+المراجعة') {
+      if (decodedStatus === 'بانتظار المراجعة' || decodedStatus === 'بانتظار+المراجعة') {
         newFilters.license_status = 'review_pending';
-        hasChanges = true;
       }
     }
     
-    // قراءة المحافظة من URL
-    if (governorateFromUrl && governorateFromUrl !== filters.governorate) {
-      console.log('Governorate from URL:', governorateFromUrl);
-      newFilters.governorate = governorateFromUrl;
-      hasChanges = true;
-    }
-    
-    if (hasChanges) {
+    // فقط إذا كان هناك تغيير حقيقي في URL
+    if (location.search) {
+      console.log('Setting new filters:', newFilters);
       setFilters(newFilters);
       setCurrentPage(1);
     }
