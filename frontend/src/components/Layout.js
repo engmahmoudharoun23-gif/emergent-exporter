@@ -11,6 +11,8 @@ function Layout({ children, user, onLogout }) {
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
+  const [notificationsOpen, setNotificationsOpen] = useState(false); // لإظهار dropdown الإشعارات
+  const [governorateCounts, setGovernorateCounts] = useState([]); // البلاغات حسب المحافظة
   const location = useLocation();
   
   // تبديل اللغة
@@ -30,22 +32,30 @@ function Layout({ children, user, onLogout }) {
 
   const isActive = (path) => location.pathname === path;
   
-  // جلب عدد البلاغات بانتظار المراجعة
+  // جلب عدد البلاغات بانتظار المراجعة والتفاصيل حسب المحافظة
   useEffect(() => {
-    const fetchPendingReviewCount = async () => {
+    const fetchPendingReview = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await axios.get(`${API}/reports/pending-review-count`, {
+        
+        // جلب العدد الإجمالي
+        const countResponse = await axios.get(`${API}/reports/pending-review-count`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        setPendingReviewCount(response.data.count || 0);
+        setPendingReviewCount(countResponse.data.count || 0);
+        
+        // جلب التفاصيل حسب المحافظة
+        const govResponse = await axios.get(`${API}/reports/pending-review-by-governorate`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setGovernorateCounts(govResponse.data.data || []);
       } catch (error) {
-        console.error('Error fetching pending review count:', error);
+        console.error('Error fetching pending review:', error);
       }
     };
     
-    // جلب العدد عند التحميل
-    fetchPendingReviewCount();
+    // جلب البيانات عند التحميل
+    fetchPendingReview();
     
     // تحديث العدد كل دقيقة
     const interval = setInterval(fetchPendingReviewCount, 60000);
