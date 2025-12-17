@@ -149,6 +149,36 @@ class ProfileUpdate(BaseModel):
     new_password: Optional[str] = None
 
 
+class SupportMessage(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid4()))
+    name: str
+    email: str
+    message: str
+    username: Optional[str] = None  # اسم المستخدم إذا كان مسجل دخول
+    status: str = "جديدة"  # جديدة، قيد المعالجة، تم الحل
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    resolved_by: Optional[str] = None  # من قام بحل المشكلة
+    resolved_at: Optional[datetime] = None
+
+
+class SupportMessageCreate(BaseModel):
+    name: str
+    email: str
+    message: str
+
+
+class SupportMessageResponse(BaseModel):
+    id: str
+    name: str
+    email: str
+    message: str
+    username: Optional[str] = None
+    status: str
+    created_at: datetime
+    resolved_by: Optional[str] = None
+    resolved_at: Optional[datetime] = None
+
+
 class Report(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
