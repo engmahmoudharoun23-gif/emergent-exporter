@@ -4481,6 +4481,24 @@ async def update_support_message_status(
     except:
         raise HTTPException(status_code=500, detail="خطأ")
 
+@api_router.delete("/support/messages/{message_id}")
+async def delete_support_message(
+    message_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """حذف رسالة دعم"""
+    try:
+        if current_user.role != "admin" and current_user.username not in ["Eng Mahmoud Haroun", "mahmoud_haroun"]:
+            raise HTTPException(status_code=403, detail="ليس لديك صلاحية")
+        result = await db.support_messages.delete_one({"id": message_id})
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="الرسالة غير موجودة")
+        return {"message": "تم حذف الرسالة بنجاح"}
+    except HTTPException:
+        raise
+    except:
+        raise HTTPException(status_code=500, detail="خطأ في حذف الرسالة")
+
 
 # Include router
 app.include_router(api_router)
