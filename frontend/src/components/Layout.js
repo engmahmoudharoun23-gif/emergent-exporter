@@ -173,7 +173,7 @@ function Layout({ children, user, onLogout }) {
                         onClick={() => setNotificationsOpen(false)}
                       ></div>
                       
-                      <div className="absolute left-0 mt-2 w-80 bg-white rounded-lg shadow-xl z-50 overflow-hidden">
+                      <div className="absolute left-0 mt-2 w-72 sm:w-80 bg-white rounded-lg shadow-xl z-50 overflow-hidden">
                         <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3">
                           <h3 className="text-white font-bold text-sm">بلاغات جديدة بانتظار المراجعة</h3>
                           <p className="text-blue-100 text-xs mt-1">إجمالي: {pendingReviewCount} بلاغ</p>
@@ -189,7 +189,7 @@ function Layout({ children, user, onLogout }) {
                               {governorateCounts.map((item, index) => (
                                 <Link
                                   key={index}
-                                  to={`/reports?review_status=بانتظار المراجعة&governorate=${encodeURIComponent(item.governorate)}`}
+                                  to={`/reports?review_status=بانتظار+المراجعة&governorate=${encodeURIComponent(item.governorate)}`}
                                   onClick={() => setNotificationsOpen(false)}
                                   className="block px-4 py-3 hover:bg-blue-50 transition-colors"
                                 >
