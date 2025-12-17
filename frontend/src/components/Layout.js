@@ -350,8 +350,6 @@ function Layout({ children, user, onLogout }) {
         
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block lg:w-48 xl:w-56 bg-white shadow-md min-h-screen">
-          <div className="hidden">
-
           <nav className="p-3 sm:p-4 space-y-2">
             <Link
               to="/"
