@@ -173,7 +173,7 @@ function Layout({ children, user, onLogout }) {
                         onClick={() => setNotificationsOpen(false)}
                       ></div>
                       
-                      <div className="absolute left-0 mt-2 w-72 sm:w-80 bg-white rounded-lg shadow-xl z-50 overflow-hidden">
+                      <div className="absolute left-1/2 transform -translate-x-1/2 sm:left-0 sm:transform-none mt-2 w-64 sm:w-72 md:w-80 bg-white rounded-lg shadow-xl z-50 overflow-hidden">
                         <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3">
                           <h3 className="text-white font-bold text-sm">بلاغات جديدة بانتظار المراجعة</h3>
                           <p className="text-blue-100 text-xs mt-1">إجمالي: {pendingReviewCount} بلاغ</p>
