@@ -1777,6 +1777,56 @@ async def get_pending_review_count(current_user: User = Depends(get_current_user
         return {"count": 0}
 
 
+@api_router.get("/reports/pending-review-by-governorate")
+async def get_pending_review_by_governorate(current_user: User = Depends(get_current_user)):
+    """
+    إرجاع البلاغات الجديدة (بانتظار المراجعة) مجموعة حسب المحافظة
+    يتم تطبيقها حسب محافظات كل مستخدم
+    """
+    try:
+        # بناء query أساسي
+        query = {
+            "is_deleted": False,
+            "review_status": "بانتظار المراجعة"
+        }
+        
+        # تصفية حسب المشاريع
+        projects = current_user.projects or []
+        if current_user.role != "admin" and len(projects) > 0:
+            query["project"] = {"$in": projects}
+        
+        # تصفية حسب المحافظات
+        governorates = current_user.governorates or []
+        if current_user.role != "admin" and len(governorates) > 0:
+            query["governorate"] = {"$in": governorates}
+        
+        # Aggregation pipeline للحصول على العدد لكل محافظة
+        pipeline = [
+            {"$match": query},
+            {
+                "$group": {
+                    "_id": "$governorate",
+                    "count": {"$sum": 1}
+                }
+            },
+            {"$sort": {"count": -1}}
+        ]
+        
+        result = await db.reports.aggregate(pipeline).to_list(100)
+        
+        # تحويل النتيجة
+        governorate_counts = [
+            {"governorate": item['_id'], "count": item['count']} 
+            for item in result if item['_id']
+        ]
+        
+        return {"data": governorate_counts, "total": sum(item['count'] for item in governorate_counts)}
+        
+    except Exception as e:
+        logger.error(f"Error getting pending review by governorate: {str(e)}")
+        return {"data": [], "total": 0}
+
+
 @api_router.get("/reports/{report_id}", response_model=ReportResponse)
 async def get_report(report_id: str, current_user: User = Depends(get_current_user)):
     query = {"id": report_id, "is_deleted": False}
