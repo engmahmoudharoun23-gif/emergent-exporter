@@ -166,7 +166,7 @@ function Reports({ user, onLogout }) {
     fetchReports();
     // fetchLast24HoursCounts(); // تم تعطيله لتحسين الأداء
     fetchContractors();
-  }, [currentPage, reportsPerPage, filters.project]);
+  }, [currentPage, reportsPerPage, filters.project, filters.license_status, filters.governorate]);
   
   // جلب قائمة المستخدمين والعدد مرة واحدة عند التحميل
   useEffect(() => {
