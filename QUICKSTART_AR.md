@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://data-display-repair.preview.emergentagent.com/
+**الموقع المنشور:** https://bugslayer-app-1.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`

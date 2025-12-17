@@ -166,7 +166,7 @@ EOF
 ## 🌐 الوصول إلى النظام المنشور
 
 النظام متاح حالياً على:
-https://data-display-repair.preview.emergentagent.com/
+https://bugslayer-app-1.preview.emergentagent.com/
 
 ## 📝 ملاحظات مهمة
 
