@@ -189,10 +189,9 @@ function Layout({ children, user, onLogout }) {
                               {governorateCounts.map((item, index) => (
                                 <Link
                                   key={index}
-                                  to={`/reports?review_status=بانتظار+المراجعة&governorate=${encodeURIComponent(item.governorate)}`}
+                                  to={`/reports?review_status=بانتظار+المراجعة&governorate=${encodeURIComponent(item.governorate)}&t=${Date.now()}`}
                                   onClick={() => {
                                     setNotificationsOpen(false);
-                                    window.scrollTo({ top: 0, behavior: 'smooth' });
                                   }}
                                   className="block px-4 py-3 hover:bg-blue-50 transition-colors"
                                 >
