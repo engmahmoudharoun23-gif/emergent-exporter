@@ -58,7 +58,7 @@ function Layout({ children, user, onLogout }) {
     fetchPendingReview();
     
     // تحديث العدد كل دقيقة
-    const interval = setInterval(fetchPendingReviewCount, 60000);
+    const interval = setInterval(fetchPendingReview, 60000);
     
     return () => clearInterval(interval);
   }, []);
