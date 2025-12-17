@@ -987,6 +987,8 @@ async def get_reports(
     elif license_status == 'status_asphalt':
         # تم الإصلاح - ومتبقي الأسفلت
         query["status"] = "تم الإصلاح-ومتبقي الأسفلت"
+    elif license_status == 'review_pending':
+        query["review_status"] = "بانتظار المراجعة"
     elif license_status == 'license_issued':
         # تم إصدار رخص (رقم الرخصة != "لم يتم إصدار رخصة")
         query["license_number"] = {"$ne": "لم يتم إصدار رخصة", "$nin": [None, ""]}
