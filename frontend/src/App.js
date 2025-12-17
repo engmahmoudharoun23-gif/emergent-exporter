@@ -109,7 +109,7 @@ function App() {
         />
         <Route
           path="/support-messages"
-          element={user ? <SupportMessages user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+          element={user && (user.role === 'admin' || user.username === 'Eng Mahmoud Haroun' || user.username === 'mahmoud_haroun') ? <SupportMessages user={user} onLogout={handleLogout} /> : <Navigate to={user ? "/" : "/login"} />}
         />
         <Route
           path="/contractors"
