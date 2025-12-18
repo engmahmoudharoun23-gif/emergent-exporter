@@ -1270,32 +1270,16 @@ async def get_reports_stats(
         start_date = f"{month}-01"
         end_date = date_to_obj.isoformat()
         
-        # Use $or to search in both created_at and added_at fields
-        date_conditions = [
-            {
-                "created_at": {
-                    "$gte": start_date,
-                    "$lt": end_date
-                }
-            },
-            {
-                "added_at": {
-                    "$gte": date_from_obj,
-                    "$lt": date_to_obj
-                }
+        # فلتر بتاريخ استلام البلاغ (created_at) فقط
+        date_filter = {
+            "created_at": {
+                "$gte": start_date,
+                "$lt": end_date
             }
-        ]
+        }
         
-        # Add to query filter
-        if '$or' in query_filter:
-            # If $or already exists, wrap everything in $and
-            existing_or = query_filter.pop('$or')
-            query_filter['$and'] = [
-                {'$or': existing_or},
-                {'$or': date_conditions}
-            ]
-        else:
-            query_filter['$or'] = date_conditions
+        # إضافة فلتر التاريخ للـ query
+        query_filter.update(date_filter)
     
     # استعلامات aggregate للسرعة
     pipeline = [
