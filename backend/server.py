@@ -1031,36 +1031,50 @@ async def get_reports(
             {"license_number": {"$exists": False}}
         ]
     
-    # فلترة بتاريخ استلام البلاغ (created_at) فقط
+    # فلترة بتاريخ استلام البلاغ (created_at) - يدعم string و datetime
     if date_from or date_to:
         from datetime import datetime as dt, timedelta
         
         try:
-            date_filter = {}
-            
             if date_from and date_to:
                 # كلا التاريخين موجودان
+                date_from_obj = dt.fromisoformat(date_from)
+                date_to_obj = dt.fromisoformat(date_to)
+                next_day = date_to_obj + timedelta(days=1)
+                
+                # فلتر يدعم string و datetime
+                date_filter = {
+                    "$or": [
+                        {"created_at": {"$gte": f"{date_from}T00:00:00", "$lt": next_day.strftime("%Y-%m-%dT00:00:00")}},
+                        {"created_at": {"$gte": date_from_obj, "$lt": next_day}}
+                    ]
+                }
+            elif date_from:
+                date_from_obj = dt.fromisoformat(date_from)
+                date_filter = {
+                    "$or": [
+                        {"created_at": {"$gte": f"{date_from}T00:00:00"}},
+                        {"created_at": {"$gte": date_from_obj}}
+                    ]
+                }
+            elif date_to:
                 date_to_obj = dt.fromisoformat(date_to)
                 next_day = date_to_obj + timedelta(days=1)
                 date_filter = {
-                    "created_at": {
-                        "$gte": f"{date_from}T00:00:00",
-                        "$lt": next_day.strftime("%Y-%m-%dT00:00:00")
-                    }
+                    "$or": [
+                        {"created_at": {"$lt": next_day.strftime("%Y-%m-%dT00:00:00")}},
+                        {"created_at": {"$lt": next_day}}
+                    ]
                 }
-            elif date_from:
-                # فقط التاريخ من
-                date_filter = {"created_at": {"$gte": f"{date_from}T00:00:00"}}
-            elif date_to:
-                # فقط التاريخ إلى
-                date_to_obj = dt.fromisoformat(date_to)
-                next_day = date_to_obj + timedelta(days=1)
-                date_filter = {"created_at": {"$lt": next_day.strftime("%Y-%m-%dT00:00:00")}}
             
             # إضافة فلتر التاريخ للـ query
-            if date_filter:
-                if "$and" in query:
-                    query["$and"].append(date_filter)
+            if "$and" in query:
+                query["$and"].append(date_filter)
+            elif "$or" in query:
+                query = {"$and": [{"$or": query.pop("$or")}, date_filter]}
+            else:
+                if "$or" in date_filter:
+                    query["$and"] = [date_filter]
                 else:
                     query.update(date_filter)
         except Exception as e:
@@ -2878,36 +2892,50 @@ async def export_reports_excel(
             {"license_number": ""}
         ]
     
-    # فلترة بتاريخ استلام البلاغ (created_at) فقط
+    # فلترة بتاريخ استلام البلاغ (created_at) - يدعم string و datetime
     if date_from or date_to:
         from datetime import datetime as dt, timedelta
         
         try:
-            date_filter = {}
-            
             if date_from and date_to:
                 # كلا التاريخين موجودان
+                date_from_obj = dt.fromisoformat(date_from)
+                date_to_obj = dt.fromisoformat(date_to)
+                next_day = date_to_obj + timedelta(days=1)
+                
+                # فلتر يدعم string و datetime
+                date_filter = {
+                    "$or": [
+                        {"created_at": {"$gte": f"{date_from}T00:00:00", "$lt": next_day.strftime("%Y-%m-%dT00:00:00")}},
+                        {"created_at": {"$gte": date_from_obj, "$lt": next_day}}
+                    ]
+                }
+            elif date_from:
+                date_from_obj = dt.fromisoformat(date_from)
+                date_filter = {
+                    "$or": [
+                        {"created_at": {"$gte": f"{date_from}T00:00:00"}},
+                        {"created_at": {"$gte": date_from_obj}}
+                    ]
+                }
+            elif date_to:
                 date_to_obj = dt.fromisoformat(date_to)
                 next_day = date_to_obj + timedelta(days=1)
                 date_filter = {
-                    "created_at": {
-                        "$gte": f"{date_from}T00:00:00",
-                        "$lt": next_day.strftime("%Y-%m-%dT00:00:00")
-                    }
+                    "$or": [
+                        {"created_at": {"$lt": next_day.strftime("%Y-%m-%dT00:00:00")}},
+                        {"created_at": {"$lt": next_day}}
+                    ]
                 }
-            elif date_from:
-                # فقط التاريخ من
-                date_filter = {"created_at": {"$gte": f"{date_from}T00:00:00"}}
-            elif date_to:
-                # فقط التاريخ إلى
-                date_to_obj = dt.fromisoformat(date_to)
-                next_day = date_to_obj + timedelta(days=1)
-                date_filter = {"created_at": {"$lt": next_day.strftime("%Y-%m-%dT00:00:00")}}
             
             # إضافة فلتر التاريخ للـ query
-            if date_filter:
-                if "$and" in query:
-                    query["$and"].append(date_filter)
+            if "$and" in query:
+                query["$and"].append(date_filter)
+            elif "$or" in query:
+                query = {"$and": [{"$or": query.pop("$or")}, date_filter]}
+            else:
+                if "$or" in date_filter:
+                    query["$and"] = [date_filter]
                 else:
                     query.update(date_filter)
         except Exception as e:
@@ -3560,36 +3588,50 @@ async def export_reports_pdf(
             {"license_number": ""}
         ]
     
-    # فلترة بتاريخ استلام البلاغ (created_at) فقط
+    # فلترة بتاريخ استلام البلاغ (created_at) - يدعم string و datetime
     if date_from or date_to:
         from datetime import datetime as dt, timedelta
         
         try:
-            date_filter = {}
-            
             if date_from and date_to:
                 # كلا التاريخين موجودان
+                date_from_obj = dt.fromisoformat(date_from)
+                date_to_obj = dt.fromisoformat(date_to)
+                next_day = date_to_obj + timedelta(days=1)
+                
+                # فلتر يدعم string و datetime
+                date_filter = {
+                    "$or": [
+                        {"created_at": {"$gte": f"{date_from}T00:00:00", "$lt": next_day.strftime("%Y-%m-%dT00:00:00")}},
+                        {"created_at": {"$gte": date_from_obj, "$lt": next_day}}
+                    ]
+                }
+            elif date_from:
+                date_from_obj = dt.fromisoformat(date_from)
+                date_filter = {
+                    "$or": [
+                        {"created_at": {"$gte": f"{date_from}T00:00:00"}},
+                        {"created_at": {"$gte": date_from_obj}}
+                    ]
+                }
+            elif date_to:
                 date_to_obj = dt.fromisoformat(date_to)
                 next_day = date_to_obj + timedelta(days=1)
                 date_filter = {
-                    "created_at": {
-                        "$gte": f"{date_from}T00:00:00",
-                        "$lt": next_day.strftime("%Y-%m-%dT00:00:00")
-                    }
+                    "$or": [
+                        {"created_at": {"$lt": next_day.strftime("%Y-%m-%dT00:00:00")}},
+                        {"created_at": {"$lt": next_day}}
+                    ]
                 }
-            elif date_from:
-                # فقط التاريخ من
-                date_filter = {"created_at": {"$gte": f"{date_from}T00:00:00"}}
-            elif date_to:
-                # فقط التاريخ إلى
-                date_to_obj = dt.fromisoformat(date_to)
-                next_day = date_to_obj + timedelta(days=1)
-                date_filter = {"created_at": {"$lt": next_day.strftime("%Y-%m-%dT00:00:00")}}
             
             # إضافة فلتر التاريخ للـ query
-            if date_filter:
-                if "$and" in query:
-                    query["$and"].append(date_filter)
+            if "$and" in query:
+                query["$and"].append(date_filter)
+            elif "$or" in query:
+                query = {"$and": [{"$or": query.pop("$or")}, date_filter]}
+            else:
+                if "$or" in date_filter:
+                    query["$and"] = [date_filter]
                 else:
                     query.update(date_filter)
         except Exception as e:
