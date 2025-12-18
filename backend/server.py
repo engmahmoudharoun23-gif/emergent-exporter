@@ -3712,25 +3712,29 @@ async def export_reports_pdf(
             str(idx)  # رقم - يسار
         ]
         
-        # معالجة كل خلية - الطريقة الأصلية البسيطة
+        # معالجة كل خلية
         processed_row = []
         for cell in row:
-            # تحقق إذا كانت الخلية تحتوي على أحرف لاتينية (مثل CCB-)
-            has_latin = any(ord('A') <= ord(c) <= ord('Z') or ord('a') <= ord(c) <= ord('z') for c in str(cell))
-            # تحقق إذا كانت أرقام فقط (مع - أو , أو مسافات)
-            is_numeric = str(cell).replace('-', '').replace(',', '').replace(' ', '').replace('.', '').isdigit()
+            cell_str = str(cell) if cell else ''
             
-            if isinstance(cell, str) and cell and not has_latin and not is_numeric:
-                # نص عربي - نطبق المعالجة البسيطة
+            # تحقق إذا كانت الخلية تحتوي على أحرف لاتينية (مثل CCB-)
+            has_latin = any(ord('A') <= ord(c) <= ord('Z') or ord('a') <= ord(c) <= ord('z') for c in cell_str)
+            # تحقق إذا كانت أرقام فقط (مع - أو , أو مسافات)
+            is_numeric = cell_str.replace('-', '').replace(',', '').replace(' ', '').replace('.', '').isdigit()
+            
+            if has_latin or is_numeric:
+                # نص يحتوي على أحرف لاتينية أو أرقام - بدون معالجة bidi
+                processed_row.append(cell_str)
+            elif isinstance(cell, str) and cell:
+                # نص عربي - نطبق معالجة bidi
                 try:
-                    reshaped = reshape(cell)
+                    reshaped = reshape(cell_str)
                     bidi_text = get_display(reshaped)
                     processed_row.append(bidi_text)
                 except:
-                    processed_row.append(cell)
+                    processed_row.append(cell_str)
             else:
-                # أرقام أو نص إنجليزي أو يحتوي على CCB- - بدون معالجة
-                processed_row.append(cell)
+                processed_row.append(cell_str)
         
         data.append(processed_row)
     
