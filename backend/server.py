@@ -3472,6 +3472,13 @@ async def export_reports_pdf(
     # تسجيل الخط العربي
     arabic_font_path = os.path.join(os.path.dirname(__file__), 'fonts', 'NotoSansArabic-Regular.ttf')
     pdfmetrics.registerFont(TTFont('Arabic', arabic_font_path))
+    # تسجيل خط يدعم العربية واللاتينية
+    try:
+        dejavu_font_path = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+        if os.path.exists(dejavu_font_path):
+            pdfmetrics.registerFont(TTFont('DejaVu', dejavu_font_path))
+    except:
+        pass
     
     query = {"is_deleted": False}
     
