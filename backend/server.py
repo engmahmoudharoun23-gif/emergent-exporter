@@ -1752,22 +1752,9 @@ async def get_my_reports_count(current_user: User = Depends(get_current_user)):
 async def get_pending_review_count(current_user: User = Depends(get_current_user)):
     """
     إرجاع عدد البلاغات التي بانتظار المراجعة
-    يظهر فقط للمستخدمين:
-    - المستوى 2 (can_create_subusers = true)
-    - المستوى 3 الذين لديهم صلاحيات جميع المحافظات (governorates = [])
+    يظهر لجميع المستخدمين حسب صلاحياتهم
     """
     try:
-        # التحقق من صلاحيات المستخدم
-        governorates = current_user.governorates or []
-        is_level_2 = current_user.can_create_subusers == True
-        is_level_3_all_gov = (
-            current_user.can_create_subusers == False and 
-            len(governorates) == 0
-        )
-        
-        if not (is_level_2 or is_level_3_all_gov or current_user.role == 'admin'):
-            return {"count": 0}
-        
         # عد البلاغات بانتظار المراجعة
         query = {
             "is_deleted": False,
@@ -1776,9 +1763,13 @@ async def get_pending_review_count(current_user: User = Depends(get_current_user
         
         # إذا كان المستخدم له مشاريع محددة (وليس admin)
         projects = current_user.projects or []
-        if len(projects) > 0:
+        if current_user.role != "admin" and len(projects) > 0:
             query["project"] = {"$in": projects}
-        # إذا كان admin أو ليس له مشاريع محددة، يرى جميع البلاغات
+        
+        # إذا كان المستخدم له محافظات محددة (المستوى 3)
+        governorates = current_user.governorates or []
+        if current_user.role != "admin" and len(governorates) > 0:
+            query["governorate"] = {"$in": governorates}
         
         count = await db.reports.count_documents(query)
         
