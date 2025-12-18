@@ -1267,19 +1267,24 @@ async def get_reports_stats(
         else:
             date_to_obj = dt(int(year), int(month_num) + 1, 1, 0, 0, 0, tzinfo=timezone.utc)
         
-        start_date = f"{month}-01"
-        end_date = date_to_obj.isoformat()
+        # فلتر بتاريخ استلام البلاغ - يدعم string و datetime
+        start_str = f"{month}-01T00:00:00"
+        end_str = date_to_obj.strftime("%Y-%m-%dT00:00:00")
         
-        # فلتر بتاريخ استلام البلاغ (created_at) فقط
         date_filter = {
-            "created_at": {
-                "$gte": start_date,
-                "$lt": end_date
-            }
+            "$or": [
+                # للبلاغات المخزنة كـ string
+                {"created_at": {"$gte": start_str, "$lt": end_str}},
+                # للبلاغات المخزنة كـ datetime
+                {"created_at": {"$gte": date_from_obj, "$lt": date_to_obj}}
+            ]
         }
         
         # إضافة فلتر التاريخ للـ query
-        query_filter.update(date_filter)
+        if "$or" in query_filter:
+            query_filter["$and"] = [{"$or": query_filter.pop("$or")}, date_filter]
+        else:
+            query_filter.update(date_filter)
     
     # استعلامات aggregate للسرعة
     pipeline = [
