@@ -3741,6 +3741,8 @@ async def export_reports_pdf(
     # المجموع: 65+75+50+50+65+85+75+85+105+60+28 = 743 points (ضمن 802)
     col_widths = [65, 75, 50, 50, 65, 85, 75, 85, 105, 60, 28]
     table = Table(data, colWidths=col_widths, repeatRows=1)
+    # العمود 7 من اليسار (index 7) هو رقم البلاغ (CCB-)
+    # والعمود 0 هو التاريخ (يحتاج خط لاتيني أيضاً)
     table.setStyle(TableStyle([
         # تنسيق الرأس
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
@@ -3748,17 +3750,32 @@ async def export_reports_pdf(
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('FONTNAME', (0, 0), (-1, 0), 'Arabic'),
-        ('FONTSIZE', (0, 0), (-1, 0), 7),  # تصغير للتناسب مع الأعمدة الإضافية
+        ('FONTSIZE', (0, 0), (-1, 0), 7),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
         ('TOPPADDING', (0, 0), (-1, 0), 10),
         
-        # تنسيق البيانات
+        # تنسيق البيانات - الخط الأساسي عربي
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
         ('FONTNAME', (0, 1), (-1, -1), 'Arabic'),
-        ('FONTSIZE', (0, 1), (-1, -1), 6.5),  # تصغير للتناسب مع الأعمدة الإضافية
+        ('FONTSIZE', (0, 1), (-1, -1), 6.5),
+        
+        # خط لاتيني للأعمدة التي تحتوي على أرقام وحروف لاتينية
+        # العمود 0: التاريخ (yyyy-mm-dd)
+        ('FONTNAME', (0, 1), (0, -1), 'NotoSans'),
+        # العمود 2: القطر (أرقام)
+        ('FONTNAME', (2, 1), (2, -1), 'NotoSans'),
+        # العمود 3: العمق (أرقام)
+        ('FONTNAME', (3, 1), (3, -1), 'NotoSans'),
+        # العمود 6: رقم الرخصة (أرقام)
+        ('FONTNAME', (6, 1), (6, -1), 'NotoSans'),
+        # العمود 7: رقم البلاغ (CCB-xxx)
+        ('FONTNAME', (7, 1), (7, -1), 'NotoSans'),
+        # العمود 10: الرقم التسلسلي
+        ('FONTNAME', (10, 1), (10, -1), 'NotoSans'),
+        
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 4),  # تقليل padding
+        ('RIGHTPADDING', (0, 0), (-1, -1), 4),
         ('LEFTPADDING', (0, 0), (-1, -1), 4),
         ('TOPPADDING', (0, 1), (-1, -1), 6),
         ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
