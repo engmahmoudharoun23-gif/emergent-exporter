@@ -57,13 +57,19 @@ function Reports({ user, onLogout }) {
     const searchParams = new URLSearchParams(location.search);
     const projectFromUrl = searchParams.get('project');
     const reviewStatusFromUrl = searchParams.get('review_status');
+    const licenseStatusFromUrl = searchParams.get('license_status');
     const governorateFromUrl = searchParams.get('governorate');
     
     // إذا كان هناك فلاتر من URL
-    if (reviewStatusFromUrl || governorateFromUrl) {
+    if (reviewStatusFromUrl || licenseStatusFromUrl || governorateFromUrl) {
       let newLicenseStatus = '';
       
-      if (reviewStatusFromUrl) {
+      // أولاً: تحقق من license_status مباشرة
+      if (licenseStatusFromUrl) {
+        newLicenseStatus = licenseStatusFromUrl;
+      }
+      // ثانياً: تحقق من review_status (للتوافق القديم)
+      else if (reviewStatusFromUrl) {
         const decodedStatus = decodeURIComponent(reviewStatusFromUrl);
         if (decodedStatus.includes('بانتظار') || decodedStatus.includes('المراجعة')) {
           newLicenseStatus = 'review_pending';
