@@ -2749,6 +2749,11 @@ async def export_selected_reports_pdf(
         diameter_str = str(diameter_val) if diameter_val else '-'
         
         # ترتيب الصف من اليمين لليسار مباشرة (بدون عكس النصوص الإنجليزية)
+        # معالجة رقم الرخصة - إذا كان فارغ نعرض "لم يتم إصدار رخصة"
+        license_num = report.get('license_number') or ''
+        if not license_num or license_num.strip() == '':
+            license_num = 'لم يتم إصدار رخصة'
+        
         row = [
             date_str,  # تاريخ الإنشاء - يمين
             arabic_text(report.get('contractor') or ''),  # المقاول
@@ -2756,7 +2761,7 @@ async def export_selected_reports_pdf(
             depth_str,  # العمق بالمتر
             arabic_text(report.get('report_type') or ''),  # نوع البلاغ
             arabic_text(report.get('status') or ''),  # الحالة
-            arabic_text(report.get('license_number') or ''),  # رقم الرخصة
+            arabic_text(license_num),  # رقم الرخصة
             report_num,  # رقم البلاغ مع CCB- (بدون عكس)
             arabic_text(shorten_project_name(report.get('project') or '')),  # المشروع
             arabic_text(report.get('governorate') or ''),  # المحافظة
