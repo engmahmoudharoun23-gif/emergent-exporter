@@ -1086,7 +1086,8 @@ function Reports({ user, onLogout }) {
               {/* فلتر المستخدم - للمشروع الغربي فقط ولحسابات محددة */}
               {level3Users && level3Users.length > 0 && 
                (user?.role === 'admin' || user?.username === 'Eng Mahmoud Haroun' || user?.username === 'Eng Medhat Hussien' || user?.username === 'beit_khebra') &&
-               exportFilters.project === 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط' && (
+               (exportFilters.project === 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط' || 
+                (user?.projects?.length === 1 && user?.projects[0] === 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط')) && (
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium text-gray-700">👤 المستخدم:</label>
                   <select 
