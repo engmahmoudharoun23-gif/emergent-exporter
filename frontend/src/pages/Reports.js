@@ -1083,8 +1083,10 @@ function Reports({ user, onLogout }) {
                 </select>
               </div>
               
-              {/* فلتر المستخدم - يظهر للجميع */}
-              {level3Users && level3Users.length > 0 && (
+              {/* فلتر المستخدم - للمشروع الغربي فقط ولحسابات محددة */}
+              {level3Users && level3Users.length > 0 && 
+               (user?.role === 'admin' || user?.username === 'Eng Mahmoud Haroun' || user?.username === 'Eng Medhat Hussien') &&
+               filters.project === 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط' && (
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium text-gray-700">👤 المستخدم:</label>
                   <select 
