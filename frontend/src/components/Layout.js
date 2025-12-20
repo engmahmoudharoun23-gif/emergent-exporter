@@ -189,7 +189,7 @@ function Layout({ children, user, onLogout }) {
                               {governorateCounts.map((item, index) => (
                                 <Link
                                   key={index}
-                                  to={`/reports?review_status=بانتظار+المراجعة&governorate=${encodeURIComponent(item.governorate)}&t=${Date.now()}`}
+                                  to={`/reports?license_status=review_pending&governorate=${encodeURIComponent(item.governorate)}&t=${Date.now()}`}
                                   onClick={() => {
                                     setNotificationsOpen(false);
                                   }}
