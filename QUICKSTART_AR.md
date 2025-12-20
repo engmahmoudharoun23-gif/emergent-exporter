@@ -2,7 +2,7 @@
 
 ## 🎯 الوصول السريع
 
-**الموقع المنشور:** https://bugslayer-app-1.preview.emergentagent.com/
+**الموقع المنشور:** https://mobile-mend.preview.emergentagent.com/
 
 **بيانات الدخول:**
 - اسم المستخدم: `admin`
