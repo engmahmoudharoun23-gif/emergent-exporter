@@ -3745,6 +3745,11 @@ async def export_reports_pdf(
         diameter_str = str(diameter_val) if diameter_val else '-'
         
         # ترتيب الصف من اليمين لليسار مباشرة (بدون عكس)
+        # معالجة رقم الرخصة
+        license_num = report.get('license_number', '')
+        if not license_num or license_num == '' or license_num is None:
+            license_num = 'لم يتم إصدار رخصة'
+        
         row = [
             created_at.strftime('%Y-%m-%d') if created_at else '',  # تاريخ الإنشاء - يمين
             report.get('contractor', ''),  # المقاول
@@ -3752,7 +3757,7 @@ async def export_reports_pdf(
             depth_str,  # العمق بالمتر
             report.get('report_type', ''),  # نوع البلاغ
             report.get('status', ''),  # الحالة
-            report.get('license_number', ''),  # رقم الرخصة
+            license_num,  # رقم الرخصة
             report_num,  # رقم البلاغ مع CCB- (بدون عكس)
             shorten_project_name(report.get('project', '')),  # المشروع
             report.get('governorate', ''),  # المحافظة
