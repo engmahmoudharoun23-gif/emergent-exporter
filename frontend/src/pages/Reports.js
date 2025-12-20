@@ -1083,9 +1083,8 @@ function Reports({ user, onLogout }) {
                 </select>
               </div>
               
-              {/* فلتر المستخدم - للمشروع الغربي فقط */}
-              {level3Users && level3Users.length > 0 && 
-               filters.project === 'مشروع إصلاح أعمال المحافظات الغربية - القطاع الأوسط' && (
+              {/* فلتر المستخدم - يظهر للجميع */}
+              {level3Users && level3Users.length > 0 && (
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium text-gray-700">👤 المستخدم:</label>
                   <select 
