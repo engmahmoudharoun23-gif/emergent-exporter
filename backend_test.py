@@ -5929,6 +5929,14 @@ class WFMBackendTester:
         self.test_health_check()
         
         if self.test_authentication():
+            # ARABIC REVIEW REQUEST TESTS (PRIORITY)
+            print("\n" + "="*60)
+            print("🔍 ARABIC REVIEW REQUEST TESTS (PRIORITY)")
+            print("="*60)
+            self.test_eng_mahmoud_haroun_login()
+            self.test_user_filter_in_export_section()
+            self.test_pdf_export_with_license_column()
+            
             # REPORT PERMISSIONS TESTS (Current Focus - Arabic Review Request)
             print("\n" + "="*60)
             print("🔍 REPORT PERMISSIONS TESTING (Arabic Review Request)")
