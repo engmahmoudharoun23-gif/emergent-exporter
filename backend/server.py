@@ -1790,7 +1790,8 @@ async def get_pending_review_count(current_user: User = Depends(get_current_user
 async def get_pending_review_by_governorate(current_user: User = Depends(get_current_user)):
     """
     إرجاع البلاغات الجديدة (بانتظار المراجعة) مجموعة حسب المحافظة
-    يتم تطبيقها حسب محافظات كل مستخدم
+    - Admin والمستوى 2: يرون جميع البلاغات حسب مشاريعهم
+    - المستوى 3: يرون فقط بلاغاتهم التي أنشأوها
     """
     try:
         # بناء query أساسي
@@ -1799,15 +1800,20 @@ async def get_pending_review_by_governorate(current_user: User = Depends(get_cur
             "review_status": "بانتظار المراجعة"
         }
         
-        # تصفية حسب المشاريع
-        projects = current_user.projects or []
-        if current_user.role != "admin" and len(projects) > 0:
-            query["project"] = {"$in": projects}
-        
-        # تصفية حسب المحافظات
         governorates = current_user.governorates or []
-        if current_user.role != "admin" and len(governorates) > 0:
-            query["governorate"] = {"$in": governorates}
+        projects = current_user.projects or []
+        is_level_3 = len(governorates) > 0 and current_user.can_create_subusers != True
+        
+        if current_user.role == "admin":
+            # Admin يرى جميع البلاغات
+            pass
+        elif is_level_3:
+            # المستوى 3: يرى فقط بلاغاته التي أنشأها
+            query["created_by"] = current_user.id
+        else:
+            # المستوى 2: يرى جميع بلاغات مشاريعه
+            if len(projects) > 0:
+                query["project"] = {"$in": projects}
         
         # Aggregation pipeline للحصول على العدد لكل محافظة
         pipeline = [
